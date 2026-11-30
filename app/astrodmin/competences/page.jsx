@@ -42,6 +42,16 @@ export default function CompetencesAdminDashboard() {
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Dashboard Compétences</h2>
           <div className="flex flex-wrap items-center gap-2">
+            {/* One campaign for the whole page: overview, candidates, formations and statistics follow it. */}
+            <label htmlFor="competences-campaign" className="sr-only">Campagne de candidature</label>
+            <select id="competences-campaign" className="h-9 max-w-[16rem] rounded-md border bg-background px-3 text-xs sm:text-sm"
+              value={dashboard.selectedCampaign} onChange={(event) => dashboard.setSelectedCampaign(event.target.value)}>
+              <option value="all">Toutes les campagnes</option>
+              {dashboard.campaigns.map((campaign) => (
+                <option key={campaign.id} value={campaign.id}>{campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""}</option>
+              ))}
+              <option value="none">Sans campagne (anciennes candidatures)</option>
+            </select>
             <Button
               variant="outline"
               onClick={dashboard.fetchCandidates}
@@ -128,6 +138,7 @@ export default function CompetencesAdminDashboard() {
               setSelectedGender={dashboard.setSelectedGender}
               selectedEligibility={dashboard.selectedEligibility}
               setSelectedEligibility={dashboard.setSelectedEligibility}
+              campaigns={dashboard.campaigns}
               formationData={dashboard.formationData}
               getGenderLabel={getGenderLabel}
               getStatusColor={getStatusColor}
@@ -159,8 +170,8 @@ export default function CompetencesAdminDashboard() {
       <CompetencesCandidateDetailsModal
         candidate={dashboard.selectedCandidate}
         onClose={dashboard.closeCandidateDetails}
-        onAccept={() => dashboard.selectedCandidate && dashboard.updateCandidateStatus(dashboard.selectedCandidate.id, "accepted")}
-        onReject={() => dashboard.selectedCandidate && dashboard.updateCandidateStatus(dashboard.selectedCandidate.id, "rejected")}
+        onExclude={() => dashboard.selectedCandidate && dashboard.updateCandidateStatus(dashboard.selectedCandidate.id, "rejected")}
+        onReinstate={() => dashboard.selectedCandidate && dashboard.updateCandidateStatus(dashboard.selectedCandidate.id, "pending")}
         onDelete={() => dashboard.selectedCandidate && dashboard.deleteCandidate(dashboard.selectedCandidate.id)}
         getStatusColor={getStatusColor}
         getStatusLabel={getStatusLabel}

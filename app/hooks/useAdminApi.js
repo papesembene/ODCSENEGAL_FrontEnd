@@ -91,7 +91,7 @@ export const useAdminApi = () => {
     getAll: async (filters = {}, options = {}) => makeRequest(`/api/admin/candidatures${queryString(filters)}`, options),
     get: async (id) => makeRequest(`/api/admin/candidatures/${id}`),
     remove: async (id) => makeRequest(`/api/admin/candidatures/${id}`, { method: "DELETE" }),
-    dashboard: async (days, options = {}) => makeRequest(`/api/admin/candidatures/dashboard${queryString({ days })}`, options),
+    dashboard: async (days, options = {}, campaign) => makeRequest(`/api/admin/candidatures/dashboard${queryString({ days, campaign })}`, options),
     export: async (filters, options = {}) => makeRequest(`/api/admin/candidatures/export${queryString(filters)}`, options, "blob"),
     update: async (id, payload) =>
       makeRequest(`/api/admin/candidatures/${id}`, {
