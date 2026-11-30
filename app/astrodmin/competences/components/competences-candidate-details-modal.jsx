@@ -4,6 +4,7 @@ import TrainingName from "@/components/trainings/training-name"
 
 import { useState } from "react"
 import { Download, FileText, Mail, Phone, Trash2, UserCheck, UserX, X } from "lucide-react"
+import { educationLabel } from "@/app/odc/candidatures/education-options"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -15,14 +16,15 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 export default function CompetencesCandidateDetailsModal({
   candidate,
   onClose,
-  onAccept,
-  onReject,
+  onExclude,
+  onReinstate,
   onDelete,
   getStatusColor,
   getStatusLabel,
   getGenderLabel,
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [confirmExclude, setConfirmExclude] = useState(false)
   if (!candidate) return null
 
   return (
@@ -55,16 +57,20 @@ export default function CompetencesCandidateDetailsModal({
                   </Badge>
                 </div>
                 <div className="mt-4 w-full space-y-2">
-                  <div className="flex w-full space-x-2">
-                    <Button variant="default" className="flex-1 bg-green-500 hover:bg-green-600" onClick={onAccept}>
-                      <UserCheck className="mr-2 h-4 w-4" />
-                      Accepter
-                    </Button>
-                    <Button variant="default" className="flex-1 bg-red-500 hover:bg-red-600" onClick={onReject}>
+                  {candidate.status === "rejected" ? (
+                    <>
+                      <p className="rounded-md bg-muted p-2 text-xs text-muted-foreground">Exclu du processus : ce candidat ne peut pas être affecté à un entretien.</p>
+                      <Button variant="outline" className="w-full" onClick={onReinstate}>
+                        <UserCheck className="mr-2 h-4 w-4" />
+                        Réintégrer dans le processus
+                      </Button>
+                    </>
+                  ) : (
+                    <Button variant="outline" className="w-full" onClick={() => setConfirmExclude(true)}>
                       <UserX className="mr-2 h-4 w-4" />
-                      Refuser
+                      Exclure du processus
                     </Button>
-                  </div>
+                  )}
                   {onDelete ? (
                     <Button variant="outline" className="w-full border-destructive/40 text-destructive hover:bg-destructive/10" onClick={() => setConfirmDelete(true)}>
                       <Trash2 className="mr-2 h-4 w-4" />
@@ -137,7 +143,7 @@ export default function CompetencesCandidateDetailsModal({
                           </div>
                           <div>
                             <Label className="text-xs text-muted-foreground">Niveau d'études</Label>
-                            <p className="text-sm">{candidate.education_level || "Non renseigné"}</p>
+                            <p className="text-sm">{educationLabel(candidate.education_level) || "Non renseigné"}</p>
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
@@ -328,6 +334,23 @@ export default function CompetencesCandidateDetailsModal({
           </div>
         </div>
       </div>
+      <AlertDialog open={confirmExclude} onOpenChange={setConfirmExclude}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Exclure {candidate.first_name} {candidate.last_name} du processus ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Pour écarter un dossier incomplet, un doublon ou une fraude. Le candidat n’est plus éligible aux entretiens :
+              s’il était affecté et que son entretien n’a pas commencé, il est retiré du planning du validateur et sa convocation
+              en attente est annulée. Un entretien déjà commencé est conservé mais n’apparaît plus dans le classement.
+              Impossible s’il est déjà inscrit dans un Bootcamp. Vous pourrez le réintégrer ensuite.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setConfirmExclude(false); onExclude() }}>Exclure</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>

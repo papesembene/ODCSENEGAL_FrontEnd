@@ -62,7 +62,7 @@ export default function CompetencesFormationsTab({ formationData, handleManageCa
                 </div>
                 <div className="rounded bg-red-50 p-2 text-center dark:bg-red-900/20">
                   <div className="font-medium text-red-600 dark:text-red-400">{formation.refuses}</div>
-                  <div className="text-muted-foreground">Refusés</div>
+                  <div className="text-muted-foreground">Exclus</div>
                 </div>
               </div>
               <div className="pt-2">

@@ -19,7 +19,7 @@ export function getStatusLabel(status) {
     case "accepted":
       return "Accepté"
     case "rejected":
-      return "Refusé"
+      return "Exclu"
     case "pending":
       return "En attente"
     case "interview":
