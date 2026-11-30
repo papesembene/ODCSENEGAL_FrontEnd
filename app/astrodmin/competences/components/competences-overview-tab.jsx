@@ -1,8 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AlertCircle, BarChart as BarChartIcon, RefreshCw, TrendingUp, UserCheck, UserPlus, Users } from "lucide-react"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { BarChart as BarChartIcon, TrendingUp, UserCheck, UserPlus, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -42,23 +41,6 @@ export default function CompetencesOverviewTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Dashboard Compétences</h2>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" onClick={fetchCandidates} disabled={refreshing} size="sm" className="text-xs sm:text-sm">
-            <RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-            <span className="hidden sm:inline">Actualiser</span>
-          </Button>
-        </div>
-      </div>
-
-      {error ? (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>Impossible de charger les données pour le moment. Veuillez réessayer.</AlertDescription>
-        </Alert>
-      ) : null}
-
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -149,25 +131,25 @@ export default function CompetencesOverviewTab({
             <CardTitle>Répartition par formation</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={350}>
-              <BarChart
-                data={formationData}
-                margin={{
-                  top: 5,
-                  right: 30,
-                  left: 20,
-                  bottom: 5,
-                }}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="femmes" fill="#FF6384" />
-                <Bar dataKey="hommes" fill="#36A2EB" />
-              </BarChart>
-            </ResponsiveContainer>
+            {/* Only formations with applications, every label shown (shortened), full name in the tooltip:
+                with all formations, long names hid each other and bars appeared under the wrong label. */}
+            {formationData.some((item) => item.total > 0) ? (
+              <ResponsiveContainer width="100%" height={350}>
+                <BarChart
+                  data={formationData.filter((item) => item.total > 0)}
+                  margin={{ top: 5, right: 20, left: 0, bottom: 40 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" interval={0} angle={-20} textAnchor="end" height={60}
+                    tickFormatter={(value) => (value.length > 22 ? `${value.slice(0, 21)}…` : value)} />
+                  <YAxis allowDecimals={false} />
+                  <Tooltip />
+                  <Legend verticalAlign="top" />
+                  <Bar dataKey="femmes" name="Femmes" fill="#FF6384" />
+                  <Bar dataKey="hommes" name="Hommes" fill="#36A2EB" />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : <p className="py-16 text-center text-sm text-muted-foreground">Aucune candidature pour cette sélection.</p>}
           </CardContent>
         </Card>
       </div>

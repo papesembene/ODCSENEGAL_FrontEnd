@@ -71,7 +71,7 @@ export default function useCompetencesAdminDashboard() {
     () => [
       { name: "Accepté", value: stats.acceptes },
       { name: "En attente", value: stats.enAttente },
-      { name: "Refusé", value: stats.refuses },
+      { name: "Exclu", value: stats.refuses },
     ],
     [stats.acceptes, stats.enAttente, stats.refuses],
   )
@@ -259,7 +259,7 @@ export default function useCompetencesAdminDashboard() {
         const result = await candidatures.update(id, { status: newStatus })
 
         if (result.success) {
-          toast.success("Statut mis à jour avec succès !")
+          toast.success(newStatus === "rejected" ? "Candidat exclu du processus." : newStatus === "pending" ? "Candidat réintégré dans le processus." : "Statut mis à jour avec succès !")
           await fetchCandidates()
           setSelectedCandidate(null)
         } else {
@@ -267,14 +267,26 @@ export default function useCompetencesAdminDashboard() {
         }
       } catch (updateError) {
         console.error("Erreur lors de la mise à jour du statut:", updateError)
-        toast.error("Erreur lors de la mise à jour du statut")
+        toast.error(updateError.message || "Erreur lors de la mise à jour du statut")
       }
     },
     [candidatures, fetchCandidates],
   )
 
+  const deleteCandidate = useCallback(async (id) => {
+    try {
+      await candidatures.remove(id)
+      toast.success("Candidature supprimée, avec ses entretiens et sa place en Bootcamp.")
+      setSelectedCandidate(null)
+      await fetchCandidates()
+    } catch (deleteError) {
+      toast.error(deleteError.message || "Impossible de supprimer la candidature")
+    }
+  }, [candidatures, fetchCandidates])
+
   return {
     ...directory,
+    deleteCandidate,
     selectedCandidate,
     activeTab,
     setActiveTab,

@@ -139,7 +139,7 @@ export default function CompetencesFormationCandidatesDialog({
                                   <TableCell>
                                     {candidate.status === "pending" ? <Badge variant="secondary">En attente</Badge> : null}
                                     {candidate.status === "accepted" ? <Badge className="bg-green-500">Accepté</Badge> : null}
-                                    {candidate.status === "rejected" ? <Badge variant="destructive">Refusé</Badge> : null}
+                                    {candidate.status === "rejected" ? <Badge variant="destructive">Exclu</Badge> : null}
                                     {candidate.status === "interview" ? <Badge className="bg-blue-500">Entretien</Badge> : null}
                                   </TableCell>
                                   <TableCell>
@@ -256,7 +256,7 @@ export default function CompetencesFormationCandidatesDialog({
                               <TableCell>
                                 {candidate.status === "pending" ? <Badge variant="secondary">En attente</Badge> : null}
                                 {candidate.status === "accepted" ? <Badge className="bg-green-500">Accepté</Badge> : null}
-                                {candidate.status === "rejected" ? <Badge variant="destructive">Refusé</Badge> : null}
+                                {candidate.status === "rejected" ? <Badge variant="destructive">Exclu</Badge> : null}
                                 {candidate.status === "interview" ? <Badge className="bg-blue-500">Entretien</Badge> : null}
                               </TableCell>
                               <TableCell>

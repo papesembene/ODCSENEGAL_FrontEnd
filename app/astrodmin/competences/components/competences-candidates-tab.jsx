@@ -37,6 +37,9 @@ export default function CompetencesCandidatesTab({
   setSelectedGender,
   selectedEligibility,
   setSelectedEligibility,
+  campaigns = [],
+  selectedCampaign = "all",
+  setSelectedCampaign,
   formationData,
   getGenderLabel,
   getStatusColor,
@@ -94,6 +97,18 @@ export default function CompetencesCandidatesTab({
                 <SelectItem value="unknown">À vérifier</SelectItem>
               </SelectContent>
             </Select>
+            {setSelectedCampaign ? (
+              <Select value={selectedCampaign} onValueChange={setSelectedCampaign}>
+                <SelectTrigger className="w-full sm:w-[220px]" aria-label="Campagne de candidature"><SelectValue placeholder="Campagne" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Toutes les campagnes</SelectItem>
+                  {campaigns.map((campaign) => (
+                    <SelectItem key={campaign.id} value={campaign.id}>{campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""}</SelectItem>
+                  ))}
+                  <SelectItem value="none">Sans campagne (anciennes candidatures)</SelectItem>
+                </SelectContent>
+              </Select>
+            ) : null}
             <Select value={selectedSite} onValueChange={setSelectedSite}><SelectTrigger className="w-full sm:w-[180px]" aria-label="Site de formation"><SelectValue placeholder="Site de formation" /></SelectTrigger>
               <SelectContent><SelectItem value="all">Tous les sites</SelectItem>{catalog.sites.map((site) => <SelectItem key={site.code} value={site.code}>{site.name}{site.status === "archived" ? " (archivé)" : ""}</SelectItem>)}</SelectContent></Select>
             <Select value={selectedFormation} onValueChange={setSelectedFormation}>
@@ -118,7 +133,7 @@ export default function CompetencesCandidatesTab({
                 <SelectItem value="all">Tous les statuts</SelectItem>
                 <SelectItem value="pending">En attente</SelectItem>
                 <SelectItem value="accepted">Accepté</SelectItem>
-                <SelectItem value="rejected">Refusé</SelectItem>
+                <SelectItem value="rejected">Exclu</SelectItem>
                 <SelectItem value="interview">Entretien</SelectItem>
               </SelectContent>
             </Select>
@@ -145,6 +160,7 @@ export default function CompetencesCandidatesTab({
                 <TableHead>Genre</TableHead>
                 <TableHead>Formation</TableHead>
                 <TableHead>Site de formation</TableHead>
+                <TableHead>Campagne</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Statut</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -152,10 +168,10 @@ export default function CompetencesCandidatesTab({
             </TableHeader>
             <TableBody>
               {candidatesLoading ? (
-                <TableRow><TableCell colSpan={8} className="py-4 text-center" role="status">Chargement des candidats...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={9} className="py-4 text-center" role="status">Chargement des candidats...</TableCell></TableRow>
               ) : filteredCandidates.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="py-4 text-center">
+                  <TableCell colSpan={9} className="py-4 text-center">
                     Aucun résultat pour les filtres sélectionnés
                   </TableCell>
                 </TableRow>
@@ -179,6 +195,7 @@ export default function CompetencesCandidatesTab({
                     <TableCell>{getGenderLabel(candidate.gender)}</TableCell>
                     <TableCell><TrainingName value={candidate.desired_training} /></TableCell>
                     <TableCell>{candidate.training_site_name || "Non renseigné"}</TableCell>
+                    <TableCell className="text-sm">{campaigns.find((item) => item.id === candidate.candidature_campaign_id)?.title || <span className="text-muted-foreground">—</span>}</TableCell>
                     <TableCell>{candidate.application_date ? new Date(candidate.application_date).toLocaleDateString("fr-FR") : "N/A"}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className={`${getStatusColor(candidate.status)} text-white`}>
