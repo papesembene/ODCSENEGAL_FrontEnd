@@ -117,7 +117,7 @@ function CandidateGroupPage({ group, formation, campaignId, search, reload, onSe
               <TableCell className="whitespace-nowrap tabular-nums">{row.score == null ? "—" : `${row.score} / 100`}</TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
-                  {onReassign && ["unassigned", "assigned"].includes(row.status) && !row.email_status ? (
+                  {onReassign && ["unassigned", "assigned", "convened"].includes(row.status) ? (
                     <Button variant="ghost" size="sm" onClick={() => onReassign(row)}>{row.validator ? "Déplacer" : "Affecter"}</Button>
                   ) : null}
                   <Button variant="outline" size="sm" onClick={() => onSelect(row)}>Ouvrir la fiche</Button>

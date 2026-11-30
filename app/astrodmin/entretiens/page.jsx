@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AlertTriangle, ArrowRight, BrainCircuit, CalendarCheck2, Code2, GraduationCap, Monitor, RefreshCw, ShieldCheck, UserCheck, Users } from "lucide-react"
+import { AlertTriangle, Archive, ArrowRight, BrainCircuit, CalendarCheck2, Code2, GraduationCap, Monitor, RefreshCw, ShieldCheck, UserCheck, Users } from "lucide-react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
 import { Button } from "@/components/ui/button"
 import Link from "@/components/ui/interactive-link"
@@ -207,6 +207,9 @@ export default function AdminInterviewsPage() {
           </select>
           <Button variant="outline" size="sm" onClick={() => setRevision((current) => current + 1)} disabled={loading}>
             <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />Actualiser
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/astrodmin/entretiens/historique"><Archive aria-hidden="true" />Historique (ancien système)</Link>
           </Button>
         </div>
       </header>

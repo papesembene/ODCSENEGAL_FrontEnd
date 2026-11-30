@@ -485,7 +485,7 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
             action: "reassign", revision: data.revision, campaign_id: currentCampaign?.id, candidate_id: moving.id, ...values,
           })
           setNotice(result.validator_id
-            ? `${nameOf(moving)} est affecté(e) à ${storedValidators.find((item) => item.id === result.validator_id)?.name || "son validateur"}, le ${formatSchedule(result.at)}.`
+            ? `${nameOf(moving)} est affecté(e) à ${storedValidators.find((item) => item.id === result.validator_id)?.name || "son validateur"}, le ${formatSchedule(result.at)}.${result.reconvened ? " Une nouvelle convocation est en cours d’envoi." : ""}`
             : `${nameOf(moving)} n’a plus de validateur.`)
           setMoving(null)
           refresh()

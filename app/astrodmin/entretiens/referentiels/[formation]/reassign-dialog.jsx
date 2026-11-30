@@ -30,7 +30,7 @@ export default function ReassignDialog({ candidate, validators, hasSchedule, onC
     try {
       await onSubmit(validatorId === UNASSIGN
         ? { validator_id: null }
-        : { validator_id: validatorId, ...(at ? { at } : {}), ...(hasSchedule ? {} : { duration: Number(duration) }) })
+        : { validator_id: validatorId, ...(at ? { at } : {}), ...(hasSchedule ? {} : { duration: Number(duration) }), ...(invited ? { reconvene: true } : {}) })
     } catch (failure) {
       setError(failure.message)
     } finally {
@@ -39,6 +39,7 @@ export default function ReassignDialog({ candidate, validators, hasSchedule, onC
   }
 
   const unassigning = validatorId === UNASSIGN
+  const invited = Boolean(candidate?.email_status && candidate.email_status !== "cancelled")
   return (
     <Dialog open={Boolean(candidate)} onOpenChange={(open) => { if (!open && !saving) onClose() }}>
       <DialogContent className="sm:max-w-md">
@@ -46,7 +47,7 @@ export default function ReassignDialog({ candidate, validators, hasSchedule, onC
           <DialogHeader>
             <DialogTitle>{candidate?.validator ? "Déplacer" : "Affecter"} · {candidate ? nameOf(candidate) : ""}</DialogTitle>
             <DialogDescription>
-              Possible tant que la convocation n’est pas envoyée.{candidate?.validator ? ` Validateur actuel : ${candidate.validator}.` : ""}
+              Possible tant que l’entretien n’a pas commencé.{candidate?.validator ? ` Validateur actuel : ${candidate.validator}.` : ""}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
@@ -54,7 +55,7 @@ export default function ReassignDialog({ candidate, validators, hasSchedule, onC
             <select id="reassign-validator" required className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               value={validatorId} onChange={(event) => setValidatorId(event.target.value)} disabled={saving}>
               {validators.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.assigned} candidat(s)</option>)}
-              {candidate?.validator ? <option value={UNASSIGN}>Retirer l’affectation</option> : null}
+              {candidate?.validator && !invited ? <option value={UNASSIGN}>Retirer l’affectation</option> : null}
             </select>
           </div>
           {!unassigning ? (
@@ -78,10 +79,17 @@ export default function ReassignDialog({ candidate, validators, hasSchedule, onC
               ) : null}
             </>
           ) : <p className="text-sm text-muted-foreground">Le candidat repassera dans « Sans validateur ».</p>}
+          {invited ? (
+            <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-400/10 dark:text-amber-200">
+              Ce candidat a déjà reçu sa convocation (ou elle est en cours d’envoi). En enregistrant, une nouvelle convocation
+              « modifiée » lui sera envoyée automatiquement avec le nouvel horaire et le lien Teams du validateur choisi ;
+              l’ancienne convocation, si elle n’est pas encore partie, est annulée.
+            </p>
+          ) : null}
           {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Annuler</Button>
-            <Button type="submit" disabled={saving || !validatorId}>{saving ? "Enregistrement…" : "Enregistrer"}</Button>
+            <Button type="submit" disabled={saving || !validatorId}>{saving ? "Enregistrement…" : invited ? "Déplacer et reconvoquer" : "Enregistrer"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
