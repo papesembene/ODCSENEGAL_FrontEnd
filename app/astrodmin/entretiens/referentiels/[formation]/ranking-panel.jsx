@@ -22,6 +22,7 @@ const STATUS = {
   tie_selected: ["Ex æquo · tiré au sort", "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300"],
   tie_not_selected: ["Ex æquo · non tiré", "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300"],
   not_selected: ["Non présélectionné", "bg-muted text-muted-foreground"],
+  late: ["Validé après la présélection", "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300"],
 }
 
 async function exportRanking(data) {
@@ -125,10 +126,27 @@ export default function RankingPanel({ formation, campaignId }) {
         </div>
 
         {validated ? (
-          <p className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">
-            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />
-            <span>{selection.selected.length} candidat(s) présélectionné(s), validé le {formatDate(selection.validated_at)} par {selection.validated_by?.name}. Ils sont disponibles pour les Bootcamps.</span>
-          </p>
+          <div className="space-y-3">
+            <p className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+              <span>{selection.selected.length} candidat(s) présélectionné(s), validé le {formatDate(selection.validated_at)} par {selection.validated_by?.name}. Ils sont disponibles pour les Bootcamps.</span>
+            </p>
+            {data.changed_since_validation ? (
+              <div className="flex flex-wrap items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-400/10 dark:text-amber-200">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  Des entretiens ont été validés ou modifiés après la validation de la présélection
+                  {data.late?.length ? ` (${data.late.map((id) => fullName(byId[id])).join(", ")})` : ""} : ils n’en font pas partie.
+                  Rouvrez la présélection pour recalculer le classement, puis validez-la de nouveau.
+                </span>
+                <Button size="sm" variant="outline" className="bg-background" disabled={busy} onClick={() => setConfirm("reopen")}>Rouvrir la présélection</Button>
+              </div>
+            ) : (
+              <div className="flex justify-end">
+                <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirm("reopen")}>Rouvrir la présélection</Button>
+              </div>
+            )}
+          </div>
         ) : (
           <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
             event.preventDefault()
@@ -227,7 +245,8 @@ export default function RankingPanel({ formation, campaignId }) {
                 {event.action === "draw" ? `Présélection de ${event.count} candidat(s) avec tirage au sort parmi ${event.tied.length} ex æquo à ${formatScore(event.score)} (tirés : ${event.drawn.map((id) => fullName(byId[id])).join(", ")}).`
                   : event.action === "select" ? `Présélection de ${event.selected} candidat(s), sans égalité au seuil.`
                     : event.action === "replace" ? `${fullName(byId[event.added])} retenu(e) à la place de ${fullName(byId[event.removed])} (ex æquo à ${formatScore(event.score)}).`
-                      : `Présélection validée (${event.selected} candidat(s)).`}
+                      : event.action === "reopen" ? "Présélection rouverte pour recalcul."
+                        : `Présélection validée (${event.selected} candidat(s)).`}
               </li>
             ))}
           </ol>
@@ -237,18 +256,22 @@ export default function RankingPanel({ formation, campaignId }) {
       <AlertDialog open={Boolean(confirm)} onOpenChange={(open) => { if (!open) setConfirm("") }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{confirm === "validate" ? "Valider la présélection ?" : "Recalculer la présélection ?"}</AlertDialogTitle>
+            <AlertDialogTitle>{{ validate: "Valider la présélection ?", recompute: "Recalculer la présélection ?", reopen: "Rouvrir la présélection ?" }[confirm]}</AlertDialogTitle>
             <AlertDialogDescription>
               {confirm === "validate"
-                ? `${selection.selected?.length || 0} candidat(s) deviendront disponibles pour les Bootcamps. La présélection ne pourra plus être modifiée et les évaluations concernées ne pourront plus être rouvertes.`
-                : "Un nouveau calcul remplace la présélection en cours. S’il y a des ex æquo au seuil, un nouveau tirage au sort sera effectué. L’ancien tirage reste dans l’historique."}
+                ? `${selection.selected?.length || 0} candidat(s) deviendront disponibles pour les Bootcamps. Les candidats qui ne sont plus présélectionnés seront retirés des Bootcamps encore en brouillon.`
+                : confirm === "reopen"
+                  ? "La présélection repasse en brouillon : vous pourrez recalculer le classement puis la valider de nouveau. Impossible si un Bootcamp de ce référentiel est déjà lancé. Pendant ce temps, aucun nouveau Bootcamp ne peut être créé."
+                  : "Un nouveau calcul remplace la présélection en cours. S’il y a des ex æquo au seuil, un nouveau tirage au sort sera effectué. L’ancien tirage reste dans l’historique."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction onClick={() => (confirm === "validate"
               ? run({ action: "validate", confirmed: true }, () => "Présélection validée : les candidats sont disponibles pour les Bootcamps.")
-              : preselect())}>Confirmer</AlertDialogAction>
+              : confirm === "reopen"
+                ? run({ action: "reopen", confirmed: true }, () => "Présélection rouverte : recalculez-la puis validez-la de nouveau.")
+                : preselect())}>Confirmer</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
