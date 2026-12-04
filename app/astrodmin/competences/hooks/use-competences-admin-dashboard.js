@@ -31,7 +31,7 @@ export default function useCompetencesAdminDashboard() {
 
   const { candidatures, testGroups: testGroupsApi } = useAdminApi()
   const directory = useCandidateDirectory(candidatures, daysRange, activeTab === "candidates")
-  const { stats, formationStats, fetchCandidates } = directory
+  const { stats, formationStats, fetchCandidates, selectedCampaign } = directory
 
   const fetchAssignedCandidates = useCallback(async () => {
     try {
@@ -221,11 +221,12 @@ export default function useCompetencesAdminDashboard() {
   ])
 
   const handleManageCandidates = useCallback(async (formation) => {
+    if (!selectedCampaign) return
     const request = ++formationRequest.current
     let candidates
     try {
       const [result] = await Promise.all([
-        candidatures.getAll({ desired_training: formation.shortName }),
+        candidatures.getAll({ desired_training: formation.shortName, campaign: selectedCampaign }),
         fetchAssignedCandidates(),
       ])
       if (!result.success) throw new Error("Candidats indisponibles")
@@ -251,7 +252,7 @@ export default function useCompetencesAdminDashboard() {
     setIneligibleCandidates(ineligible)
     setEligiblePage(1)
     setShowFormationCandidatesDialog(true)
-  }, [candidatures, fetchAssignedCandidates])
+  }, [candidatures, fetchAssignedCandidates, selectedCampaign])
 
   const updateCandidateStatus = useCallback(
     async (id, newStatus) => {

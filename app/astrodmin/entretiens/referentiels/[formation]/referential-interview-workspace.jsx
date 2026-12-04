@@ -87,10 +87,9 @@ function Kpi({ label, value, tone }) {
   )
 }
 
-export default function ReferentialInterviewWorkspace({ formation, initialCampaignId = "" }) {
+export default function ReferentialInterviewWorkspace({ formation, initialCampaignId: campaignId = "" }) {
   const { interviews } = useAdminApi()
   const [data, setData] = useState(null)
-  const [campaignId, setCampaignId] = useState(initialCampaignId)
   const [activeTab, setActiveTab] = useState("organization")
   const [selected, setSelected] = useState(null)
   const [links, setLinks] = useState([])
@@ -118,7 +117,6 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
   }, [campaignId, deferredSearch, formation, interviews, reload])
 
   const currentCampaign = data?.candidature_campaign
-  const campaigns = data?.candidature_campaigns || []
   useEffect(() => {
     setSelected(null)
     setLinks([])
@@ -224,31 +222,13 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
             {currentCampaign ? (
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <span className={cn("size-2 rounded-full", currentCampaign.is_open ? "bg-emerald-500" : "bg-muted-foreground/50")} aria-hidden="true" />
-                {currentCampaign.is_open ? "Inscriptions ouvertes" : "Campagne"}
+                {[currentCampaign.title, currentCampaign.promotion].filter(Boolean).join(" · ")}
               </p>
             ) : null}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {campaigns.length > 0 ? (
-              <>
-                <Label htmlFor="interview-candidature-campaign" className="sr-only">Campagne de candidature</Label>
-                <select id="interview-candidature-campaign" className="h-9 max-w-full rounded-md border bg-background px-3 text-sm"
-                  value={campaignId || currentCampaign?.id || ""} disabled={busy || loading}
-                  onChange={(event) => {
-                    setCampaignId(event.target.value)
-                    setSearch("")
-                    setError("")
-                  }}>
-                  {campaigns.map((campaign) => <option key={campaign.id} value={campaign.id}>
-                    {campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""}{campaign.is_open ? " (inscriptions ouvertes)" : ""}
-                  </option>)}
-                </select>
-              </>
-            ) : null}
-            <Button variant="outline" size="sm" onClick={() => { setError(""); refresh() }} disabled={loading || busy}>
-              <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />Actualiser
-            </Button>
-          </div>
+          <Button variant="outline" size="sm" onClick={() => { setError(""); refresh() }} disabled={loading || busy}>
+            <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />Actualiser
+          </Button>
         </div>
 
         {data ? (

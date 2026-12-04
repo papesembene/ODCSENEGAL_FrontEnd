@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AlertTriangle, Archive, ArrowRight, BrainCircuit, CalendarCheck2, Code2, GraduationCap, Monitor, RefreshCw, ShieldCheck, UserCheck, Users } from "lucide-react"
+import { AlertTriangle, ArrowRight, BrainCircuit, CalendarCheck2, Code2, GraduationCap, Monitor, RefreshCw, ShieldCheck, UserCheck, Users } from "lucide-react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
 import { Button } from "@/components/ui/button"
 import Link from "@/components/ui/interactive-link"
@@ -11,14 +11,6 @@ import { cn } from "@/lib/utils"
 const FORMATION_ICONS = { "dev-web-mobile": Code2, "dev-data": BrainCircuit, "referent-digital": Monitor, "cyber-security": ShieldCheck }
 const number = new Intl.NumberFormat("fr-FR")
 const format = (value) => (value == null ? "—" : number.format(value))
-
-const CAMPAIGN_STORAGE_KEY = "odc.interviews.campaign"
-const readStoredCampaign = () => {
-  try { return localStorage.getItem(CAMPAIGN_STORAGE_KEY) || "" } catch { return "" }
-}
-const storeCampaign = (value) => {
-  try { value ? localStorage.setItem(CAMPAIGN_STORAGE_KEY, value) : localStorage.removeItem(CAMPAIGN_STORAGE_KEY) } catch { /* stockage indisponible */ }
-}
 
 const STATES = {
   empty: { label: "Aucun candidat", className: "bg-muted text-muted-foreground" },
@@ -73,7 +65,7 @@ function SummaryBar({ rows }) {
   )
 }
 
-function FormationCard({ row, campaignId }) {
+function FormationCard({ row }) {
   const Icon = FORMATION_ICONS[row.formation] || GraduationCap
   const total = row.eligible ?? row.assigned ?? 0
   const progress = percent(row.completed, total)
@@ -85,7 +77,7 @@ function FormationCard({ row, campaignId }) {
 
   return (
     <Link
-      href={`/astrodmin/entretiens/referentiels/${encodeURIComponent(row.formation)}${campaignId ? `?campaign_id=${encodeURIComponent(campaignId)}` : ""}`}
+      href={`/astrodmin/entretiens/referentiels/${encodeURIComponent(row.formation)}?campaign_id=${encodeURIComponent(campaign.id)}`}
       aria-label={`Consulter le référentiel ${row.title}`}
       className="group relative flex flex-col rounded-xl border bg-card p-5 shadow-sm transition hover:border-orange-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:hover:border-orange-700"
     >
@@ -155,37 +147,22 @@ export default function AdminInterviewsPage() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(true)
   const [revision, setRevision] = useState(0)
-  const [campaigns, setCampaigns] = useState([])
-  const [campaignId, setCampaignId] = useState(null)
-
-  useEffect(() => { setCampaignId(readStoredCampaign()) }, [])
 
   useEffect(() => {
-    if (campaignId === null) return undefined
     let active = true
     setLoading(true)
     setError("")
-    interviews.overview(campaignId).then((result) => {
+    interviews.overview().then((result) => {
       if (!active) return
-      setRows(Array.isArray(result.data) ? result.data : [])
-      setCampaigns(Array.isArray(result.campaigns) ? result.campaigns : [])
+      const referentials = Array.isArray(result.data) ? result.data : []
+      setRows(referentials.filter((row) => row.candidature_campaign?.is_open))
     }).catch((failure) => {
       if (!active) return
-      if (campaignId) {
-        storeCampaign("")
-        setCampaignId("")
-        return
-      }
+      setRows([])
       setError(failure.message || "Impossible de charger les référentiels.")
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [campaignId, interviews, revision])
-
-  function chooseCampaign(value) {
-    storeCampaign(value)
-    setRows([])
-    setCampaignId(value)
-  }
+  }, [interviews, revision])
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 md:p-8" aria-busy={loading}>
@@ -194,24 +171,9 @@ export default function AdminInterviewsPage() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Entretiens</h1>
           <p className="text-sm text-muted-foreground">Suivez l’avancement des entretiens et ouvrez un référentiel pour l’organiser.</p>
         </div>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <label htmlFor="interviews-campaign" className="sr-only">Campagne de candidature</label>
-          <select id="interviews-campaign" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm sm:max-w-sm"
-            value={campaignId || ""} disabled={campaignId === null} onChange={(event) => chooseCampaign(event.target.value)}>
-            <option value="">Campagne en cours de chaque référentiel</option>
-            {campaigns.map((campaign) => (
-              <option key={campaign.id} value={campaign.id}>
-                {campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""} — {campaign.scope}{campaign.is_open ? " (ouverte)" : ""}
-              </option>
-            ))}
-          </select>
-          <Button variant="outline" size="sm" onClick={() => setRevision((current) => current + 1)} disabled={loading}>
-            <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />Actualiser
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/astrodmin/entretiens/historique"><Archive aria-hidden="true" />Historique (ancien système)</Link>
-          </Button>
-        </div>
+        <Button variant="outline" size="sm" onClick={() => setRevision((current) => current + 1)} disabled={loading}>
+          <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />Actualiser
+        </Button>
       </header>
 
       {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</p> : null}
@@ -228,8 +190,7 @@ export default function AdminInterviewsPage() {
       {!loading && !error && !rows.length ? (
         <div className="rounded-xl border border-dashed p-10 text-center">
           <GraduationCap className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
-          <p className="mt-3 font-medium">Aucun référentiel disponible</p>
-          <p className="text-sm text-muted-foreground">{campaignId ? "Aucun référentiel publié n’est concerné par cette campagne." : "Publiez un référentiel pour organiser ses entretiens."}</p>
+          <p className="mt-3 font-medium">Aucun entretien pour une campagne active</p>
         </div>
       ) : null}
 
@@ -237,7 +198,7 @@ export default function AdminInterviewsPage() {
         <section aria-label="Référentiels" className="space-y-3">
           <h2 className="text-sm font-medium text-muted-foreground">Référentiels · {rows.length}</h2>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {rows.map((row) => <FormationCard key={row.formation} row={row} campaignId={campaignId} />)}
+            {rows.map((row) => <FormationCard key={row.formation} row={row} />)}
           </div>
         </section>
       ) : null}

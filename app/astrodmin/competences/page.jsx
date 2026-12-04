@@ -42,16 +42,9 @@ export default function CompetencesAdminDashboard() {
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Dashboard Compétences</h2>
           <div className="flex flex-wrap items-center gap-2">
-            {/* One campaign for the whole page: overview, candidates, formations and statistics follow it. */}
-            <label htmlFor="competences-campaign" className="sr-only">Campagne de candidature</label>
-            <select id="competences-campaign" className="h-9 max-w-[16rem] rounded-md border bg-background px-3 text-xs sm:text-sm"
-              value={dashboard.selectedCampaign} onChange={(event) => dashboard.setSelectedCampaign(event.target.value)}>
-              <option value="all">Toutes les campagnes</option>
-              {dashboard.campaigns.map((campaign) => (
-                <option key={campaign.id} value={campaign.id}>{campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""}</option>
-              ))}
-              <option value="none">Sans campagne (anciennes candidatures)</option>
-            </select>
+            {dashboard.campaignLabel && (
+              <span className="text-sm text-muted-foreground">{dashboard.campaignLabel}</span>
+            )}
             <Button
               variant="outline"
               onClick={dashboard.fetchCandidates}
@@ -152,7 +145,7 @@ export default function CompetencesAdminDashboard() {
           </TabsContent>
 
           <TabsContent value="campaigns" className="space-y-4">
-            <CompetencesCampaignsTab />
+            <CompetencesCampaignsTab onCampaignSaved={dashboard.fetchCandidates} />
           </TabsContent>
 
           <TabsContent value="statistics" className="space-y-4">

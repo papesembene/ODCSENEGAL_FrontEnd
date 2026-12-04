@@ -7,11 +7,14 @@ import { DEFAULT_TRAINING_SITES } from "../../lib/training-eligibility.js"
 
 const baseUrl = process.env.ODC_BROWSER_BASE_URL || "http://127.0.0.1:3101"
 const admin = { id: "admin", email: "admin@example.org", admin_type: "super_admin" }
+const activeCampaign = { id: "a".repeat(24), title: "Campagne en cours", promotion: "2026", isOpen: true }
+const pastCampaign = { id: "b".repeat(24), title: "Campagne précédente", isOpen: false }
 const candidates = Array.from({ length: 45 }, (_, index) => ({
   id: String(index + 1).padStart(24, "0"), first_name: index === 0 ? "\u00c9milie" : `Candidat ${index + 1}`, last_name: "Diop",
   email: `candidate${index + 1}@example.org`, phone: `+22177${String(index).padStart(7, "0")}`,
   gender: "female", desired_training: "dev-web-mobile", status: "pending", application_date: "2026-10-22T10:00:00Z",
   date_of_birth: "2000-10-22",
+  candidature_campaign_id: activeCampaign.id,
   training_site: index === 0 ? "dakar" : "thies", training_site_name: index === 0 ? "Dakar" : "Thiès",
 }))
 const frozenToday = new Date("2026-11-18T12:00:00Z")
@@ -43,11 +46,13 @@ for (const [index, { scope, ...values }] of [
   expectedEligibility.set(candidate.id, scope)
 }
 const eligibilityOf = (candidate) => expectedEligibility.get(candidate.id)
+const pastCandidate = { ...candidates[0], id: "9".repeat(24), first_name: "Ancien", candidature_campaign_id: pastCampaign.id }
 const normalize = (value) => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
 const requests = []
 const details = []
 const exports = []
 let fail = false
+let campaignOpen = true
 let holdSummary = true
 let releaseSummary
 let browser
@@ -64,6 +69,7 @@ try {
     localStorage.setItem("admin_type", user.admin_type)
     localStorage.setItem("admin_user", JSON.stringify(user))
   }, admin)
+  await context.addInitScript((id) => localStorage.setItem("odc.interviews.campaign", id), pastCampaign.id)
   const page = await context.newPage()
   await page.clock.setFixedTime(frozenToday)
   page.setDefaultTimeout(15000)
@@ -76,17 +82,23 @@ try {
       "Access-Control-Allow-Headers": "content-type, authorization", "Access-Control-Allow-Methods": "GET, PATCH, OPTIONS" }
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers })
     if (url.pathname.endsWith("/trainings")) return route.fulfill({ headers, json: { success: true, data: trainingCatalogue, trainingSites: DEFAULT_TRAINING_SITES } })
+    if (url.pathname.endsWith("/candidature-campaigns")) {
+      return route.fulfill({ headers, json: { success: true, data: [pastCampaign, { ...activeCampaign, isOpen: campaignOpen }] } })
+    }
     let data = { success: true, data: [] }
     const search = normalize(url.searchParams.get("search") || "").trim()
     const site = url.searchParams.get("training_site")
     const eligibility = url.searchParams.get("eligibility") || "all"
     const requestedFormation = url.searchParams.get("desired_training")
     const formation = trainingCatalogue.find((training) => [training.code, training.value, training.title, ...training.aliases].includes(requestedFormation))?.code || requestedFormation
-    const filtered = candidates.filter((candidate) => (!site || site === "all" || candidate.training_site === site)
+    const campaign = url.searchParams.get("campaign")
+    const scopedCandidates = [...candidates, pastCandidate].filter((candidate) => !campaign || candidate.candidature_campaign_id === campaign)
+    const filtered = scopedCandidates.filter((candidate) => (!site || site === "all" || candidate.training_site === site)
       && (!formation || formation === "all" || candidate.desired_training === formation)
       && (eligibility === "all" || eligibilityOf(candidate) === eligibility)
       && search.split(/\s+/).every((term) => normalize(`${candidate.first_name} ${candidate.last_name} ${candidate.email} ${candidate.phone}`).includes(term)))
     if (url.pathname === "/api/admin/candidatures") {
+      assert.equal(campaign, campaignOpen ? activeCampaign.id : null)
       if (!url.searchParams.has("page")) return route.fulfill({ headers, json: { success: true, data: filtered, total: filtered.length } })
       const number = Number(url.searchParams.get("page"))
       const size = Number(url.searchParams.get("per_page"))
@@ -96,6 +108,7 @@ try {
       data = { success: true, data: filtered.slice((number - 1) * size, number * size), total: filtered.length,
         pagination: { page: number, per_page: size, total: filtered.length, total_pages: Math.ceil(filtered.length / size) } }
     } else if (url.pathname.endsWith("/candidatures/dashboard")) {
+      assert.equal(campaign, campaignOpen ? activeCampaign.id : null)
       if (holdSummary) await new Promise((resolve) => { releaseSummary = resolve })
       data.data = { stats: { total: candidates.length, femmes: candidates.length, hommes: 0, acceptes: 0, enAttente: candidates.length, refuses: 0 },
         formations: Object.fromEntries(trainingCatalogue.map((training) => {
@@ -104,6 +117,7 @@ try {
         })),
         daily: [{ date: "22/10", applications: candidates.length }], nationalities: [{ name: "Senegalaise", value: candidates.length }] }
     } else if (url.pathname.endsWith("/candidatures/export")) {
+      assert.equal(campaign, activeCampaign.id)
       exports.push(Object.fromEntries(url.searchParams))
       assert.equal(url.searchParams.has("page"), false)
       return route.fulfill({ headers, contentType: "text/csv; charset=utf-8",
@@ -118,10 +132,12 @@ try {
   await page.goto(`${baseUrl}/astrodmin/competences`, { waitUntil: "domcontentloaded", timeout: 90000 })
   await page.getByRole("heading", { name: "Dashboard Comp\u00e9tences", exact: true }).waitFor()
   await firstSummaryRequest
+  await page.getByText("Campagne en cours · 2026", { exact: true }).waitFor()
   assert.equal(requests.length, 0, "Do not download candidates while the overview is open")
   console.log("Candidates dashboard loaded")
   await page.getByRole("tab", { name: "Candidats", exact: true }).click()
   const panel = page.getByRole("tabpanel", { name: "Candidats", exact: true })
+  assert.equal(await page.getByRole("combobox", { name: "Campagne de candidature", exact: true }).count(), 0)
   const row = (name) => panel.getByRole("row").filter({ has: page.getByText(name, { exact: true }) })
   await row("\u00c9milie Diop").waitFor().catch(async (error) => {
     console.error("Directory requests:", requests)
@@ -253,6 +269,14 @@ try {
   fail = false
   await page.getByRole("button", { name: "Actualiser", exact: true }).click()
   await row("Date Manquante").waitFor()
+  campaignOpen = false
+  const unscopedSummary = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname.endsWith("/candidatures/dashboard") && !url.searchParams.has("campaign") && response.ok()
+  })
+  await page.getByRole("button", { name: "Actualiser", exact: true }).click()
+  await page.getByText("Toutes les campagnes", { exact: true }).waitFor()
+  await unscopedSummary
   assert.deepEqual(errors, [])
   console.log("PASS: candidats pagines, recherche serveur, remise a zero de page, details a la demande, exports CSV/XLSX complets et reprise apres erreur")
   await context.close()

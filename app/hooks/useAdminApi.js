@@ -98,7 +98,7 @@ export const useAdminApi = () => {
         method: "PATCH",
         body: JSON.stringify(payload),
       }),
-    getCampaigns: async () => makeRequest("/api/admin/candidature-campaigns"),
+    getCampaigns: async (options = {}) => makeRequest("/api/admin/candidature-campaigns", options),
     createCampaign: async (payload) =>
       makeRequest("/api/admin/candidature-campaigns", {
         method: "POST",
