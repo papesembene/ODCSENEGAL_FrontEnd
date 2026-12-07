@@ -11,14 +11,6 @@ import { cn } from "@/lib/utils"
 const FORMATION_ICONS = { "dev-web-mobile": Code2, "dev-data": BrainCircuit, "referent-digital": Monitor, "cyber-security": ShieldCheck }
 const number = new Intl.NumberFormat("fr-FR")
 const format = (value) => (value == null ? "—" : number.format(value))
-const CAMPAIGN_STORAGE_KEY = "odc.interviews.campaign"
-
-function storeCampaign(campaignId) {
-  try {
-    if (campaignId) localStorage.setItem(CAMPAIGN_STORAGE_KEY, campaignId)
-    else localStorage.removeItem(CAMPAIGN_STORAGE_KEY)
-  } catch { /* Le filtre reste utilisable sans stockage local. */ }
-}
 
 const STATES = {
   empty: { label: "Aucun candidat", className: "bg-muted text-muted-foreground" },
@@ -155,44 +147,22 @@ export default function AdminInterviewsPage() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(true)
   const [revision, setRevision] = useState(0)
-  const [campaignId, setCampaignId] = useState(null)
-  const [campaigns, setCampaigns] = useState([])
 
   useEffect(() => {
-    try {
-      setCampaignId(localStorage.getItem(CAMPAIGN_STORAGE_KEY) || "")
-    } catch {
-      setCampaignId("")
-    }
-  }, [])
-
-  useEffect(() => {
-    if (campaignId === null) return
     let active = true
     setLoading(true)
     setError("")
-    interviews.overview(campaignId).then((result) => {
+    interviews.overview().then((result) => {
       if (!active) return
       const referentials = Array.isArray(result.data) ? result.data : []
-      setRows(referentials.filter((row) => (
-        campaignId ? row.candidature_campaign?.id === campaignId : row.candidature_campaign?.is_open
-      )))
-      setCampaigns(Array.isArray(result.campaigns) ? result.campaigns : [])
+      setRows(referentials.filter((row) => row.candidature_campaign?.id))
     }).catch((failure) => {
       if (!active) return
       setRows([])
       setError(failure.message || "Impossible de charger les référentiels.")
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [campaignId, interviews, revision])
-
-  function chooseCampaign(value) {
-    storeCampaign(value)
-    setRows([])
-    setError("")
-    setLoading(true)
-    setCampaignId(value)
-  }
+  }, [interviews, revision])
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 md:p-8" aria-busy={loading}>
@@ -201,23 +171,9 @@ export default function AdminInterviewsPage() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Entretiens</h1>
           <p className="text-sm text-muted-foreground">Suivez l’avancement des entretiens et ouvrez un référentiel pour l’organiser.</p>
         </div>
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <label htmlFor="interviews-campaign" className="sr-only">Campagne de candidature</label>
-          <select id="interviews-campaign" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm sm:max-w-sm"
-            value={campaignId || ""} disabled={campaignId === null} onChange={(event) => chooseCampaign(event.target.value)}>
-            <option value="">Campagnes actives</option>
-            {campaignId && !campaigns.some((campaign) => campaign.id === campaignId)
-              ? <option value={campaignId} disabled>Campagne sélectionnée</option> : null}
-            {campaigns.map((campaign) => (
-              <option key={campaign.id} value={campaign.id}>
-                {campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""} — {campaign.scope}{campaign.is_open ? " (ouverte)" : ""}
-              </option>
-            ))}
-          </select>
-          <Button variant="outline" size="sm" onClick={() => setRevision((current) => current + 1)} disabled={loading}>
-            <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />Actualiser
-          </Button>
-        </div>
+        <Button variant="outline" size="sm" onClick={() => setRevision((current) => current + 1)} disabled={loading}>
+          <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />Actualiser
+        </Button>
       </header>
 
       {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</p> : null}
@@ -234,7 +190,7 @@ export default function AdminInterviewsPage() {
       {!loading && !error && !rows.length ? (
         <div className="rounded-xl border border-dashed p-10 text-center">
           <GraduationCap className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
-          <p className="mt-3 font-medium">{campaignId ? "Aucun référentiel pour cette campagne" : "Aucun entretien pour une campagne active"}</p>
+          <p className="mt-3 font-medium">Aucune campagne publiée pour les entretiens</p>
         </div>
       ) : null}
 
