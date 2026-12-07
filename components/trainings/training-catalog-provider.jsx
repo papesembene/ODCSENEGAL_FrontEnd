@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { fetchJsonWithTimeout } from "@/app/utils/fetchWithTimeout"
+import { permissionAdminType } from "@/lib/admin-roles"
 import { setKnownTrainings, trainingOptions, validateCatalogResponse } from "@/lib/training-catalog"
 import { validateTrainingSites, RESIDENCE_LOCATIONS } from "@/lib/training-eligibility"
 import { RESIDENCE_LOCATIONS_BY_COUNTRY } from "@/data/residence-locations"
@@ -23,7 +24,7 @@ export default function TrainingCatalogProvider({ children }) {
   const refresh = useCallback(async () => (await refreshRef.current(true))?.items || [], [])
 
   useEffect(() => {
-    const role = localStorage.getItem("admin_type")
+    const role = permissionAdminType(localStorage.getItem("admin_type"))
     if (!enabled || (admin && (!localStorage.getItem("admin_token")
       || !["super_admin", "competences"].includes(role)))) return
     let active = true

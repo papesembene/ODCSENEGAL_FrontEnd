@@ -17,6 +17,8 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
+const FULL_ADMIN_DESCRIPTION = "Accès aux paramètres, aux profils administrateurs, aux compétences et aux startups."
+
 const ADMIN_TYPES = [
   {
     value: "cm",
@@ -34,9 +36,14 @@ const ADMIN_TYPES = [
     description: "Gère les candidatures, programmes et contenus liés aux startups.",
   },
   {
+    value: "admin",
+    label: "Admin",
+    description: FULL_ADMIN_DESCRIPTION,
+  },
+  {
     value: "super_admin",
     label: "Super admin",
-    description: "Accès complet : paramètres, profils, portail, compétences et startups.",
+    description: FULL_ADMIN_DESCRIPTION,
   },
 ]
 

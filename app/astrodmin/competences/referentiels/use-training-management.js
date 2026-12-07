@@ -6,6 +6,7 @@ import { useDeferredValue, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
 import { useTrainingCatalog } from "@/components/trainings/training-catalog-provider"
+import { permissionAdminType } from "@/lib/admin-roles"
 import { trainingToken } from "@/lib/training-catalog"
 import { trainingForm, trainingPayload } from "./training-form"
 
@@ -30,7 +31,7 @@ export default function useTrainingManagement() {
   useEffect(() => {
     try {
       const admin = JSON.parse(localStorage.getItem("admin_user") || "{}")
-      setAllowed(["super_admin", "competences"].includes(localStorage.getItem("admin_type"))
+      setAllowed(["super_admin", "competences"].includes(permissionAdminType(localStorage.getItem("admin_type")))
         && admin.profile_data?.admin_scope !== "interview_member")
     } catch { setAllowed(false) }
   }, [])

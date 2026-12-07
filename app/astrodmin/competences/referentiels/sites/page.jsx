@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import Link from "@/components/ui/interactive-link"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
 import { useTrainingCatalog } from "@/components/trainings/training-catalog-provider"
+import { permissionAdminType } from "@/lib/admin-roles"
 import { formatSiteDeadline } from "@/lib/training-eligibility"
 import CatalogFeedback from "@/components/trainings/catalog-feedback"
 import { Button } from "@/components/ui/button"
@@ -32,7 +33,7 @@ export default function TrainingSitesPage() {
   useEffect(() => {
     try {
       const user = JSON.parse(localStorage.getItem("admin_user") || "{}")
-      setAllowed(["super_admin", "competences"].includes(localStorage.getItem("admin_type"))
+      setAllowed(["super_admin", "competences"].includes(permissionAdminType(localStorage.getItem("admin_type")))
         && user.profile_data?.admin_scope !== "interview_member")
     } catch { setAllowed(false) }
   }, [])
