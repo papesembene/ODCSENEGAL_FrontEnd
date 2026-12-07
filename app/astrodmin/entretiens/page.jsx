@@ -15,14 +15,6 @@ const FORMATION_ICONS = { "dev-web-mobile": Code2, "dev-data": BrainCircuit, "re
 const number = (locale = "fr") => new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR")
 const format = (value, locale = "fr") => (value == null ? "—" : number(locale).format(value))
 
-const CAMPAIGN_STORAGE_KEY = "odc.interviews.campaign"
-const readStoredCampaign = () => {
-  try { return localStorage.getItem(CAMPAIGN_STORAGE_KEY) || "" } catch { return "" }
-}
-const storeCampaign = (value) => {
-  try { value ? localStorage.setItem(CAMPAIGN_STORAGE_KEY, value) : localStorage.removeItem(CAMPAIGN_STORAGE_KEY) } catch { /* stockage indisponible */ }
-}
-
 const STATES = {
   empty: { label: "Aucun candidat", className: "bg-muted text-muted-foreground" },
   setup: { label: "À configurer", className: "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300" },
@@ -80,7 +72,7 @@ function SummaryBar({ rows }) {
   )
 }
 
-function FormationCard({ row, campaignId }) {
+function FormationCard({ row }) {
   const locale = useLocale()
 
   const adminText = useAdminText()
@@ -90,7 +82,8 @@ function FormationCard({ row, campaignId }) {
   const progress = percent(row.completed, total)
   const state = STATES[stateOf(row)]
   const campaign = row.candidature_campaign
-  const warning = row.eligible > 0 && !row.validators
+  const campaignId = campaign?.id
+  const warning = row.read_only ? null : row.eligible > 0 && !row.validators
     ? "Aucun validateur configuré"
     : row.eligible > row.assigned ? `${format(row.eligible - row.assigned, locale)} candidat(s) à affecter` : null
 
@@ -169,12 +162,9 @@ export default function AdminInterviewsPage() {
   const [loading, setLoading] = useState(true)
   const [revision, setRevision] = useState(0)
   const [campaigns, setCampaigns] = useState([])
-  const [campaignId, setCampaignId] = useState(null)
-
-  useEffect(() => { setCampaignId(readStoredCampaign()) }, [])
+  const [campaignId, setCampaignId] = useState("")
 
   useEffect(() => {
-    if (campaignId === null) return undefined
     let active = true
     setLoading(true)
     setError("")
@@ -184,19 +174,16 @@ export default function AdminInterviewsPage() {
       setCampaigns(Array.isArray(result.campaigns) ? result.campaigns : [])
     }).catch((failure) => {
       if (!active) return
-      if (campaignId) {
-        storeCampaign("")
-        setCampaignId("")
-        return
-      }
+      setRows([])
       setError(failure.message || "Impossible de charger les référentiels.")
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [campaignId, interviews, revision])
 
   function chooseCampaign(value) {
-    storeCampaign(value)
     setRows([])
+    setError("")
+    setLoading(true)
     setCampaignId(value)
   }
 
@@ -210,8 +197,8 @@ export default function AdminInterviewsPage() {
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <label htmlFor="interviews-campaign" className="sr-only">{adminText("Campagne de candidature")}</label>
           <select id="interviews-campaign" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm sm:max-w-sm"
-            value={campaignId || ""} disabled={campaignId === null} onChange={(event) => chooseCampaign(event.target.value)}>
-            <option value="">{adminText("Campagne en cours de chaque référentiel")}</option>
+            value={campaignId} onChange={(event) => chooseCampaign(event.target.value)}>
+            <option value="">{adminText("Campagne publiée de chaque référentiel")}</option>
             {campaigns.map((campaign) => (
               <option key={campaign.id} value={campaign.id}>
                 {adminText(campaign.title)}{(campaign.promotion ? ` · ${campaign.promotion}` : adminText(""))} — {campaign.scope}{(campaign.is_open ? adminText(" (ouverte)") : adminText(""))}
@@ -249,7 +236,7 @@ export default function AdminInterviewsPage() {
         <section aria-label={adminText("Référentiels")} className="space-y-3">
           <h2 className="text-sm font-medium text-muted-foreground">{adminText("Référentiels ·")}{" "}{rows.length}</h2>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {rows.map((row) => <FormationCard key={row.formation} row={row} campaignId={campaignId} />)}
+            {rows.map((row) => <FormationCard key={row.formation} row={row} />)}
           </div>
         </section>
       ) : null}

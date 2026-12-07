@@ -1,9 +1,9 @@
 "use client"
 
-
 import { useLocale } from "next-intl"
 import useAdminText from "@/components/i18n/use-admin-text"
-import { useDeferredValue, useEffect, useState } from "react"
+import { useDeferredValue, useEffect, useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
 import { ArrowLeft, CalendarClock, Check, Download, FileSpreadsheet, Link2, Mail, Pencil, RefreshCw, Search, Shuffle, Upload, Users } from "lucide-react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
 import TrainingName from "@/components/trainings/training-name"
@@ -94,14 +94,13 @@ function Kpi({ label, value, tone }) {
   )
 }
 
-export default function ReferentialInterviewWorkspace({ formation, initialCampaignId = "" }) {
+export default function ReferentialInterviewWorkspace({ formation, campaignId = "" }) {
   const locale = useLocale()
-
   const adminText = useAdminText()
-
   const { interviews } = useAdminApi()
+  const router = useRouter()
+  const [changingCampaign, changeCampaign] = useTransition()
   const [data, setData] = useState(null)
-  const [campaignId, setCampaignId] = useState(initialCampaignId)
   const [activeTab, setActiveTab] = useState("organization")
   const [selected, setSelected] = useState(null)
   const [links, setLinks] = useState([])
@@ -130,6 +129,8 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
 
   const currentCampaign = data?.candidature_campaign
   const campaigns = data?.candidature_campaigns || []
+  const isUpcoming = currentCampaign?.lifecycle_status === "upcoming"
+  const readOnly = data?.read_only === true
   useEffect(() => {
     setSelected(null)
     setLinks([])
@@ -224,7 +225,7 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
   const tabClass = "relative h-auto rounded-none border-b-2 border-transparent bg-transparent px-1 pb-3 pt-1 text-sm font-medium text-muted-foreground shadow-none data-[state=active]:border-orange-500 data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
 
   return (
-    <div className="space-y-6" aria-busy={loading}>
+    <div className="space-y-6" aria-busy={loading || changingCampaign}>
       <header className="space-y-4">
         <Link href="/astrodmin/entretiens" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" aria-hidden="true" /> {adminText("Entretiens")}</Link>
@@ -243,19 +244,19 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
               <>
                 <Label htmlFor="interview-candidature-campaign" className="sr-only">{adminText("Campagne de candidature")}</Label>
                 <select id="interview-candidature-campaign" className="h-9 max-w-full rounded-md border bg-background px-3 text-sm"
-                  value={campaignId || currentCampaign?.id || ""} disabled={busy || loading}
-                  onChange={(event) => {
-                    setCampaignId(event.target.value)
-                    setSearch("")
-                    setError("")
+                  value={currentCampaign?.id || ""} disabled={busy || loading || changingCampaign}
+                  onChange={({ target: { value } }) => {
+                    const path = `/astrodmin/entretiens/referentiels/${encodeURIComponent(formation)}`
+                    changeCampaign(() => router.push(value ? `${path}?campaign_id=${encodeURIComponent(value)}` : path))
                   }}>
+                  {!currentCampaign ? <option value="">{adminText("Choisir une campagne")}</option> : null}
                   {campaigns.map((campaign) => <option key={campaign.id} value={campaign.id}>
                     {adminText(campaign.title)}{(campaign.promotion ? ` · ${campaign.promotion}` : adminText(""))}{(campaign.is_open ? adminText(" (inscriptions ouvertes)") : adminText(""))}
                   </option>)}
                 </select>
               </>
             ) : null}
-            <Button variant="outline" size="sm" onClick={() => { setError(""); refresh() }} disabled={loading || busy}>
+            <Button variant="outline" size="sm" onClick={() => { setError(""); refresh() }} disabled={loading || busy || changingCampaign}>
               <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />{adminText("Actualiser")}</Button>
           </div>
         </div>
@@ -275,15 +276,17 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
       {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{adminText(error)}</p> : null}
       {(notice ? <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-800 dark:text-emerald-300">{notice}</p> : null)}
 
-      {data && (!campaignId || campaignId === currentCampaign?.id) ? <Tabs key={currentCampaign?.id} value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="h-auto w-full justify-start gap-6 overflow-x-auto rounded-none border-b bg-transparent p-0">
+      {isUpcoming ? <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{adminText("Cette campagne de candidature n’a pas encore ouvert.")}</p> : null}
+      {readOnly && currentCampaign && !isUpcoming ? <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{adminText("Ces entretiens sont en lecture seule.")}</p> : null}
+      {data && currentCampaign && !isUpcoming && (!campaignId || campaignId === currentCampaign.id) ? <Tabs key={currentCampaign.id} value={readOnly ? "candidates" : activeTab} onValueChange={setActiveTab} className="space-y-6">
+        {!readOnly ? <TabsList className="h-auto w-full justify-start gap-6 overflow-x-auto rounded-none border-b bg-transparent p-0">
           <TabsTrigger value="organization" className={tabClass}>{adminText("Organisation")}</TabsTrigger>
           <TabsTrigger value="candidates" className={tabClass}>
             {adminText("Candidats")}{" "}<span className="ml-1.5 rounded-full bg-muted px-1.5 text-xs tabular-nums">{format(data.eligible, locale)}</span>
           </TabsTrigger>
           <TabsTrigger value="questions" className={tabClass}>{adminText("Questions d’entretien")}</TabsTrigger>
           <TabsTrigger value="ranking" className={tabClass} disabled={!data.workspace_id}>{adminText("Classement")}</TabsTrigger>
-        </TabsList>
+        </TabsList> : null}
 
         <TabsContent value="organization" className="mt-0">
           <ol className="space-y-4">
@@ -441,7 +444,7 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input id="referential-search" className="pl-9" value={search} maxLength={150} onChange={(event) => setSearch(event.target.value)} placeholder={adminText("Rechercher par nom, e-mail ou téléphone")} />
           </div>
-          <ReferentialCandidateGroups groups={data.candidate_groups || []} formation={formation} campaignId={currentCampaign?.id} search={deferredSearch} reload={reload} onSelect={setCandidate} onReassign={setMoving} loading={loading} />
+          <ReferentialCandidateGroups groups={data.candidate_groups || []} formation={formation} campaignId={currentCampaign?.id} search={deferredSearch} reload={reload} onSelect={setCandidate} onReassign={readOnly ? undefined : setMoving} loading={loading} />
         </TabsContent>
 
         <TabsContent value="ranking" className="mt-0">
@@ -490,9 +493,9 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
         <DialogContent className="flex h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl" onScroll={(event) => { if (event.currentTarget.scrollTop) event.currentTarget.scrollTop = 0 }}>
           <DialogHeader className="shrink-0 border-b px-4 py-4 pr-12 sm:px-5 sm:pr-12">
             <DialogTitle>{candidate && nameOf(candidate)}</DialogTitle>
-            <DialogDescription>{adminText("Consultez le dossier et l’évaluation. En tant qu’administrateur, vous pouvez compléter ou corriger la fiche, même après l’archivage de la campagne.")}</DialogDescription>
+            <DialogDescription>{adminText(readOnly ? "Consultez le dossier et l’évaluation." : "Consultez ou corrigez le dossier et l’évaluation.")}</DialogDescription>
           </DialogHeader>
-          {(candidate ? <InterviewQuestionnaire key={candidate.id} adminMode allowReopen onSaved={refresh} evaluation={{
+          {(candidate ? <InterviewQuestionnaire key={candidate.id} readOnly={readOnly} adminMode={!readOnly} allowReopen={!readOnly} onSaved={refresh} evaluation={{
             id: candidate.evaluation_id, candidate_snapshot: candidate.candidate_snapshot, final_status: candidate.final_status,
             interview_status: STATUS[candidate.status], validator: candidate.validator || "Aucun validateur",
             invitation_status: EMAIL_STATUS[candidate.email_status] || "Non envoyée",

@@ -34,7 +34,7 @@ export const DECISIONS = {
   rejected: ["Non retenu", "bg-red-100 text-red-800 dark:bg-red-400/15 dark:text-red-300"],
 }
 
-function BootcampCard({ bootcamp, busy, onEdit, onLaunch, onDelete, onRetry, onReopen }) {
+function BootcampCard({ bootcamp, busy, canLaunch, onEdit, onLaunch, onDelete, onRetry, onReopen }) {
   const locale = useLocale()
 
   const adminText = useAdminText()
@@ -63,7 +63,7 @@ function BootcampCard({ bootcamp, busy, onEdit, onLaunch, onDelete, onRetry, onR
       <div className="mt-auto flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={onEdit} disabled={busy}><Pencil aria-hidden="true" />{adminText("Modifier")}</Button>
         {bootcamp.status === "draft" ? <>
-          <Button size="sm" onClick={onLaunch} disabled={busy}><Rocket aria-hidden="true" />{adminText("Lancer le Bootcamp")}</Button>
+          <Button size="sm" onClick={onLaunch} disabled={busy || !canLaunch}><Rocket aria-hidden="true" />{adminText("Lancer le Bootcamp")}</Button>
           <Button size="sm" variant="ghost" className="text-destructive" onClick={onDelete} disabled={busy}><Trash2 aria-hidden="true" />{adminText("Supprimer")}</Button>
         </> : null}
         {invitations.failed ? <Button size="sm" variant="outline" onClick={onRetry} disabled={busy}>{adminText("Relancer les envois")}</Button> : null}
@@ -140,27 +140,21 @@ export default function BootcampWorkspace({ formation, campaignId }) {
   }
 
   function savePlacement() {
-    const touched = new Set(changed.flatMap((row) => [row.bootcamp_id, placement[row.candidate_id]]).filter(Boolean))
+    const changes = changed.map((row) => ({
+      candidate_id: row.candidate_id,
+      from_bootcamp_id: row.bootcamp_id || null,
+      to_bootcamp_id: placement[row.candidate_id] || null,
+    }))
+    const touched = new Set(changes.flatMap(({ from_bootcamp_id, to_bootcamp_id }) => [from_bootcamp_id, to_bootcamp_id]).filter(Boolean))
+    const revisions = Object.fromEntries([...touched].map((id) => [id, bootcampsById[id].revision]))
     return act(async () => {
-      // Two passes: withdraw the leaving candidates everywhere, then add the newcomers, so that a candidate
-      // moved between two Bootcamps is never counted in both.
-      const members = (id, field) => data.candidates.filter((row) => (field === "before" ? row.bootcamp_id : placement[row.candidate_id]) === id).map((row) => row.candidate_id)
-      const revisions = Object.fromEntries([...touched].map((id) => [id, bootcampsById[id].revision]))
-      for (const id of touched) {
-        const before = members(id, "before")
-        const kept = before.filter((candidate) => placement[candidate] === id)
-        if (kept.length !== before.length) {
-          await api.setParticipants(id, { candidate_ids: kept, revision: revisions[id] })
-          revisions[id] += 1
-        }
+      try {
+        return await api.savePlacements(formation, data.candidature_campaign.id, { changes, revisions })
+      } catch (failure) {
+        refresh()
+        throw failure
       }
-      for (const id of touched) {
-        const after = members(id, "after")
-        if (after.some((candidate) => !data.candidates.find((row) => row.candidate_id === candidate && row.bootcamp_id === id))) {
-          await api.setParticipants(id, { candidate_ids: after, revision: revisions[id] })
-        }
-      }
-    }, `${changed.length} affectation(s) enregistrée(s).`)
+    }, ({ data: result }) => `${result.changed} affectation(s) enregistrée(s).`)
   }
 
   if (loading && !data) return <div role="status" className="space-y-4"><span className="sr-only">{adminText("Chargement…")}</span><Skeleton className="h-24 rounded-xl" /><Skeleton className="h-64 rounded-xl" /></div>
@@ -206,7 +200,7 @@ export default function BootcampWorkspace({ formation, campaignId }) {
       {!ready ? (
         <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-400/10 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>{adminText("La présélection des entretiens n’est pas encore validée. Validez-la dans")}{" "}<Link className="font-medium underline" href={`/astrodmin/entretiens/referentiels/${encodeURIComponent(formation)}${campaignId ? `?campaign_id=${encodeURIComponent(campaignId)}` : ""}`}>{adminText("Entretiens → Classement")}</Link> {adminText("pour créer les Bootcamps.")}</span>
+          <span>{adminText("Validez la présélection dans")}{" "}<Link className="font-medium underline" href={`/astrodmin/entretiens/referentiels/${encodeURIComponent(formation)}${campaignId ? `?campaign_id=${encodeURIComponent(campaignId)}` : ""}`}>{adminText("Entretiens → Classement")}</Link>{" "}{adminText("pour créer ou lancer un Bootcamp.")}</span>
         </p>
       ) : null}
       {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{adminText(error)}</p> : null}
@@ -217,7 +211,7 @@ export default function BootcampWorkspace({ formation, campaignId }) {
         {data.bootcamps.length ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {data.bootcamps.map((bootcamp) => (
-              <BootcampCard key={bootcamp.id} bootcamp={bootcamp} busy={busy}
+              <BootcampCard key={bootcamp.id} bootcamp={bootcamp} busy={busy} canLaunch={ready}
                 onEdit={() => setEditing({ bootcamp })}
                 onLaunch={() => setConfirm({ type: "launch", bootcamp })}
                 onDelete={() => setConfirm({ type: "delete", bootcamp })}

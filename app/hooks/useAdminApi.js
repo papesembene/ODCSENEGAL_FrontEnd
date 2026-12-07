@@ -324,7 +324,7 @@ export const useAdminApi = () => {
       create: (formation, campaignId, payload) => post(`/api/admin/bootcamps/referentials/${encodeURIComponent(formation)}${queryString({ campaign_id: campaignId })}`, payload),
       update: (id, payload) => makeRequest(`/api/admin/bootcamps/${id}`, { method: "PATCH", body: JSON.stringify(payload) }),
       remove: (id) => makeRequest(`/api/admin/bootcamps/${id}`, { method: "DELETE" }),
-      setParticipants: (id, payload) => post(`/api/admin/bootcamps/${id}/participants`, payload),
+      savePlacements: (formation, campaignId, payload) => post(`/api/admin/bootcamps/referentials/${encodeURIComponent(formation)}/placements${queryString({ campaign_id: campaignId })}`, payload),
       launch: (id, payload) => post(`/api/admin/bootcamps/${id}/launch`, payload),
       retryInvitations: (id) => post(`/api/admin/bootcamps/${id}/retry-invitations`),
       reopen: (id, payload) => post(`/api/admin/bootcamps/${id}/reopen`, payload),
