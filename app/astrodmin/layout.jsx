@@ -6,6 +6,7 @@ import Link from "@/components/ui/interactive-link"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { permissionAdminType } from "@/lib/admin-roles"
 import { 
   LogOut, 
   LayoutDashboard, 
@@ -136,8 +137,17 @@ export default function AdminLayout({ children }) {
   const isInterviewMember = adminScope === "interview_member"
   const isCoach = isInterviewMember && interviewRoles.includes("coach")
   const isInterviewer = isInterviewMember
-  const managesCompetences = adminType === "competences" || adminType === "super_admin" || !adminType
+  const permissionType = permissionAdminType(adminType)
+  const canChangePassword = isInterviewMember || permissionType === "super_admin"
+  const managesCompetences = ["competences", "super_admin"].includes(permissionType)
   const isContentManager = adminType === "cm"
+  const adminLabel = {
+    admin: "Admin",
+    super_admin: "Super Admin",
+    competences: "Compétences",
+    startups: "Startups",
+    cm: "Community Manager",
+  }[adminType] || "Dashboard"
 
   const menuItems = [
     {
@@ -152,28 +162,28 @@ export default function AdminLayout({ children }) {
       icon: Users,
       href: "/astrodmin/competences",
       color: "text-orange-500",
-      show: !isInterviewMember && (adminType === "competences" || adminType === "super_admin" || !adminType)
+      show: !isInterviewMember && (managesCompetences || !adminType)
     },
     {
       label: "Référentiels",
       icon: GraduationCap,
       href: "/astrodmin/competences/referentiels",
       color: "text-orange-500",
-      show: !isInterviewMember && ["competences", "super_admin"].includes(adminType),
+      show: !isInterviewMember && managesCompetences,
     },
     {
       label: "Entretiens",
       icon: Calendar,
       href: "/astrodmin/entretiens",
       color: "text-emerald-500",
-      show: !isInterviewMember && (adminType === "competences" || adminType === "super_admin" || !adminType)
+      show: !isInterviewMember && (managesCompetences || !adminType)
     },
     {
       label: "Bootcamps",
       icon: Rocket,
       href: "/astrodmin/bootcamps",
       color: "text-orange-500",
-      show: !isInterviewMember && managesCompetences,
+      show: !isInterviewMember && (managesCompetences || !adminType),
     },
     {
       label: "Mes entretiens",
@@ -194,7 +204,7 @@ export default function AdminLayout({ children }) {
       icon: Briefcase,
       href: "/astrodmin/startups",
       color: "text-purple-500",
-      show: !isInterviewMember && (adminType === "startups" || adminType === "super_admin" || !adminType)
+      show: !isInterviewMember && (["startups", "super_admin"].includes(permissionType) || !adminType)
     },
     /*{
       label: "Événements",
@@ -214,7 +224,7 @@ export default function AdminLayout({ children }) {
       icon: Settings,
       href: "/astrodmin/parametres",
       color: "text-slate-500",
-      show: !isInterviewMember && !isContentManager && (adminType === "competences" || adminType === "super_admin"),
+      show: !isInterviewMember && managesCompetences,
     },
     /*{
       label: "Log Connexions",
@@ -240,7 +250,7 @@ export default function AdminLayout({ children }) {
               ODC Admin
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
-              {adminType === "competences" ? "Compétences" : adminType === "super_admin" ? "Super Admin" : adminType === "startups" ? "Startups" : adminType === "cm" ? "Community Manager" : "Dashboard"}
+              {adminLabel}
             </p>
           </div>
           <Button variant="ghost" size="icon" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} aria-label="Basculer la taille du menu">
@@ -267,7 +277,7 @@ export default function AdminLayout({ children }) {
                 </Link>
               )
             })}
-            {isInterviewMember && <ChangePasswordDialog collapsed={sidebarCollapsed} />}
+            {canChangePassword && <ChangePasswordDialog collapsed={sidebarCollapsed} />}
           </nav>
         </ScrollArea>
 
@@ -315,7 +325,7 @@ export default function AdminLayout({ children }) {
                   ODC Admin
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {adminType === "competences" ? "Compétences" : adminType === "super_admin" ? "Super Admin" : adminType === "startups" ? "Startups" : adminType === "cm" ? "Community Manager" : "Dashboard"}
+                  {adminLabel}
                 </p>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)}>
@@ -343,7 +353,7 @@ export default function AdminLayout({ children }) {
                     </Link>
                   )
                 })}
-                {isInterviewMember && <ChangePasswordDialog />}
+                {canChangePassword && <ChangePasswordDialog />}
               </nav>
             </ScrollArea>
 

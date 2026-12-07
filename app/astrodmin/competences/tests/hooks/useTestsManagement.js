@@ -3,6 +3,7 @@ import { useTestResults } from "./use-test-results"
 import { useTestSessions } from "./use-test-sessions"
 import { toast } from "sonner"
 import { getAdminAuthHeaders } from "@/app/utils/admin-auth"
+import { permissionAdminType } from "@/lib/admin-roles"
 import {
   API_BASE_URL,
 } from "../constants"
@@ -173,7 +174,7 @@ export const useTestsManagement = (router, activeTab = "overview") => {
 
   useEffect(() => {
     const authenticated = !!localStorage.getItem("admin_token")
-    const adminType = localStorage.getItem("admin_type")
+    const adminType = permissionAdminType(localStorage.getItem("admin_type"))
     if (!authenticated || (adminType !== "competences" && adminType !== "super_admin")) {
       router.push("/astrodmin")
       return
