@@ -1,7 +1,6 @@
 "use client"
 
-import { useDeferredValue, useEffect, useState, useTransition } from "react"
-import { useRouter } from "next/navigation"
+import { useDeferredValue, useEffect, useState } from "react"
 import { ArrowLeft, CalendarClock, Check, Download, FileSpreadsheet, Link2, Mail, Pencil, RefreshCw, Search, Shuffle, Upload, Users } from "lucide-react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
 import TrainingName from "@/components/trainings/training-name"
@@ -90,8 +89,6 @@ function Kpi({ label, value, tone }) {
 
 export default function ReferentialInterviewWorkspace({ formation, campaignId }) {
   const { interviews } = useAdminApi()
-  const router = useRouter()
-  const [changingCampaign, changeCampaign] = useTransition()
   const [data, setData] = useState(null)
   const [activeTab, setActiveTab] = useState("organization")
   const [selected, setSelected] = useState(null)
@@ -120,7 +117,7 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId })
   }, [campaignId, deferredSearch, formation, interviews, reload])
 
   const currentCampaign = data?.candidature_campaign
-  const campaigns = data?.candidature_campaigns || []
+  const isUpcoming = currentCampaign?.lifecycle_status === "upcoming"
   useEffect(() => {
     setSelected(null)
     setLinks([])
@@ -215,7 +212,7 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId })
   const tabClass = "relative h-auto rounded-none border-b-2 border-transparent bg-transparent px-1 pb-3 pt-1 text-sm font-medium text-muted-foreground shadow-none data-[state=active]:border-orange-500 data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
 
   return (
-    <div className="space-y-6" aria-busy={loading || changingCampaign}>
+    <div className="space-y-6" aria-busy={loading}>
       <header className="space-y-4">
         <Link href="/astrodmin/entretiens" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" aria-hidden="true" /> Entretiens
@@ -230,28 +227,9 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId })
               </p>
             ) : null}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {campaigns.length ? (
-              <>
-                <Label htmlFor="interview-candidature-campaign" className="sr-only">Campagne de candidature</Label>
-                <select id="interview-candidature-campaign" className="h-9 max-w-full rounded-md border bg-background px-3 text-sm"
-                  value={currentCampaign?.id || ""} disabled={busy || loading || changingCampaign}
-                  onChange={(event) => {
-                    const nextCampaign = event.target.value
-                    changeCampaign(() => router.push(`/astrodmin/entretiens/referentiels/${encodeURIComponent(formation)}?campaign_id=${encodeURIComponent(nextCampaign)}`))
-                  }}>
-                  {campaigns.map((campaign) => (
-                    <option key={campaign.id} value={campaign.id}>
-                      {campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""}{campaign.is_open ? " (ouverte)" : ""}
-                    </option>
-                  ))}
-                </select>
-              </>
-            ) : null}
-            <Button variant="outline" size="sm" onClick={() => { setError(""); refresh() }} disabled={loading || busy || changingCampaign}>
-              <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />Actualiser
-            </Button>
-          </div>
+          <Button variant="outline" size="sm" onClick={() => { setError(""); refresh() }} disabled={loading || busy}>
+            <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />Actualiser
+          </Button>
         </div>
 
         {data ? (
@@ -265,11 +243,12 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId })
         ) : loading ? <Skeleton className="h-[74px] w-full rounded-xl" /> : null}
       </header>
 
-      {data && !currentCampaign ? <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">Aucune campagne de candidature n’a encore ouvert pour ce référentiel.</p> : null}
+      {data && !currentCampaign ? <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">Aucune campagne publiée pour ce référentiel.</p> : null}
+      {isUpcoming ? <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">Les inscriptions de cette campagne n’ont pas encore ouvert.</p> : null}
       {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}
       {notice ? <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-800 dark:text-emerald-300">{notice}</p> : null}
 
-      {data && (!campaignId || campaignId === currentCampaign?.id) ? <Tabs key={currentCampaign?.id} value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+      {data && currentCampaign && !isUpcoming && (!campaignId || campaignId === currentCampaign.id) ? <Tabs key={currentCampaign.id} value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="h-auto w-full justify-start gap-6 overflow-x-auto rounded-none border-b bg-transparent p-0">
           <TabsTrigger value="organization" className={tabClass}>Organisation</TabsTrigger>
           <TabsTrigger value="candidates" className={tabClass}>
