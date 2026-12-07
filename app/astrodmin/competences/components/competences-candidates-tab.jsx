@@ -38,8 +38,6 @@ export default function CompetencesCandidatesTab({
   selectedEligibility,
   setSelectedEligibility,
   campaigns = [],
-  selectedCampaign = "all",
-  setSelectedCampaign,
   formationData,
   getGenderLabel,
   getStatusColor,
@@ -97,18 +95,6 @@ export default function CompetencesCandidatesTab({
                 <SelectItem value="unknown">À vérifier</SelectItem>
               </SelectContent>
             </Select>
-            {setSelectedCampaign ? (
-              <Select value={selectedCampaign} onValueChange={setSelectedCampaign}>
-                <SelectTrigger className="w-full sm:w-[220px]" aria-label="Campagne de candidature"><SelectValue placeholder="Campagne" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Toutes les campagnes</SelectItem>
-                  {campaigns.map((campaign) => (
-                    <SelectItem key={campaign.id} value={campaign.id}>{campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""}</SelectItem>
-                  ))}
-                  <SelectItem value="none">Sans campagne (anciennes candidatures)</SelectItem>
-                </SelectContent>
-              </Select>
-            ) : null}
             <Select value={selectedSite} onValueChange={setSelectedSite}><SelectTrigger className="w-full sm:w-[180px]" aria-label="Site de formation"><SelectValue placeholder="Site de formation" /></SelectTrigger>
               <SelectContent><SelectItem value="all">Tous les sites</SelectItem>{catalog.sites.map((site) => <SelectItem key={site.code} value={site.code}>{site.name}{site.status === "archived" ? " (archivé)" : ""}</SelectItem>)}</SelectContent></Select>
             <Select value={selectedFormation} onValueChange={setSelectedFormation}>

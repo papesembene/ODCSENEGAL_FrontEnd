@@ -55,7 +55,7 @@ function formatDateTime(value) {
   })
 }
 
-export default function CompetencesCampaignsTab() {
+export default function CompetencesCampaignsTab({ onCampaignSaved }) {
   const catalog = useTrainingCatalog()
   const { candidatures } = useAdminApi()
   const [campaigns, setCampaigns] = useState([])
@@ -139,6 +139,7 @@ export default function CompetencesCampaignsTab() {
         toast.success("Campagne créée")
       }
       resetForm()
+      onCampaignSaved()
       await fetchCampaigns()
     } catch (error) {
       setFormError(error.message || "Enregistrement impossible")

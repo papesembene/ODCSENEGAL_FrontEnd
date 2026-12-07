@@ -7,17 +7,18 @@ import { ArrowRight, Settings, ShieldCheck, UserCog, Users } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { permissionAdminType } from "@/lib/admin-roles"
 
 const parameterModules = [
   {
     title: "Profils administrateurs",
     description:
-      "Créez et gérez les accès internes : Community Manager, compétences, startups et super admin.",
+      "Créez et gérez les profils Admin, Super admin, Compétences, Startups et Community Manager.",
     noteTitle: "Gestion des accès internes",
     noteDescription:
       "Créez les comptes administrateurs, activez ou désactivez les accès, sans mélanger avec les membres du jury.",
     href: "/astrodmin/parametres/profils-admin",
-    badge: "Super admin",
+    badge: "Admin et Super admin",
     icon: UserCog,
     allowedTypes: ["super_admin"],
   },
@@ -39,7 +40,7 @@ export default function ParametresPage() {
   const [adminType, setAdminType] = useState("")
 
   useEffect(() => {
-    setAdminType(localStorage.getItem("admin_type") || "")
+    setAdminType(permissionAdminType(localStorage.getItem("admin_type")) || "")
   }, [])
 
   const visibleModules = useMemo(

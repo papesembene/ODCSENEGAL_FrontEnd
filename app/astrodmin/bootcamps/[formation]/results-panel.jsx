@@ -178,7 +178,7 @@ export default function ResultsPanel({ formation, campaignId }) {
             <p className="text-sm text-muted-foreground">Un candidat ne reçoit jamais deux fois le même résultat. S’il change de statut, il pourra recevoir le nouveau message.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {data.emails.failed ? <Button variant="outline" size="sm" onClick={() => run({ action: "retry" }, "Les e-mails en échec ont été remis en file.")} disabled={busy}><RefreshCw aria-hidden="true" />Relancer les échecs ({data.emails.failed})</Button> : null}
+            {data.emails.failed ? <Button variant="outline" size="sm" onClick={() => run({ action: "retry" }, "Les e-mails en échec ont été remis en file.")} disabled={busy || !validated}><RefreshCw aria-hidden="true" />Relancer les échecs ({data.emails.failed})</Button> : null}
             <Button size="sm" onClick={() => setConfirm("send")} disabled={busy || !validated || !recipients.length || templatesChanged}>
               <Send aria-hidden="true" />Envoyer à {recipients.length} destinataire(s)
             </Button>
