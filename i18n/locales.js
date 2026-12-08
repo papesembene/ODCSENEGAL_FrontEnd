@@ -1,5 +1,5 @@
 export const SUPPORTED_LOCALES = ["fr", "en"]
-export const DEFAULT_LOCALE = "fr"
+export const DEFAULT_LOCALE = "en"
 export const LOCALE_COOKIE = "odc_locale"
 
 export function resolveLocale(value) {

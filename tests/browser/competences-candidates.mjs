@@ -1,7 +1,7 @@
 // Synthetic data and intercepted API calls only: no real candidates or emails.
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 import trainingDefaults from "../../data/training-defaults.js"
 import { DEFAULT_TRAINING_SITES } from "../../lib/training-eligibility.js"
 
@@ -57,6 +57,7 @@ try {
   browser = await chromium.launch({ headless: true,
     ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) })
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  await setFrenchLocale(context, baseUrl)
   await context.route("**/*", (route) => new URL(route.request().url()).origin === new URL(baseUrl).origin
     ? route.continue() : route.abort())
   await context.addInitScript((user) => {

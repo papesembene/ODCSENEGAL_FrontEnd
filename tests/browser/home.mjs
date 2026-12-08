@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 import { DEFAULT_HOME_SLIDES } from "../../lib/home-content-defaults.js"
 
 const baseUrl = process.env.ODC_BROWSER_BASE_URL || "http://127.0.0.1:3101"
@@ -12,6 +12,7 @@ let server
 
 async function createPage(viewport, { bannersFail = false, statusFail = false, managedBanner = false, managedContent = false, closed = false } = {}) {
   const context = await browser.newContext({ viewport, reducedMotion: "reduce" })
+  await setFrenchLocale(context, baseUrl)
   const page = await context.newPage()
   const errors = []
   page.on("pageerror", (error) => errors.push(error.message))

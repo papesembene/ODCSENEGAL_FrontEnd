@@ -1,7 +1,7 @@
 // Browser regression tests with mocked API: no real candidate or database is used.
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 
 const baseUrl = process.env.ODC_BROWSER_BASE_URL || "http://127.0.0.1:3101"
 let browser
@@ -9,6 +9,7 @@ let server
 
 async function candidatePage({ offlineSubmission = false } = {}) {
   const context = await browser.newContext({ timezoneId: "Africa/Dakar" })
+  await setFrenchLocale(context, baseUrl)
   const page = await context.newPage()
   const errors = []
   const drafts = []

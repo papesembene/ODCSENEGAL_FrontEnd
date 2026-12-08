@@ -15,7 +15,7 @@ try {
   server = await startBrowserServer(baseUrl)
   browser = await chromium.launch({ headless: true,
     ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) })
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" })
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce", locale: "fr-FR" })
   await context.route("**/*", (route) => new URL(route.request().url()).origin === new URL(baseUrl).origin ? route.continue() : route.abort())
   const page = await context.newPage()
   const errors = [], posts = [], identityChecks = []
@@ -42,7 +42,14 @@ try {
     return respond({ success: true, data: [], events: [] })
   })
   await page.goto(`${baseUrl}/odc/candidatures`, { waitUntil: "networkidle" })
+  await page.getByRole("heading", { name: "Submit my application", exact: true }).waitFor()
+  assert.equal(await page.locator("html").getAttribute("lang"), "en", "The first public visit defaults to English without a cookie")
+  assert.equal(await page.getByRole("button", { name: "English", exact: true }).getAttribute("aria-pressed"), "true")
+  await page.getByRole("button", { name: "Français", exact: true }).click()
   await page.getByRole("heading", { name: "Déposer ma candidature", exact: true }).waitFor()
+  await page.reload({ waitUntil: "networkidle" })
+  await page.getByRole("heading", { name: "Déposer ma candidature", exact: true }).waitFor()
+  assert.equal(await page.locator("html").getAttribute("lang"), "fr", "The visitor's French choice takes precedence over the English default after reload")
   await page.locator('input[name="trainingSite"][value="thies"]').check()
   await page.getByRole("button", { name: "Suivant", exact: true }).click()
   await page.locator('input[name="formation"][value="dev-data"]').check()

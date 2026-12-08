@@ -1,6 +1,12 @@
 import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
 
+export async function setFrenchLocale(context, baseUrl) {
+  const url = new URL(baseUrl)
+  assert.ok(["localhost", "127.0.0.1"].includes(url.hostname), "Browser fixtures must stay on a local server")
+  await context.addCookies([{ name: "odc_locale", value: "fr", url: url.origin, sameSite: "Lax" }])
+}
+
 export async function startBrowserServer(baseUrl) {
   if (process.env.ODC_BROWSER_START_SERVER !== "1") return null
   const url = new URL(baseUrl)

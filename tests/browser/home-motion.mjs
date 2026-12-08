@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 
 const baseUrl = process.env.ODC_BROWSER_BASE_URL || "http://127.0.0.1:3101"
 let browser
@@ -9,6 +9,7 @@ let server
 async function fixture(reducedMotion, { holdNavigation = false, navigationPath = "/competences",
   viewport = { width: 1440, height: 900 }, hasTouch = false } = {}) {
   const context = await browser.newContext({ viewport, hasTouch, reducedMotion })
+  await setFrenchLocale(context, baseUrl)
   const page = await context.newPage()
   await context.addInitScript(() => {
     window.__homeReveals = []

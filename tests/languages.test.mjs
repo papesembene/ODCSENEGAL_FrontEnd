@@ -3,7 +3,7 @@ import test from "node:test"
 import { createTranslator } from "next-intl"
 import { parse } from "@formatjs/icu-messageformat-parser"
 import messages from "../messages/index.js"
-import { isFrenchOnlyPath, resolveLocale } from "../i18n/locales.js"
+import { DEFAULT_LOCALE, isFrenchOnlyPath, resolveLocale } from "../i18n/locales.js"
 import defaults from "../data/training-defaults.js"
 import { localizeTraining, localizeTrainingLevel } from "../lib/training-localization.js"
 import { educationOptions } from "../app/odc/candidatures/education-options.js"
@@ -13,8 +13,10 @@ import { PUBLISHED_TRAINING_TRANSLATIONS_EN } from "../data/training-published-t
 import { adminExactTextKeys } from "../messages/admin.js"
 
 test("FR and EN provide matching, valid message keys and reject an unsupported locale", () => {
+  assert.equal(DEFAULT_LOCALE, "en")
   assert.equal(resolveLocale("en"), "en")
-  for (const value of [undefined, "", "de", "../en", "en<script>"]) assert.equal(resolveLocale(value), "fr")
+  assert.equal(resolveLocale("fr"), "fr", "An explicitly saved French choice is preserved")
+  for (const value of [undefined, "", "de", "../en", "en<script>"]) assert.equal(resolveLocale(value), "en")
   assert.deepEqual(Object.keys(messages.fr).sort(), Object.keys(messages.en).sort())
   for (const namespace of Object.keys(messages.fr)) {
     assert.deepEqual(Object.keys(messages.fr[namespace]).sort(), Object.keys(messages.en[namespace]).sort())

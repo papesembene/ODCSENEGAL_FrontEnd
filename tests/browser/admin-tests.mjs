@@ -1,7 +1,7 @@
 // Isolated browser checks: no real email, candidate or backend is contacted.
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 import trainingDefaults from "../../data/training-defaults.js"
 import { DEFAULT_TRAINING_SITES } from "../../lib/training-eligibility.js"
 
@@ -21,6 +21,7 @@ try {
   browser = await chromium.launch({ headless: true,
     ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) })
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  await setFrenchLocale(context, baseUrl)
   await context.addInitScript((user) => {
     localStorage.setItem("admin_token", "mock-browser-token")
     localStorage.setItem("admin_type", user.admin_type)
