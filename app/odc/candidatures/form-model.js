@@ -64,7 +64,7 @@ export function candidatureErrors(values, trainings, duplicates = {}, residenceL
     const error = validateField(name, values[name], { idType: values.idType, selectedCountry: phoneCountry(values), today })
     if (error) errors[name] = error
   }
-  if (!["cni", "passport"].includes(values.idType)) errors.idType = "Choisissez votre type de pièce d'identité."
+  if (!["cni", "gambia_national_id", "passport"].includes(values.idType)) errors.idType = "Choisissez votre type de pièce d'identité."
   const selectedSite = sites.find((site) => site.code === values.trainingSite && site.status === "active")
   if (values.region && selectedSite && !residencesForSite(selectedSite, byCountry, residenceLocations).includes(values.region)) {
     errors.region = "Choisissez une région / localité de résidence du pays du site sélectionné."
@@ -97,7 +97,7 @@ export function candidaturePayload(values) {
     first_name: values.firstName.trim(), last_name: values.lastName.trim(), email: values.email.trim(),
     phone: `${phoneCountry(values).code} ${values.phone}`, date_of_birth: values.birthDate,
     place_of_birth: values.birthPlace.trim(), gender: values.gender, id_type: values.idType,
-    cni_or_passport_number: values.idNumber.trim(), nationality: values.nationality,
+    cni_or_passport_number: values.idType === "gambia_national_id" ? values.idNumber.trim().toUpperCase() : values.idNumber.trim(), nationality: values.nationality,
     region_of_residence: values.region, current_structure: values.currentStructure, education_level: values.education,
     computer_skills: values.computer_skills, available_for_10_months: values.isAvailable,
     training_site: values.trainingSite, desired_training: values.formation, accept_conditions: values.acceptTerms, speciality: values.speciality,

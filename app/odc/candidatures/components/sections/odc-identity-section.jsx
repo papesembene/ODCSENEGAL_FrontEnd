@@ -23,13 +23,14 @@ export default function OdcIdentitySection({ manager }) {
       <CandidatureField manager={manager} name="nationality" label={text("Nationalité")} options={Object.keys(nationalities).sort()
         .map((letter) => ({ label: letter, options: nationalities[letter] }))} />
       <CandidatureField manager={manager} name="idType" label={text("Pièce d'identité")} options={[
-        { value: "cni", label: "CNI sénégalaise" }, { value: "passport", label: "Passeport" },
+        { value: "cni", label: "CNI sénégalaise" }, { value: "gambia_national_id", label: "Carte nationale gambienne" }, { value: "passport", label: "Passeport" },
       ]} />
       <CandidatureField manager={manager} name="idNumber"
-        label={manager.values.idType === "passport" ? "N° Passeport" : manager.values.idType === "cni" ? "N° CNI" : "Numéro de pièce"}
-        maxLength={manager.values.idType === "passport" ? 9 : 14} disabled={!manager.values.idType}
+        label={manager.values.idType === "passport" ? "N° Passeport" : manager.values.idType === "gambia_national_id" ? "NIN / N° carte nationale gambienne" : manager.values.idType === "cni" ? "N° CNI" : "Numéro de pièce"}
+        maxLength={manager.values.idType === "passport" ? 9 : manager.values.idType === "gambia_national_id" ? 32 : 14} disabled={!manager.values.idType}
         hint={!manager.values.idType ? "Choisissez le type de pièce." : manager.values.idType === "cni"
-          ? "13 à 14 caractères, sans espaces." : "8 à 9 caractères."} />
+          ? "13 à 14 caractères, sans espaces." : manager.values.idType === "gambia_national_id"
+            ? "Recopiez le NIN ou le numéro imprimé sur votre carte, sans espaces." : "8 à 9 caractères."} />
     </div>
   </CandidatureSection>
 }

@@ -18,7 +18,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" })
   await context.route("**/*", (route) => new URL(route.request().url()).origin === new URL(baseUrl).origin ? route.continue() : route.abort())
   const page = await context.newPage()
-  const errors = [], posts = []
+  const errors = [], posts = [], identityChecks = []
   page.setDefaultTimeout(15000)
   await page.clock.setFixedTime(new Date("2026-11-18T12:00:00Z"))
   page.on("pageerror", (error) => errors.push(error.message))
@@ -34,7 +34,10 @@ try {
     if (url.pathname.endsWith("/candidature/status")) return respond({ success: true, data: { isOpen: true, lifecycleStatus: "open", campaign: {
       title: "Appel à la  candidature", promotion: "Promotion 2027", startAt: "2026-11-09T00:00:00Z", endAt: "2026-12-08T23:59:59Z",
     } } })
-    if (url.pathname.endsWith("/check-unique")) return respond({ exists: false })
+    if (url.pathname.endsWith("/check-unique")) {
+      if (url.searchParams.get("field") === "cni_or_passport_number") identityChecks.push(Object.fromEntries(url.searchParams))
+      return respond({ exists: false })
+    }
     if (url.pathname.endsWith("/candidature/apply")) { posts.push(request.postDataJSON()); return respond({ candidature_id: "synthetic" }, 201) }
     return respond({ success: true, data: [], events: [] })
   })
@@ -58,6 +61,13 @@ try {
   assert.match(await page.locator("#nationality option:checked").innerText(), /Gambian/)
   await page.locator("#idType").selectOption("passport")
   await page.locator("#idNumber").fill("AB1234567")
+  await page.locator("#idType").selectOption("gambia_national_id")
+  assert.equal(await page.locator("#idNumber").inputValue(), "", "Changing identity-document type clears the previous document number")
+  assert.equal(await page.locator('#idType option:checked').innerText(), "Gambian national ID card")
+  await page.getByText("Enter the NIN or the number printed on your card, without spaces.", { exact: true }).waitFor()
+  await page.locator("#idNumber").fill("gm123456789")
+  assert.equal(await page.locator("#idNumber").inputValue(), "GM123456789")
+  await page.locator("#idNumber").blur()
   await page.getByRole("button", { name: "Next", exact: true }).click()
   await page.getByRole("heading", { name: "Your contact details", exact: true }).waitFor()
   await page.locator("#email").fill("modou@example.org")
@@ -98,6 +108,9 @@ try {
   assert.equal(posts.length, 1)
   assert.equal(posts[0].phone.replace(/\s/g, ""), "+220870123456")
   assert.equal(posts[0].nationality, "Gambienne")
+  assert.equal(posts[0].id_type, "gambia_national_id")
+  assert.equal(posts[0].cni_or_passport_number, "GM123456789")
+  assert.ok(identityChecks.some((request) => request.id_type === "gambia_national_id" && request.value === "GM123456789"), "Uniqueness checks and submission use the same typed Gambian identity")
   assert.equal(posts[0].desired_training, "dev-data")
   assert.equal(posts[0].training_site, "gambie")
   assert.equal(posts[0].region_of_residence, "Kanifing")
@@ -136,21 +149,36 @@ try {
   await page.getByRole("heading", { name: "Déposer ma candidature", exact: true }).waitFor()
   assert.equal(await page.locator("html").getAttribute("lang"), "fr")
 
-  // Public accounts and startup forms use the same saved language without losing entered values.
+  // Account pages stay French without replacing the saved language of the public site.
   await page.getByRole("button", { name: "English", exact: true }).click()
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto(`${baseUrl}/login`, { waitUntil: "domcontentloaded" })
-  await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor()
-  await page.locator('#email').fill('synthetic@example.org')
-  await page.getByRole("button", { name: "Français", exact: true }).click()
-  assert.equal(await page.locator('#email').inputValue(), 'synthetic@example.org')
   await page.getByRole("heading", { name: "Connexion", exact: true }).waitFor()
-  await page.getByRole("button", { name: "English", exact: true }).click()
+  await page.locator('#email').fill('synthetic@example.org')
+  const assertFrenchOnly = async () => {
+    assert.equal(await page.locator("html").getAttribute("lang"), "fr", "Account and administration routes stay French")
+    assert.equal(await page.locator("[data-language-switcher]").count(), 0, "French-only routes do not expose a language control")
+    assert.equal(await page.locator("[data-language-flag]").count(), 0, "French-only routes have no language flags")
+    assert.equal((await context.cookies(baseUrl)).find((cookie) => cookie.name === "odc_locale")?.value, "en", "French-only routes preserve the public English preference")
+  }
+  await assertFrenchOnly()
+  assert.equal(await page.locator('#email').inputValue(), 'synthetic@example.org')
+  for (const [path, heading] of [["/register", "Créez votre compte"], ["/profile", "Connectez-vous pour accéder à votre profil"]]) {
+    await page.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" })
+    await page.getByRole("heading", { name: heading, exact: true }).waitFor()
+    await assertFrenchOnly()
+  }
+  await page.goto(`${baseUrl}/astrodmin`, { waitUntil: "networkidle" })
+  await page.getByText("Connectez-vous pour accéder au tableau de bord", { exact: true }).waitFor()
+  await page.getByLabel("Mot de passe", { exact: true }).waitFor()
+  await assertFrenchOnly()
   await page.goto(`${baseUrl}/startups/candidature`, { waitUntil: "networkidle" })
   await page.getByRole("heading", { name: "Startup Lab application", exact: true }).waitFor()
   await page.getByRole("heading", { name: "Personal information", exact: true }).waitFor()
+  assert.equal(await page.locator("html").getAttribute("lang"), "en", "Returning to a public page restores its saved English preference")
+  assert.equal(await page.getByRole("button", { name: "English", exact: true }).getAttribute("aria-pressed"), "true")
 
-  // Synthetic administration: the English directory keeps the default age-eligible server filter.
+  // Synthetic administration stays French and keeps the default age-eligible server filter.
   await page.evaluate(() => {
     localStorage.setItem("admin_token", "synthetic-browser-token")
     localStorage.setItem("admin_type", "super_admin")
@@ -173,16 +201,20 @@ try {
       json: { success: true, data: [], total: 0, pagination: { page: 1, per_page: 20, total: 0, total_pages: 0 } } })
   })
   await page.goto(`${baseUrl}/astrodmin/competences`, { waitUntil: "networkidle" })
-  await page.getByRole("heading", { name: "Skills dashboard", exact: true }).waitFor()
-  await page.getByRole("tab", { name: "Candidates", exact: true }).click()
-  await page.getByText("Candidate list", { exact: true }).waitFor()
-  await page.getByText("Age: meets course requirements", { exact: true }).waitFor()
-  assert.ok(directoryRequests.some((request) => request.eligibility === 'eligible'), "English display preserves the default eligibility filter")
-  await page.getByRole("button", { name: "Français", exact: true }).click()
   await page.getByRole("heading", { name: "Dashboard Compétences", exact: true }).waitFor()
+  await assertFrenchOnly()
+  await page.getByRole("tab", { name: "Vue d'ensemble", exact: true }).waitFor()
+  await page.getByRole("tab", { name: "Candidats", exact: true }).click()
+  await page.getByText("Liste des candidats", { exact: true }).waitFor()
+  await page.getByText("Âge : conforme au référentiel", { exact: true }).waitFor()
+  assert.ok(directoryRequests.some((request) => request.eligibility === 'eligible'), "The French directory preserves the default eligibility filter")
+  await page.goto(`${baseUrl}/competences`, { waitUntil: "networkidle" })
+  await page.getByRole("heading", { name: "Develop your digital skills", exact: true }).waitFor()
+  assert.equal(await page.locator("html").getAttribute("lang"), "en", "Administration does not overwrite the public language preference")
+  assert.equal(await page.locator("header [data-language-switcher] svg[aria-hidden=true]").count(), 2)
   assert.deepEqual(errors, [])
   await context.close()
-  console.log("PASS: FR/EN switch preserves form state; Gambia site supplies Gambian residences and +220; English signup keeps canonical values; language persists and works on mobile")
+  console.log("PASS: bilingual public signup keeps canonical Gambia data; accounts/admin remain French without a switcher or changing the public EN preference; admin age filter remains eligible")
 } finally {
   await browser?.close()
   server?.kill("SIGTERM")

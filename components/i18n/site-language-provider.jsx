@@ -2,8 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import { NextIntlClientProvider } from "next-intl"
+import { usePathname } from "next/navigation"
 import messages from "@/messages"
-import { LOCALE_COOKIE, resolveLocale, SUPPORTED_LOCALES } from "@/i18n/locales"
+import { isFrenchOnlyPath, LOCALE_COOKIE, resolveLocale, SUPPORTED_LOCALES } from "@/i18n/locales"
 
 const SiteLanguageContext = createContext(null)
 
@@ -14,8 +15,10 @@ export function useSiteLanguage() {
 }
 
 export default function SiteLanguageProvider({ initialLocale, children }) {
+  const pathname = usePathname()
   const [selectedLocale, setSelectedLocale] = useState(() => resolveLocale(initialLocale))
-  const locale = selectedLocale
+  const canChangeLanguage = !isFrenchOnlyPath(pathname || "")
+  const locale = canChangeLanguage ? selectedLocale : "fr"
 
   useEffect(() => {
     try {
@@ -27,13 +30,13 @@ export default function SiteLanguageProvider({ initialLocale, children }) {
   useEffect(() => { document.documentElement.lang = locale }, [locale])
 
   const setLocale = useCallback((value) => {
-    if (!SUPPORTED_LOCALES.includes(value) || value === selectedLocale) return
+    if (!canChangeLanguage || !SUPPORTED_LOCALES.includes(value) || value === selectedLocale) return
     const secure = location.protocol === "https:" ? "; Secure" : ""
     try { document.cookie = `${LOCALE_COOKIE}=${value}; Path=/; Max-Age=31536000; SameSite=Lax${secure}` } catch { /* Keep the in-memory choice. */ }
     setSelectedLocale(value)
-  }, [selectedLocale])
+  }, [selectedLocale, canChangeLanguage])
 
-  const context = useMemo(() => ({ locale, setLocale }), [locale, setLocale])
+  const context = useMemo(() => ({ locale, setLocale, canChangeLanguage }), [locale, setLocale, canChangeLanguage])
   return <SiteLanguageContext.Provider value={context}>
     <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="Africa/Dakar">
       {children}

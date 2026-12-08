@@ -3,7 +3,7 @@ import test from "node:test"
 import { createTranslator } from "next-intl"
 import { parse } from "@formatjs/icu-messageformat-parser"
 import messages from "../messages/index.js"
-import { resolveLocale } from "../i18n/locales.js"
+import { isFrenchOnlyPath, resolveLocale } from "../i18n/locales.js"
 import defaults from "../data/training-defaults.js"
 import { localizeTraining, localizeTrainingLevel } from "../lib/training-localization.js"
 import { educationOptions } from "../app/odc/candidatures/education-options.js"
@@ -58,6 +58,15 @@ test("English course copy preserves identifiers and never mutates canonical admi
 test("Admin translations preserve the capitalization of labels and count captions", () => {
   assert.equal(messages.en.Admin[adminExactTextKeys.Candidats], "Candidates")
   assert.equal(messages.en.Admin[adminExactTextKeys.candidats], "candidates")
+})
+
+test("Administration and account screens stay French without including public application routes", () => {
+  for (const path of ["/astrodmin", "/astrodmin/competences", "/astrodmin/mes-entretiens", "/login", "/register", "/profile", "/profile/settings"]) {
+    assert.equal(isFrenchOnlyPath(path), true, path)
+  }
+  for (const path of ["/", "/odc/candidatures", "/startups/candidature", "/test/synthetic", "/login-help", "/astrodmin-guide"]) {
+    assert.equal(isFrenchOnlyPath(path), false, path)
+  }
 })
 
 test("A changed course description keeps its source until a matching English translation is provided", () => {

@@ -18,7 +18,7 @@ export default function useCandidatureUniqueness() {
     setState((previous) => ({ ...previous, [name]: { checking: false, exists: false } }))
   }
 
-  async function check(name, value) {
+  async function check(name, value, idType) {
     reset(name)
     const controller = new AbortController()
     requests.current[name] = controller
@@ -26,7 +26,7 @@ export default function useCandidatureUniqueness() {
     const timer = setTimeout(() => controller.abort(), 8000)
     try {
       const result = await checkUniqueCandidatureField(name === "idNumber" ? "cni_or_passport_number" : name,
-        value.trim(), { signal: controller.signal })
+        value.trim(), { signal: controller.signal, ...(name === "idNumber" ? { idType } : {}) })
       if (alive.current && requests.current[name] === controller && !controller.signal.aborted) {
         setState((previous) => ({ ...previous, [name]: { checking: false, exists: result?.exists === true } }))
       }

@@ -72,8 +72,10 @@ export function validateIdNumber(value, idType) {
     if (!/^[A-Za-z0-9]{13,14}$/.test(value)) {
       return "La CNI doit contenir entre 13 et 14 caractères alphanumériques"
     }
+  } else if (idType === "gambia_national_id") {
+    if (!/^[A-Za-z0-9]{1,32}$/.test(value)) return "Le numéro de la carte gambienne doit contenir au maximum 32 lettres ou chiffres, sans espaces."
   } else if (idType === "passport") {
-    if (value.length < 8 || value.length > 9) return "Le passeport doit contenir 8 ou 9 caractères"
+    if (!/^[A-Za-z0-9]{8,9}$/.test(value)) return "Le passeport doit contenir 8 ou 9 caractères alphanumériques"
   }
 
   return null

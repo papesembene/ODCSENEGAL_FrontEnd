@@ -27,7 +27,6 @@ import {
 } from "lucide-react"
 import { useTheme } from "next-themes"
 import ChangePasswordDialog from "./components/change-password-dialog"
-import LanguageSwitcher from "@/components/i18n/language-switcher"
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "")
 
@@ -119,7 +118,7 @@ export default function AdminLayout({ children }) {
 
   // Ne pas afficher la barre de navigation sur la page de connexion
   if (pathname === "/astrodmin" || isLoading) {
-    return <><div className="fixed right-4 top-4 z-40 rounded-xl bg-slate-950 p-1"><LanguageSwitcher /></div>{children}</>
+    return children
   }
 
   // Si l'utilisateur n'est pas authentifié, ne rien afficher pendant la redirection
@@ -384,7 +383,6 @@ export default function AdminLayout({ children }) {
 
       {/* Main Content */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="hidden shrink-0 justify-end border-b bg-white px-4 py-1.5 dark:bg-gray-950 lg:flex"><div className="rounded-lg bg-slate-950 p-0.5"><LanguageSwitcher /></div></div>
         {/* Header Mobile */}
         <header className="z-40 flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-950 lg:hidden">
           <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)}>
@@ -393,7 +391,6 @@ export default function AdminLayout({ children }) {
           <h1 className="text-lg font-bold bg-linear-to-r/srgb from-orange-500 to-purple-600 bg-clip-text text-transparent">
             ODC Admin
           </h1>
-          <div className="rounded-lg bg-slate-950 p-0.5"><LanguageSwitcher /></div>
           <Button variant="ghost" size="icon" onClick={handleLogout}>
             <LogOut className="h-5 w-5" />
           </Button>

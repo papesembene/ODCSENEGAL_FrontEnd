@@ -56,7 +56,7 @@ export default function useOdcCandidature() {
     if (!["email", "idNumber"].includes(name)) return
     const error = validateField(name, values[name], { idType: values.idType, selectedCountry: phoneCountry(values) })
     if (!error && values[name]?.trim()) {
-      void uniqueness.check(name, values[name])
+      void uniqueness.check(name, values[name], values.idType)
     }
   }
 

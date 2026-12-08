@@ -40,6 +40,10 @@ export function sanitizeFieldValue({ name, value, selectedCountry, idType }) {
     }
   }
 
+  if (name === "idNumber" && idType === "gambia_national_id") {
+    nextValue = value.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 32)
+  }
+
   return nextValue
 }
 

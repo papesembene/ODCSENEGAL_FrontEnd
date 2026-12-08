@@ -20,7 +20,8 @@ function LanguageFlag({ language }) {
 }
 
 export default function LanguageSwitcher() {
-  const { locale, setLocale } = useSiteLanguage()
+  const { locale, setLocale, canChangeLanguage } = useSiteLanguage()
+  if (!canChangeLanguage) return null
   return <div data-language-switcher="" className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-white/30 p-0.5 text-white"
     role="group" aria-label={locale === "en" ? "Website language" : "Langue du site"}>
     {[["fr", "Français"], ["en", "English"]].map(([value, label]) => <button
