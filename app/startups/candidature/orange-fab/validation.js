@@ -12,6 +12,7 @@ import {
   validateApplicationFileType,
   validateCreationDate,
   validateEmail,
+  validateStartupPhone,
 } from "../shared-validation"
 import { FORM_FEEDBACK_MESSAGES } from "@/lib/form-feedback"
 
@@ -59,10 +60,9 @@ export function validateFieldRealtime(name, value, formData) {
       break
 
     case "phone":
-      if (!value.trim()) {
-        errors[name] = "Le téléphone est obligatoire"
-      } else if (value.length < 8) {
-        errors[name] = "Le téléphone doit contenir au moins 8 chiffres"
+      {
+        const phoneError = validateStartupPhone(value, formData.phoneCountry)
+        if (phoneError) errors[name] = phoneError
       }
       break
 
@@ -178,9 +178,8 @@ export function validateStep1(formData, { emailExists, phoneExists }) {
     }
   }
 
-  if (formData.phone.trim() && formData.phone.length < 8) {
-    errors.phone = "Le téléphone doit contenir au moins 8 chiffres"
-  }
+  const phoneError = validateStartupPhone(formData.phone, formData.phoneCountry)
+  if (phoneError) errors.phone = phoneError
 
   if (formData.role === "Autre" && !formData.otherRole.trim()) {
     errors.otherRole = "Veuillez préciser votre rôle"

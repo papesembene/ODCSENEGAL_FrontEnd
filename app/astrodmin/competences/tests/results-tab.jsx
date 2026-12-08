@@ -1,3 +1,7 @@
+"use client"
+
+import { useLocale } from "next-intl"
+import useAdminText from "@/components/i18n/use-admin-text"
 import TrainingName from "@/components/trainings/training-name"
 import { TabsContent } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -57,6 +61,10 @@ export function ResultsTab({
   handleViewViolations,
   groupedResults,
 }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   const catalog = useTrainingCatalog()
   const formationOptions = trainingOptions(catalog.items, "value", true)
   return (
@@ -65,45 +73,41 @@ export function ResultsTab({
         <CardHeader className="flex flex-col space-y-4">
           <div className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Résultats des tests</CardTitle>
+              <CardTitle>{adminText("Résultats des tests")}</CardTitle>
               <CardDescription>
-                Consultez et gérez les résultats des candidats ({resultsTotal} résultat
-                {resultsTotal > 1 ? "s" : ""})
+                {adminText("Consultez et gérez les résultats des candidats (")}{resultsTotal} {adminText("résultat")}{(resultsTotal > 1 ? adminText("s") : adminText(""))})
               </CardDescription>
             </div>
             <div className="flex space-x-2">
               <Button variant="outline" size="sm" onClick={() => setShowImportResultsDialog(true)}>
                 <Upload className="h-4 w-4 mr-2" />
-                Importer
-              </Button>
+                {adminText("Importer")}</Button>
               <Button variant="outline" size="sm" onClick={() => handleExportResults("csv")} disabled={exportingResults || resultsLoading || Boolean(resultsError)}>
                 <Download className="h-4 w-4 mr-2" />
-                Exporter
-              </Button>
+                {adminText("Exporter")}</Button>
               <Button variant="outline" size="sm" onClick={fetchResults} disabled={resultsLoading}>
                 <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
-                Actualiser
-              </Button>
+                {adminText("Actualiser")}</Button>
             </div>
           </div>
 
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input type="search" aria-label="Rechercher un résultat" maxLength={200}
-              placeholder="Nom, email, téléphone ou titre du test" className="pl-9"
+            <Input type="search" aria-label={adminText("Rechercher un résultat")} maxLength={200}
+              placeholder={adminText("Nom, email, téléphone ou titre du test")} className="pl-9"
               value={resultsSearchTerm} onChange={(event) => setResultsSearchTerm(event.target.value)} />
           </div>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
             <div className="flex flex-wrap gap-2">
               <Select value={resultsReferentielFilter} onValueChange={setResultsReferentielFilter}>
                 <SelectTrigger className="w-[200px]">
-                  <SelectValue placeholder="Formation" />
+                  <SelectValue placeholder={adminText("Formation")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Toutes les formations</SelectItem>
+                  <SelectItem value="all">{adminText("Toutes les formations")}</SelectItem>
                   {formationOptions.map((formation) => (
                     <SelectItem key={formation.value} value={formation.value}>
-                      {formation.label}
+                      {adminText(formation.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -111,13 +115,13 @@ export function ResultsTab({
 
               <Select value={resultsStatusFilter} onValueChange={setResultsStatusFilter}>
                 <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Statut" />
+                  <SelectValue placeholder={adminText("Statut")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tous les statuts</SelectItem>
-                  <SelectItem value="admis">Passe en entretien</SelectItem>
-                  <SelectItem value="rejeté">Rejeté</SelectItem>
-                  <SelectItem value="pending">En attente</SelectItem>
+                  <SelectItem value="all">{adminText("Tous les statuts")}</SelectItem>
+                  <SelectItem value="admis">{adminText("Passe en entretien")}</SelectItem>
+                  <SelectItem value="rejeté">{adminText("Rejeté")}</SelectItem>
+                  <SelectItem value="pending">{adminText("En attente")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -125,24 +129,22 @@ export function ResultsTab({
             <div className="flex items-center space-x-2 border rounded-md p-1">
               <Button variant={resultsView === "list" ? "default" : "ghost"} size="sm" onClick={() => setResultsView("list")}>
                 <List className="h-4 w-4 mr-2" />
-                Liste
-              </Button>
+                {adminText("Liste")}</Button>
               <Button variant={resultsView === "grouped" ? "default" : "ghost"} size="sm" onClick={() => setResultsView("grouped")}>
                 <LayoutGrid className="h-4 w-4 mr-2" />
-                Par Formation/Groupe
-              </Button>
+                {adminText("Par Formation/Groupe")}</Button>
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          {resultsError ? <div role="alert" className="mb-4 text-sm text-red-700">{resultsError} <Button variant="outline" size="sm" onClick={fetchResults}>Réessayer</Button></div> : null}
-          {resultsLoading ? <p role="status" className="mb-4 text-sm text-muted-foreground">Chargement des résultats...</p> : null}
+          {resultsError ? <div role="alert" className="mb-4 text-sm text-red-700">{resultsError} <Button variant="outline" size="sm" onClick={fetchResults}>{adminText("Réessayer")}</Button></div> : null}
+          {resultsLoading ? <p role="status" className="mb-4 text-sm text-muted-foreground">{adminText("Chargement des résultats...")}</p> : null}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <PageSizeSelector value={resultsItemsPerPage} onChange={setResultsItemsPerPage} />
             <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground">{resultsTotal} résultat(s) au total</span>
+              <span className="text-sm text-muted-foreground">{resultsTotal} {adminText("résultat(s) au total")}</span>
               <Button variant="outline" size="sm" disabled={resultsLoading || !selectedResults.length || selectedResults.length > 500} onClick={onSendEmails}>
-                Notifier la sélection ({selectedResults.length})
+                {adminText("Notifier la sélection (")}{selectedResults.length})
               </Button>
             </div>
           </div>
@@ -157,34 +159,31 @@ export function ResultsTab({
                           checked={filteredResults.length > 0 && filteredResults.every((result) => selectedResults.includes(result.id))}
                           onCheckedChange={handleSelectAllResults}
                           disabled={resultsLoading}
-                          aria-label="Sélectionner cette page"
+                          aria-label={adminText("Sélectionner cette page")}
                         />
                       </TableHead>
-                      <TableHead>Nom</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Test</TableHead>
-                      <TableHead>Score</TableHead>
-                      <TableHead>Points</TableHead>
-                      <TableHead>Statut</TableHead>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Infractions</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead>{adminText("Nom")}</TableHead>
+                      <TableHead>{adminText("Email")}</TableHead>
+                      <TableHead>{adminText("Test")}</TableHead>
+                      <TableHead>{adminText("Score")}</TableHead>
+                      <TableHead>{adminText("Points")}</TableHead>
+                      <TableHead>{adminText("Statut")}</TableHead>
+                      <TableHead>{adminText("Date")}</TableHead>
+                      <TableHead>{adminText("Infractions")}</TableHead>
+                      <TableHead className="text-right">{adminText("Actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {resultsLoading ? (
-                      <TableRow><TableCell colSpan={10} className="text-center py-8">Chargement des résultats...</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={10} className="text-center py-8">{adminText("Chargement des résultats...")}</TableCell></TableRow>
                     ) : filteredResults.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={10} className="text-center py-8">
                           <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-2" />
                           <p className="text-muted-foreground">
-                            Aucun résultat ne correspond à la recherche ou aux filtres
-                          </p>
+                            {adminText("Aucun résultat ne correspond à la recherche ou aux filtres")}</p>
                           <p className="text-xs text-muted-foreground mt-2">
-                            {testResults.length === 0
-                              ? "Les résultats des tests effectués par les candidats apparaîtront ici"
-                              : "Essayez de modifier les filtres pour voir plus de résultats"}
+                            {(testResults.length === 0 ? adminText("Les résultats des tests effectués par les candidats apparaîtront ici") : adminText("Essayez de modifier les filtres pour voir plus de résultats"))}
                           </p>
                         </TableCell>
                       </TableRow>
@@ -206,7 +205,7 @@ export function ResultsTab({
                             <TableCell className="text-sm">{result.testTitle}</TableCell>
                             <TableCell>
                               <div className="flex items-center space-x-2">
-                                <span className="font-semibold">{points.obtained}/{points.total} pts</span>
+                                <span className="font-semibold">{points.obtained}/{points.total} {adminText("pts")}</span>
                                 <Progress value={points.total > 0 ? (points.obtained / points.total) * 100 : 0} className="w-16" />
                               </div>
                             </TableCell>
@@ -215,12 +214,12 @@ export function ResultsTab({
                             </TableCell>
                             <TableCell><ResultStatusBadge status={displayStatus} /></TableCell>
                             <TableCell className="text-sm">
-                              {result.submittedDate || new Date(result.completedAt).toLocaleDateString("fr-FR")}
+                              {result.submittedDate || new Date(result.completedAt).toLocaleDateString(locale === "en" ? "en-GB" : "fr-FR")}
                             </TableCell>
                             <TableCell>{getViolationSeverityBadge(testViolations[result.id])}</TableCell>
                             <TableCell className="text-right">
                               <div className="flex justify-end space-x-1">
-                                <Button variant="outline" size="sm" onClick={() => handleViewDetails(result)} title="Voir les réponses détaillées">
+                                <Button variant="outline" size="sm" onClick={() => handleViewDetails(result)} title={adminText("Voir les réponses détaillées")}>
                                   <Eye className="h-4 w-4" />
                                 </Button>
                                 {hasViolations(testViolations[result.id]) && (
@@ -228,7 +227,7 @@ export function ResultsTab({
                                     variant="outline"
                                     size="sm"
                                     onClick={() => handleViewViolations(result)}
-                                    title="Voir les infractions"
+                                    title={adminText("Voir les infractions")}
                                     className="border-orange-300 text-orange-700 hover:bg-orange-50"
                                   >
                                     <AlertCircle className="h-4 w-4" />
@@ -249,15 +248,13 @@ export function ResultsTab({
 
           {resultsView === "grouped" && (
             <div className="space-y-6">
-              <p className="text-sm text-muted-foreground">Regroupement des résultats de cette page. Utilisez la pagination pour parcourir la suite.</p>
+              <p className="text-sm text-muted-foreground">{adminText("Regroupement des résultats de cette page. Utilisez la pagination pour parcourir la suite.")}</p>
               {groupedResults().length === 0 ? (
                 <div className="text-center py-12">
                   <LayoutGrid className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">Aucun résultat à afficher</h3>
+                  <h3 className="text-lg font-semibold mb-2">{adminText("Aucun résultat à afficher")}</h3>
                   <p className="text-muted-foreground">
-                    {testResults.length === 0
-                      ? "Les résultats des tests apparaîtront ici groupés par formation"
-                      : "Aucun résultat ne correspond aux filtres sélectionnés"}
+                    {(testResults.length === 0 ? adminText("Les résultats des tests apparaîtront ici groupés par formation") : adminText("Aucun résultat ne correspond aux filtres sélectionnés"))}
                   </p>
                 </div>
               ) : (
@@ -272,26 +269,22 @@ export function ResultsTab({
                           <div>
                             <CardTitle className="text-xl"><TrainingName value={formationGroup.formation} /></CardTitle>
                             <CardDescription className="text-sm mt-1">
-                              {formationGroup.totalResults} résultat{formationGroup.totalResults > 1 ? "s" : ""} •{" "}
-                              {Object.keys(formationGroup.groups).length} groupe
-                              {Object.keys(formationGroup.groups).length > 1 ? "s" : ""}
+                              {formationGroup.totalResults} {adminText("résultat")}{(formationGroup.totalResults > 1 ? adminText("s") : adminText(""))} •{adminText(" ")}
+                              {Object.keys(formationGroup.groups).length} {adminText("groupe")}{(Object.keys(formationGroup.groups).length > 1 ? adminText("s") : adminText(""))}
                             </CardDescription>
                           </div>
                         </div>
                         <div className="flex space-x-2">
                           <Badge variant="outline" className="bg-green-100 text-green-800 border-green-300">
                             <CheckCircle className="h-3 w-3 mr-1" />
-                            {formationGroup.admis} Passe en entretien
-                          </Badge>
+                            {formationGroup.admis} {adminText("Passe en entretien")}</Badge>
                           <Badge variant="outline" className="bg-red-100 text-red-800 border-red-300">
                             <XCircle className="h-3 w-3 mr-1" />
-                            {formationGroup.rejected} Rejetés
-                          </Badge>
+                            {formationGroup.rejected} {adminText("Rejetés")}</Badge>
                           {formationGroup.pending > 0 && (
                             <Badge variant="outline" className="bg-yellow-100 text-yellow-800 border-yellow-300">
                               <Clock className="h-3 w-3 mr-1" />
-                              {formationGroup.pending} En attente
-                            </Badge>
+                              {formationGroup.pending} {adminText("En attente")}</Badge>
                           )}
                         </div>
                       </div>
@@ -306,7 +299,7 @@ export function ResultsTab({
                                   <UsersIcon className="h-5 w-5 text-orange-500" />
                                   <CardTitle className="text-base">{group.groupName}</CardTitle>
                                   <Badge variant="outline">
-                                    {group.results.length} candidat{group.results.length > 1 ? "s" : ""}
+                                    {group.results.length} {adminText("candidat")}{(group.results.length > 1 ? adminText("s") : adminText(""))}
                                   </Badge>
                                 </div>
                                 <div className="flex space-x-2">
@@ -322,14 +315,14 @@ export function ResultsTab({
                               <Table>
                                 <TableHeader>
                                   <TableRow>
-                                    <TableHead>Nom</TableHead>
-                                    <TableHead>Email</TableHead>
-                                    <TableHead>Score</TableHead>
-                                    <TableHead>Points</TableHead>
-                                    <TableHead>Statut</TableHead>
-                                    <TableHead>Date</TableHead>
-                                    <TableHead>Violations</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
+                                    <TableHead>{adminText("Nom")}</TableHead>
+                                    <TableHead>{adminText("Email")}</TableHead>
+                                    <TableHead>{adminText("Score")}</TableHead>
+                                    <TableHead>{adminText("Points")}</TableHead>
+                                    <TableHead>{adminText("Statut")}</TableHead>
+                                    <TableHead>{adminText("Date")}</TableHead>
+                                    <TableHead>{adminText("Violations")}</TableHead>
+                                    <TableHead className="text-right">{adminText("Actions")}</TableHead>
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -346,7 +339,7 @@ export function ResultsTab({
                                         <TableCell className="text-sm">{candidateEmail}</TableCell>
                                         <TableCell>
                                           <div className="flex items-center space-x-2">
-                                            <span className="font-semibold">{points.obtained}/{points.total} pts</span>
+                                            <span className="font-semibold">{points.obtained}/{points.total} {adminText("pts")}</span>
                                             <Progress value={points.total > 0 ? (points.obtained / points.total) * 100 : 0} className="w-16" />
                                           </div>
                                         </TableCell>
@@ -355,12 +348,12 @@ export function ResultsTab({
                                         </TableCell>
                                         <TableCell><ResultStatusBadge status={displayStatus} /></TableCell>
                                         <TableCell className="text-sm">
-                                          {result.submittedDate || new Date(result.completedAt).toLocaleDateString("fr-FR")}
+                                          {result.submittedDate || new Date(result.completedAt).toLocaleDateString(locale === "en" ? "en-GB" : "fr-FR")}
                                         </TableCell>
                                         <TableCell>{getViolationSeverityBadge(testViolations[result.id])}</TableCell>
                                         <TableCell className="text-right">
                                           <div className="flex justify-end space-x-1">
-                                            <Button variant="outline" size="sm" onClick={() => handleViewDetails(result)} title="Voir les réponses détaillées">
+                                            <Button variant="outline" size="sm" onClick={() => handleViewDetails(result)} title={adminText("Voir les réponses détaillées")}>
                                               <Eye className="h-4 w-4" />
                                             </Button>
                                             {hasViolations(testViolations[result.id]) && (
@@ -368,7 +361,7 @@ export function ResultsTab({
                                                 variant="outline"
                                                 size="sm"
                                                 onClick={() => handleViewViolations(result)}
-                                                title="Voir les infractions"
+                                                title={adminText("Voir les infractions")}
                                                 className="border-orange-300 text-orange-700 hover:bg-orange-50"
                                               >
                                                 <AlertCircle className="h-4 w-4" />
@@ -392,7 +385,7 @@ export function ResultsTab({
             </div>
           )}
           <PaginationControls page={resultsPage} itemsPerPage={resultsItemsPerPage}
-            totalItems={resultsTotal} itemLabel="résultats" onPageChange={setResultsPage} disabled={resultsLoading} />
+            totalItems={resultsTotal} itemLabel={adminText("résultats")} onPageChange={setResultsPage} disabled={resultsLoading} />
         </CardContent>
       </Card>
     </TabsContent>

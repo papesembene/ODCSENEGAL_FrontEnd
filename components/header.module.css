@@ -46,6 +46,7 @@
 .desktopNav { display: none; min-width: 0; overflow: hidden; align-items: center; gap: 2rem; margin-left: auto; animation: links-enter 450ms 450ms both; }
 .desktopNav:focus-within { animation: none; }
 .menuButton { display: inline-flex; }
+.controls { display: flex; align-items: center; gap: .25rem; flex-shrink: 0; }
 
 .header[data-compact="true"] {
   width: min(440px, calc(100% - 24px));
@@ -89,6 +90,10 @@
   .header[data-compact="true"] .logo img { width: 72px; height: 24px; }
   .brandName { font-size: .75rem; }
   .logo { gap: .6rem; }
+  .header[data-compact="true"] .brandName { max-width: 90px; white-space: normal; font-size: .6875rem; line-height: 1.1; }
+  .header[data-compact="true"] .brandName small { margin-top: .15rem; font-size: .6rem; }
+  .header[data-compact="true"] .controls [data-language-switcher] { flex-direction: column; gap: 0; padding: 1px; }
+  .header[data-compact="true"] .controls [data-language-switcher] button { min-width: 26px; min-height: 24px; padding: .05rem .25rem; font-size: .625rem; }
 }
 
 @container portal-header (max-width: 58rem) {

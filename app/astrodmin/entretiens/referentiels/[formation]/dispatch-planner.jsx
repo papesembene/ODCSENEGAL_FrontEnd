@@ -1,5 +1,8 @@
 "use client"
 
+
+import { useLocale } from "next-intl"
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useState } from "react"
 import { AlertTriangle, CalendarClock, Eye, Plus, Shuffle, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -8,9 +11,9 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-const number = new Intl.NumberFormat("fr-FR")
-const dateTime = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
-const formatAt = (value) => (value ? dateTime.format(new Date(`${value}Z`)) : "—")
+const number = (locale = "fr") => new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR")
+const dateTime = (locale = "fr") => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
+const formatAt = (value, locale = "fr") => (value ? dateTime(locale).format(new Date(`${value}Z`)) : "—")
 const toMinutes = (value) => {
   const [hours, minutes] = String(value || "").split(":").map(Number)
   return Number.isFinite(hours) && Number.isFinite(minutes) ? hours * 60 + minutes : null
@@ -42,6 +45,10 @@ function perDay(schedule) {
 }
 
 export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaining }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   const [schedule, setSchedule] = useState(() => initialSchedule(data))
   const [capacity, setCapacity] = useState(() => data?.per_validator || "")
   const [preview, setPreview] = useState(null)
@@ -86,41 +93,40 @@ export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaini
       <form className="space-y-4" onSubmit={submit}>
         <fieldset disabled={disabled || running} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2">
-            <Label htmlFor="dispatch-start-date">Premier jour</Label>
+            <Label htmlFor="dispatch-start-date">{adminText("Premier jour")}</Label>
             <Input id="dispatch-start-date" type="date" required value={schedule.start_date} onChange={(event) => update("start_date", event.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="dispatch-day-start">Début de journée</Label>
+            <Label htmlFor="dispatch-day-start">{adminText("Début de journée")}</Label>
             <Input id="dispatch-day-start" type="time" step={300} required value={schedule.day_start} onChange={(event) => update("day_start", event.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="dispatch-day-end">Fin de journée</Label>
+            <Label htmlFor="dispatch-day-end">{adminText("Fin de journée")}</Label>
             <Input id="dispatch-day-end" type="time" step={300} required value={schedule.day_end} onChange={(event) => update("day_end", event.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="dispatch-duration">Durée d’un entretien (min)</Label>
+            <Label htmlFor="dispatch-duration">{adminText("Durée d’un entretien (min)")}</Label>
             <Input id="dispatch-duration" type="number" min={5} max={180} required value={schedule.duration} onChange={(event) => update("duration", event.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="per-validator">Maximum par validateur</Label>
+            <Label htmlFor="per-validator">{adminText("Maximum par validateur")}</Label>
             <Input id="per-validator" type="number" min={1} max={5000} required value={capacity} onChange={(event) => setCapacity(event.target.value)} />
           </div>
           <div className="space-y-2 sm:col-span-2 lg:col-span-3">
-            <span className="text-sm font-medium">Pauses</span>
+            <span className="text-sm font-medium">{adminText("Pauses")}</span>
             <div className="flex flex-wrap items-center gap-2">
               {schedule.breaks.map((item, index) => (
                 <div key={index} className="flex items-center gap-1 rounded-lg border bg-muted/30 p-1">
-                  <Input aria-label={`Début de la pause ${index + 1}`} type="time" step={300} required className="h-8 w-28" value={item.start} onChange={(event) => updateBreak(index, "start", event.target.value)} />
+                  <Input aria-label={adminText("Début de la pause {value0}", {value0: index + 1})} type="time" step={300} required className="h-8 w-28" value={item.start} onChange={(event) => updateBreak(index, "start", event.target.value)} />
                   <span className="text-muted-foreground">–</span>
-                  <Input aria-label={`Fin de la pause ${index + 1}`} type="time" step={300} required className="h-8 w-28" value={item.end} onChange={(event) => updateBreak(index, "end", event.target.value)} />
-                  <Button type="button" variant="ghost" size="icon" className="size-8" aria-label={`Retirer la pause ${index + 1}`}
+                  <Input aria-label={adminText("Fin de la pause {value0}", {value0: index + 1})} type="time" step={300} required className="h-8 w-28" value={item.end} onChange={(event) => updateBreak(index, "end", event.target.value)} />
+                  <Button type="button" variant="ghost" size="icon" className="size-8" aria-label={adminText("Retirer la pause {value0}", {value0: index + 1})}
                     onClick={() => update("breaks", schedule.breaks.filter((_, key) => key !== index))}><X className="size-4" /></Button>
                 </div>
               ))}
               {schedule.breaks.length < 5 ? (
                 <Button type="button" variant="outline" size="sm" onClick={() => update("breaks", [...schedule.breaks, { start: "", end: "" }])}>
-                  <Plus aria-hidden="true" />Ajouter une pause
-                </Button>
+                  <Plus aria-hidden="true" />{adminText("Ajouter une pause")}</Button>
               ) : null}
             </div>
           </div>
@@ -129,14 +135,12 @@ export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaini
           <Label htmlFor="dispatch-weekends" className="flex items-center gap-2 font-normal">
             <Checkbox id="dispatch-weekends" checked={schedule.skip_weekends} disabled={disabled || running}
               onCheckedChange={(checked) => update("skip_weekends", checked === true)} />
-            Pas d’entretien le samedi ni le dimanche
-          </Label>
+            {adminText("Pas d’entretien le samedi ni le dimanche")}</Label>
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <CalendarClock className="size-4" aria-hidden="true" />
-            ≈ {number.format(daily)} entretien(s) par jour et par validateur
-          </p>
+            ≈ {number(locale).format(daily)} {adminText("entretien(s) par jour et par validateur")}</p>
           <Button type="submit" className="ml-auto" disabled={disabled || running || !daily}>
-            <Eye aria-hidden="true" />{running && !preview ? "Calcul…" : "Prévisualiser la répartition"}
+            <Eye aria-hidden="true" />{(running && !preview ? adminText("Calcul…") : adminText("Prévisualiser la répartition"))}
           </Button>
         </div>
       </form>
@@ -144,28 +148,24 @@ export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaini
       <Dialog open={Boolean(preview)} onOpenChange={(open) => { if (!open && !running) setPreview(null) }}>
         <DialogContent className="flex max-h-[90dvh] flex-col gap-0 p-0 sm:max-w-3xl">
           <DialogHeader className="border-b px-5 py-4 pr-12">
-            <DialogTitle>Aperçu de la répartition</DialogTitle>
-            <DialogDescription>Rien n’est enregistré tant que vous n’avez pas confirmé. Les horaires sont en heure de Dakar.</DialogDescription>
+            <DialogTitle>{adminText("Aperçu de la répartition")}</DialogTitle>
+            <DialogDescription>{adminText("Rien n’est enregistré tant que vous n’avez pas confirmé. Les horaires sont en heure de Dakar.")}</DialogDescription>
           </DialogHeader>
           {preview ? (
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
               <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                <div className="rounded-lg bg-muted/50 px-3 py-2"><dt className="text-xs text-muted-foreground">Nouvelles affectations</dt><dd className="text-lg font-semibold tabular-nums">{number.format(preview.new_assignments)}</dd></div>
-                <div className="rounded-lg bg-muted/50 px-3 py-2"><dt className="text-xs text-muted-foreground">Validateurs</dt><dd className="text-lg font-semibold tabular-nums">{number.format(preview.validators.length)}</dd></div>
-                <div className="rounded-lg bg-muted/50 px-3 py-2"><dt className="text-xs text-muted-foreground">Durée d’un entretien</dt><dd className="text-lg font-semibold tabular-nums">{preview.schedule.duration} min</dd></div>
+                <div className="rounded-lg bg-muted/50 px-3 py-2"><dt className="text-xs text-muted-foreground">{adminText("Nouvelles affectations")}</dt><dd className="text-lg font-semibold tabular-nums">{number(locale).format(preview.new_assignments)}</dd></div>
+                <div className="rounded-lg bg-muted/50 px-3 py-2"><dt className="text-xs text-muted-foreground">{adminText("Validateurs")}</dt><dd className="text-lg font-semibold tabular-nums">{number(locale).format(preview.validators.length)}</dd></div>
+                <div className="rounded-lg bg-muted/50 px-3 py-2"><dt className="text-xs text-muted-foreground">{adminText("Durée d’un entretien")}</dt><dd className="text-lg font-semibold tabular-nums">{preview.schedule.duration} {adminText("min")}</dd></div>
               </dl>
               {preview.unassigned > 0 ? (
                 <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-400/10 dark:text-amber-200">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  {number.format(preview.unassigned)} candidat(s) resteront sans validateur : la capacité ({preview.request.per_validator} par validateur) est atteinte. Augmentez le maximum ou ajoutez des validateurs.
-                </p>
+                  {number(locale).format(preview.unassigned)} {adminText("candidat(s) resteront sans validateur : la capacité (")}{preview.request.per_validator} {adminText("par validateur) est atteinte. Augmentez le maximum ou ajoutez des validateurs.")}</p>
               ) : null}
               {!preview.new_assignments ? (
                 <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
-                  Aucun nouveau candidat à affecter : tous les candidats éligibles ont déjà un validateur et un horaire.
-                  La répartition n’ajoute que les nouveaux candidats. Pour changer le validateur ou l’horaire d’un candidat déjà affecté,
-                  utilisez le bouton « Déplacer » dans l’onglet Candidats (possible tant que sa convocation n’est pas partie).
-                </p>
+                  {adminText("Aucun nouveau candidat à affecter : tous les candidats éligibles ont déjà un validateur et un horaire. La répartition n’ajoute que les nouveaux candidats. Pour changer le validateur ou l’horaire d’un candidat déjà affecté, utilisez le bouton « Déplacer » dans l’onglet Candidats (possible tant que sa convocation n’est pas partie).")}</p>
               ) : null}
               <ul className="space-y-2">
                 {preview.validators.map((validator) => (
@@ -173,19 +173,19 @@ export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaini
                     <details>
                       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                         <span className="min-w-0 flex-1 font-medium">{validator.name}</span>
-                        <span className="text-sm tabular-nums"><strong>+{validator.new}</strong> <span className="text-muted-foreground">({validator.existing} déjà affecté(s))</span></span>
-                        <span className="text-sm text-muted-foreground">{validator.new ? `${formatAt(validator.first)} → ${formatAt(validator.last)}` : "Aucun nouveau créneau"}</span>
+                        <span className="text-sm tabular-nums"><strong>+{validator.new}</strong> <span className="text-muted-foreground">({validator.existing} {adminText("déjà affecté(s))")}</span></span>
+                        <span className="text-sm text-muted-foreground">{(validator.new ? `${formatAt(validator.first, locale)} → ${formatAt(validator.last, locale)}` : adminText("Aucun nouveau créneau"))}</span>
                       </summary>
-                      {validator.candidates?.length ? (
+                      {(validator.candidates?.length ? (
                         <ol className="max-h-56 divide-y overflow-y-auto border-t text-sm">
                           {validator.candidates.map((row, index) => (
                             <li key={index} className="flex justify-between gap-3 px-4 py-1.5">
-                              <span className="truncate capitalize">{row.name || "Candidat"}</span>
-                              <span className="shrink-0 tabular-nums text-muted-foreground">{formatAt(row.at)}</span>
+                              <span className="truncate capitalize">{row.name || adminText("Candidat")}</span>
+                              <span className="shrink-0 tabular-nums text-muted-foreground">{formatAt(row.at, locale)}</span>
                             </li>
                           ))}
                         </ol>
-                      ) : null}
+                      ) : null)}
                     </details>
                   </li>
                 ))}
@@ -194,10 +194,10 @@ export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaini
           ) : null}
           <DialogFooter className="border-t px-5 py-3">
             <DialogClose asChild>
-              <Button type="button" variant="outline" disabled={running}>Retour aux paramètres</Button>
+              <Button type="button" variant="outline" disabled={running}>{adminText("Retour aux paramètres")}</Button>
             </DialogClose>
             <Button type="button" onClick={confirm} disabled={running || !preview?.new_assignments}>
-              <Shuffle aria-hidden="true" />{running ? "Enregistrement…" : "Confirmer la répartition"}
+              <Shuffle aria-hidden="true" />{(running ? adminText("Enregistrement…") : adminText("Confirmer la répartition"))}
             </Button>
           </DialogFooter>
         </DialogContent>

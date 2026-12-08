@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import { AntiCheatService } from "../antiCheat"
@@ -21,6 +23,8 @@ import { useAutoResumeAuthentication, useRestoreStoredAuth } from "./use-test-ca
 import { useBeforeUnloadProtection, usePersistedAnswers, useVisibilityWarning } from "./use-test-candidate-browser-guards"
 
 export default function useTestCandidateSession({ testId }) {
+  const text = usePlatformText()
+
   const [loading, setLoading] = useState(true)
   const [testData, setTestData] = useState(null)
   const [currentQuestion, setCurrentQuestion] = useState(0)
@@ -111,7 +115,7 @@ export default function useTestCandidateSession({ testId }) {
     try {
       antiCheatRef.current = new AntiCheatService(testId, authData.email, (violation) => {
         if (violation.type === "tab_switch" || violation.type === "blur") {
-          toast.warning(violation.message)
+          toast.warning(text(violation.message))
         }
       }, authData.phone)
       antiCheatRef.current.start()
@@ -130,7 +134,7 @@ export default function useTestCandidateSession({ testId }) {
       }
       setTestAccessStatus("available")
       setCountdown("")
-      toast.success("Le test est maintenant disponible ! Vous pouvez vous authentifier.")
+      toast.success(text("Le test est maintenant disponible ! Vous pouvez vous authentifier."))
       return
     }
 
@@ -190,12 +194,12 @@ export default function useTestCandidateSession({ testId }) {
       if (result.success && result.data) {
         applyLoadedTest(result.data)
       } else {
-        toast.error("Test non trouvé")
+        toast.error(text("Test non trouvé"))
         setTestData(null)
       }
     } catch (error) {
       console.error("Erreur lors du chargement du test:", error)
-      toast.error("Erreur lors du chargement du test. Vérifiez que le backend est démarré.")
+      toast.error(text("Erreur lors du chargement du test. Vérifiez que le backend est démarré."))
       setTestData(null)
     } finally {
       setLoading(false)
@@ -230,7 +234,7 @@ export default function useTestCandidateSession({ testId }) {
       return result.data
     } catch (error) {
       console.error("Erreur lors du chargement complet du test:", error)
-      toast.error("Impossible de préparer le test. Veuillez réessayer.")
+      toast.error(text("Impossible de préparer le test. Veuillez réessayer."))
       return null
     } finally {
       setLoadingFullTest(false)
@@ -254,7 +258,7 @@ export default function useTestCandidateSession({ testId }) {
 
       if (validationError) {
         setAuthError(validationError)
-        if (!silent) toast.error(validationError)
+        if (!silent) toast.error(text(validationError))
         return false
       }
 
@@ -275,7 +279,7 @@ export default function useTestCandidateSession({ testId }) {
         if (!verifyResult.success || !verifyResult.authorized) {
           const error = verifyResult.error || "❌ Accès non autorisé"
           setAuthError(error)
-          if (!silent) toast.error(error)
+          if (!silent) toast.error(text(error))
           return false
         }
 
@@ -297,7 +301,7 @@ export default function useTestCandidateSession({ testId }) {
         setAuthError("")
 
         if (!silent) {
-          toast.success("✅ Authentification réussie. Vous pouvez commencer le test.")
+          toast.success(text("✅ Authentification réussie. Vous pouvez commencer le test."))
         }
 
         return true
@@ -319,15 +323,15 @@ export default function useTestCandidateSession({ testId }) {
           setTestCompleted(true)
           setShowAuthDialog(false)
           setShowSuccessModal(true)
-          toast.info("Vous avez déjà soumis ce test. Merci pour votre participation.")
+          toast.info(text("Vous avez déjà soumis ce test. Merci pour votre participation."))
           return false
         }
 
         if (!isExpectedAuthError(errorMsg)) {
           console.error("Erreur d'authentification:", error)
-          toast.error("Impossible de joindre le serveur. Veuillez réessayer.")
+          toast.error(text("Impossible de joindre le serveur. Veuillez réessayer."))
         } else {
-          toast.info(getFriendlyAuthMessage(errorMsg))
+          toast.info(text(getFriendlyAuthMessage(errorMsg)))
         }
 
         setAuthError(getFriendlyAuthMessage(errorMsg))
@@ -348,7 +352,7 @@ export default function useTestCandidateSession({ testId }) {
       if (localStorage.getItem(storageKeys.submitted) === "true") {
         setTestCompleted(true)
         setShowSuccessModal(true)
-        toast.info("Vous avez déjà soumis ce test. Merci pour votre participation.")
+        toast.info(text("Vous avez déjà soumis ce test. Merci pour votre participation."))
         return
       }
 
@@ -373,7 +377,7 @@ export default function useTestCandidateSession({ testId }) {
       if (!storedSession.expired) {
         setTestStarted(true)
         if (!resuming) {
-          toast.info("Reprise de votre session de test.")
+          toast.info(text("Reprise de votre session de test."))
         }
       } else {
         setTestStarted(false)
@@ -416,7 +420,7 @@ export default function useTestCandidateSession({ testId }) {
         setTimeRemaining(draft.remainingTime)
         setTestStarted(true)
         writeStoredValue(storageKeys.startedAt, new Date().toISOString())
-        toast.info("Reprise de votre brouillon de test.")
+        toast.info(text("Reprise de votre brouillon de test."))
       }
     } catch (error) {
       console.warn("Impossible de reprendre le brouillon serveur:", error)
@@ -449,7 +453,7 @@ export default function useTestCandidateSession({ testId }) {
         return true
       } catch (error) {
         console.warn("Résultat non enregistré:", error)
-        toast.warning("La soumission n'a pas pu être confirmée. Vos réponses restent sur cette page, veuillez réessayer.")
+        toast.warning(text("La soumission n'a pas pu être confirmée. Vos réponses restent sur cette page, veuillez réessayer."))
         if (typeof window !== "undefined") {
           removeStoredValues([storageKeys.submitted])
         }
@@ -479,7 +483,7 @@ export default function useTestCandidateSession({ testId }) {
       setTestCompleted(true)
 
       if (autoSubmit) {
-        toast.warning("Le temps est écoulé. Votre test a été automatiquement soumis.")
+        toast.warning(text("Le temps est écoulé. Votre test a été automatiquement soumis."))
       }
 
       if (typeof window !== "undefined") {
@@ -506,7 +510,7 @@ export default function useTestCandidateSession({ testId }) {
 
   const handleStartTest = useCallback(async () => {
     if (typeof window !== "undefined" && localStorage.getItem(storageKeys.submitted) === "true") {
-      toast.error("Vous avez déjà soumis ce test.")
+      toast.error(text("Vous avez déjà soumis ce test."))
       setTestCompleted(true)
       setShowSuccessModal(true)
       return
@@ -514,7 +518,7 @@ export default function useTestCandidateSession({ testId }) {
 
     const fullTestData = await ensureFullTestData()
     if (!fullTestData || getQuestionCount(fullTestData) === 0) {
-      toast.error("Le contenu du test est indisponible pour le moment.")
+      toast.error(text("Le contenu du test est indisponible pour le moment."))
       return
     }
 
@@ -530,9 +534,9 @@ export default function useTestCandidateSession({ testId }) {
     startAntiCheat()
 
     if (isLateStart) {
-      toast.warning(`Attention ! Il vous reste ${remainingMinutes} minute(s) pour terminer le test.`)
+      toast.warning(text(`Attention ! Il vous reste ${remainingMinutes} minute(s) pour terminer le test.`))
     } else {
-      toast.success("Le test a commencé. Bonne chance !")
+      toast.success(text("Le test a commencé. Bonne chance !"))
     }
   }, [ensureFullTestData, startAntiCheat, storageKeys.startedAt, storageKeys.submitted])
 

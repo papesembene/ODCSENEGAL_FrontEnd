@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -15,6 +17,8 @@ export default function CoachOpinionDialog({
   open,
   submitting,
 }) {
+  const adminText = useAdminText()
+
   const validatorReview = getEvaluationSectionReview(evaluation || {}, "validator")
   const [draft, setDraft] = useState({})
 
@@ -48,10 +52,9 @@ export default function CoachOpinionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Avis coach</DialogTitle>
+          <DialogTitle>{adminText("Avis coach")}</DialogTitle>
           <DialogDescription>
-            Recommandation qualitative pour {candidateName}. Elle aide la décision finale sans la remplacer.
-          </DialogDescription>
+            {adminText("Recommandation qualitative pour")}{" "}{candidateName}{adminText(". Elle aide la décision finale sans la remplacer.")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5">
@@ -77,14 +80,14 @@ export default function CoachOpinionDialog({
                       }`}>
                         <Icon className="h-4 w-4" />
                       </span>
-                      <span className="font-semibold">{option.label}</span>
+                      <span className="font-semibold">{adminText(option.label)}</span>
                     </div>
                     <Badge variant={selected ? "default" : "outline"}>
-                      {selected ? "Retenu" : "Choisir"}
+                      {(selected ? adminText("Retenu") : adminText("Choisir"))}
                     </Badge>
                   </div>
                   <p className={`mt-2 text-sm ${selected ? "text-emerald-800" : "text-muted-foreground"}`}>
-                    {option.description}
+                    {adminText(option.description)}
                   </p>
                 </button>
               )
@@ -92,12 +95,12 @@ export default function CoachOpinionDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="coach-opinion-comment">Commentaire coach</Label>
+            <Label htmlFor="coach-opinion-comment">{adminText("Commentaire coach")}</Label>
             <Textarea
               id="coach-opinion-comment"
               value={draft.comment || ""}
               onChange={(event) => setDraft((previous) => ({ ...previous, comment: event.target.value }))}
-              placeholder="Pourquoi recommander ce candidat ? Réserves, potentiel, contexte..."
+              placeholder={adminText("Pourquoi recommander ce candidat ? Réserves, potentiel, contexte...")}
               className="min-h-28"
             />
           </div>
@@ -105,15 +108,13 @@ export default function CoachOpinionDialog({
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
-          </Button>
+            {adminText("Annuler")}</Button>
           <Button
             type="button"
             disabled={submitting || !evaluation}
             onClick={() => onSave(evaluation, draft)}
           >
-            Enregistrer l'avis
-          </Button>
+            {adminText("Enregistrer l'avis")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "@/components/ui/interactive-link"
 import {
@@ -82,17 +84,18 @@ const SECOND_ROLE = { validator: "coach", coach: "validator" }
 const roleTitle = (value) => juryRoles.find((role) => role.value === value)?.title || value
 
 function SecondRoleCheckbox({ role, checked, onChange, disabled }) {
+  const adminText = useAdminText()
+
   const second = SECOND_ROLE[role]
   if (!second) return null
   return (
     <label className="flex items-start gap-2 rounded-lg border p-3 text-sm">
       <input type="checkbox" className="mt-0.5 accent-orange-600" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
       <span>
-        <span className="font-medium">Ce compte est aussi {roleTitle(second).toLowerCase()}</span>
+        <span className="font-medium">{adminText("Ce compte est aussi")}{" "}{roleTitle(second).toLowerCase()}</span>
         <span className="block text-xs text-muted-foreground">
-          {second === "coach" ? "Il pourra encadrer des Bootcamps (« Mes bootcamps ») en plus de ses entretiens." : "Il pourra mener des entretiens (« Mes entretiens ») en plus de ses Bootcamps."}
-          {" "}Mêmes référentiels pour les deux rôles.
-        </span>
+          {(second === "coach" ? adminText("Il pourra encadrer des Bootcamps (« Mes bootcamps ») en plus de ses entretiens.") : adminText("Il pourra mener des entretiens (« Mes entretiens ») en plus de ses Bootcamps."))}
+          {adminText(" ")}{adminText("Mêmes référentiels pour les deux rôles.")}</span>
       </span>
     </label>
   )
@@ -101,17 +104,19 @@ function SecondRoleCheckbox({ role, checked, onChange, disabled }) {
 const needsFormation = (role) => role === "validator" || role === "coach"
 
 function FormationCheckboxes({ catalog, selected, onChange, disabled }) {
+  const adminText = useAdminText()
+
   const available = new Map(catalog.options.map(({ value, label }) => [value, label]))
   const selectedArchived = selected.filter((id) => !available.has(id))
   return <fieldset className="space-y-2" disabled={disabled}>
-    <legend className="text-sm font-medium">Référentiels</legend>
-    {catalog.error ? <p role="alert" className="text-sm text-destructive">Impossible de charger les référentiels.</p> : null}
-    {!catalog.options.length && !catalog.error ? <p className="text-sm text-muted-foreground">{catalog.phase === "loading" ? "Chargement…" : "Aucun référentiel disponible."}</p> : null}
+    <legend className="text-sm font-medium">{adminText("Référentiels")}</legend>
+    {catalog.error ? <p role="alert" className="text-sm text-destructive">{adminText("Impossible de charger les référentiels.")}</p> : null}
+    {!catalog.options.length && !catalog.error ? <p className="text-sm text-muted-foreground">{(catalog.phase === "loading" ? adminText("Chargement…") : adminText("Aucun référentiel disponible."))}</p> : null}
     <div className="grid max-h-40 gap-2 overflow-auto">
       {[...available, ...selectedArchived.map((id) => [id, catalog.allOptions.find((item) => item.value === id)?.label || id])].map(([id, label]) => (
         <Label key={id} className="gap-2 py-0.5">
           <Checkbox checked={selected.includes(id)} onCheckedChange={(checked) => onChange(checked ? [...selected, id] : selected.filter((value) => value !== id))} />
-          {label}
+          {adminText(label)}
         </Label>
       ))}
     </div>
@@ -119,6 +124,8 @@ function FormationCheckboxes({ catalog, selected, onChange, disabled }) {
 }
 
 export default function JuryRolesRegistrationPage() {
+  const adminText = useAdminText()
+
   const { toast } = useToast()
   const { juryMembers } = useAdminApi()
   const catalog = useTrainingCatalog()
@@ -404,8 +411,7 @@ export default function JuryRolesRegistrationPage() {
         <Button asChild variant="outline" className="gap-2">
           <Link href="/astrodmin/parametres">
             <ArrowLeft className="h-4 w-4" />
-            Retour
-          </Link>
+            {adminText("Retour")}</Link>
         </Button>
       </div>
 
@@ -416,16 +422,14 @@ export default function JuryRolesRegistrationPage() {
               <Users className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Utilisateurs</h1>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{adminText("Utilisateurs")}</h1>
               <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-                Inscrivez les validateurs et les coachs et choisissez leurs référentiels.
-              </p>
+                {adminText("Inscrivez les validateurs et les coachs et choisissez leurs référentiels.")}</p>
             </div>
           </div>
 
           <Badge variant="outline" className="w-fit">
-            Mot de passe automatique
-          </Badge>
+            {adminText("Mot de passe automatique")}</Badge>
         </div>
       </section>
 
@@ -433,17 +437,15 @@ export default function JuryRolesRegistrationPage() {
         <CardHeader>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <CardTitle>Utilisateurs enregistrés</CardTitle>
+              <CardTitle>{adminText("Utilisateurs enregistrés")}</CardTitle>
               <CardDescription>
-            Retrouvez ici les membres d'entretien. Une même personne peut être coach sur un référentiel et filtreur sur un autre selon ses affectations.
-              </CardDescription>
+            {adminText("Retrouvez ici les membres d'entretien. Une même personne peut être coach sur un référentiel et filtreur sur un autre selon ses affectations.")}</CardDescription>
             </div>
             <div className="flex flex-wrap gap-2">
               <JuryImportDialog catalog={catalog} createMember={juryMembers.create} onImported={fetchMembers} />
               <Button type="button" onClick={() => setCreateDialogOpen(true)} className="gap-2">
                 <UserPlus className="h-4 w-4" />
-                Ajouter un utilisateur
-              </Button>
+                {adminText("Ajouter un utilisateur")}</Button>
             </div>
           </div>
         </CardHeader>
@@ -457,31 +459,31 @@ export default function JuryRolesRegistrationPage() {
                 setMembersPage(1)
               }}
               className="pl-9"
-              placeholder="Rechercher par nom, email ou rôle..."
+              placeholder={adminText("Rechercher par nom, email ou rôle...")}
             />
           </div>
 
           {membersLoading ? (
-            <p className="text-sm text-muted-foreground">Chargement des membres...</p>
+            <p className="text-sm text-muted-foreground">{adminText("Chargement des membres...")}</p>
           ) : membersError ? (
             <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
               {membersError}
             </div>
           ) : members.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucun membre du jury créé pour le moment.</p>
+            <p className="text-sm text-muted-foreground">{adminText("Aucun membre du jury créé pour le moment.")}</p>
           ) : filteredMembers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucun membre ne correspond à cette recherche.</p>
+            <p className="text-sm text-muted-foreground">{adminText("Aucun membre ne correspond à cette recherche.")}</p>
           ) : (
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
               <div className="overflow-x-auto rounded-xl border">
                 <table className="w-full min-w-[860px] text-sm">
                   <thead className="bg-muted/50 text-left">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Membre</th>
-                    <th className="px-4 py-3 font-medium">Profil par défaut</th>
-                      <th className="px-4 py-3 font-medium">Statut</th>
-                      <th className="px-4 py-3 font-medium">Email accès</th>
-                      <th className="px-4 py-3 text-right font-medium">Actions</th>
+                      <th className="px-4 py-3 font-medium">{adminText("Membre")}</th>
+                    <th className="px-4 py-3 font-medium">{adminText("Profil par défaut")}</th>
+                      <th className="px-4 py-3 font-medium">{adminText("Statut")}</th>
+                      <th className="px-4 py-3 font-medium">{adminText("Email accès")}</th>
+                      <th className="px-4 py-3 text-right font-medium">{adminText("Actions")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -506,53 +508,49 @@ export default function JuryRolesRegistrationPage() {
                                 <SelectContent>
                                   {juryRoles.map((role) => (
                                     <SelectItem key={role.value} value={role.value}>
-                                      {role.title}
+                                      {adminText(role.title)}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
                               </Select>
                               <SecondRoleCheckbox role={memberRoleDraft} checked={memberSecondRoleDraft} onChange={setMemberSecondRoleDraft} />
-                              {needsFormation(memberRoleDraft) ? <FormationCheckboxes catalog={catalog} selected={memberFormationsDraft} onChange={setMemberFormationsDraft} /> : null}
+                              {(needsFormation(memberRoleDraft) ? <FormationCheckboxes catalog={catalog} selected={memberFormationsDraft} onChange={setMemberFormationsDraft} /> : null)}
                               <Button size="sm" disabled={needsFormation(memberRoleDraft) && !memberFormationsDraft.length} onClick={() => handleSaveRole(member.id)}>
-                                Enregistrer
-                              </Button>
+                                {adminText("Enregistrer")}</Button>
                             </div>
                           ) : (
                             <div className="space-y-1">
                               <div className="flex flex-wrap gap-1">
                                 {(member.roles?.length ? member.roles : [member.role]).map((role) => <Badge key={role} variant="outline">{roleTitle(role)}</Badge>)}
                               </div>
-                              {needsFormation(member.role) ? <p className="text-xs text-muted-foreground">{member.formations?.length ? member.formations.map((code) => catalog.allOptions.find((item) => item.value === code)?.label || code).join(", ") : "À rattacher à un référentiel"}</p> : null}
+                              {needsFormation(member.role) ? <p className="text-xs text-muted-foreground">{(member.formations?.length ? member.formations.map((code) => catalog.allOptions.find((item) => item.value === code)?.label || code).join(", ") : adminText("À rattacher à un référentiel"))}</p> : null}
                             </div>
                           )}
                         </td>
                         <td className="px-4 py-3">
                           <Badge variant={member.is_active ? "default" : "secondary"}>
-                            {member.is_active ? "Actif" : "Désactivé"}
+                            {(member.is_active ? adminText("Actif") : adminText("Désactivé"))}
                           </Badge>
                         </td>
                         <td className="px-4 py-3">
                           <Badge variant={member.credentials_email_sent ? "outline" : "secondary"}>
-                            {member.credentials_email_sent ? "Envoyé" : "À transmettre"}
+                            {(member.credentials_email_sent ? adminText("Envoyé") : adminText("À transmettre"))}
                           </Badge>
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-2">
                             <Button type="button" size="sm" variant="outline" onClick={() => handleShowDetails(member)}>
                               <Eye className="mr-1 h-4 w-4" />
-                              Détails
-                            </Button>
+                              {adminText("Détails")}</Button>
                             <Button type="button" size="sm" variant="outline" onClick={() => handleStartEditRole(member)}>
                               <Pencil className="mr-1 h-4 w-4" />
-                              Rôle
-                            </Button>
+                              {adminText("Rôle")}</Button>
                             <Button type="button" size="sm" variant="outline" onClick={() => handleToggleMember(member)}>
-                              {member.is_active ? "Désactiver" : "Activer"}
+                              {(member.is_active ? adminText("Désactiver") : adminText("Activer"))}
                             </Button>
                             <Button type="button" size="sm" variant="outline" onClick={() => handleDeleteMember(member)}>
                               <Trash2 className="mr-1 h-4 w-4" />
-                              Supprimer
-                            </Button>
+                              {adminText("Supprimer")}</Button>
                           </div>
                         </td>
                       </tr>
@@ -563,10 +561,9 @@ export default function JuryRolesRegistrationPage() {
 
               <Card className="h-fit">
                 <CardHeader>
-                  <CardTitle>Détail du jury</CardTitle>
+                  <CardTitle>{adminText("Détail du jury")}</CardTitle>
                   <CardDescription>
-                    Accès, rôle et mot de passe temporaire en cas de reset.
-                  </CardDescription>
+                    {adminText("Accès, rôle et mot de passe temporaire en cas de reset.")}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {selectedMember ? (
@@ -579,23 +576,23 @@ export default function JuryRolesRegistrationPage() {
                       </div>
                       <div className="grid gap-3 text-sm">
                         <div className="rounded-lg border p-3">
-                          <p className="text-xs uppercase tracking-wide text-muted-foreground">Profil par défaut</p>
+                          <p className="text-xs uppercase tracking-wide text-muted-foreground">{adminText("Profil par défaut")}</p>
                           <p className="mt-1 font-medium">{selectedMember.role_label}</p>
                         </div>
                         <div className="rounded-lg border p-3">
-                          <p className="text-xs uppercase tracking-wide text-muted-foreground">Statut</p>
-                          <p className="mt-1 font-medium">{selectedMember.is_active ? "Actif" : "Désactivé"}</p>
+                          <p className="text-xs uppercase tracking-wide text-muted-foreground">{adminText("Statut")}</p>
+                          <p className="mt-1 font-medium">{(selectedMember.is_active ? adminText("Actif") : adminText("Désactivé"))}</p>
                         </div>
                         <div className="rounded-lg border p-3">
-                          <p className="text-xs uppercase tracking-wide text-muted-foreground">Identifiants email</p>
+                          <p className="text-xs uppercase tracking-wide text-muted-foreground">{adminText("Identifiants email")}</p>
                           <p className="mt-1 font-medium">
-                            {selectedMember.credentials_email_sent ? "Envoyés" : "Non envoyés / à transmettre"}
+                            {(selectedMember.credentials_email_sent ? adminText("Envoyés") : adminText("Non envoyés / à transmettre"))}
                           </p>
-                          {selectedMember.credentials_email_message ? (
+                          {(selectedMember.credentials_email_message ? (
                             <p className="mt-1 text-xs text-muted-foreground">
                               {selectedMember.credentials_email_message}
                             </p>
-                          ) : null}
+                          ) : null)}
                         </div>
                       </div>
                       <Button
@@ -606,15 +603,12 @@ export default function JuryRolesRegistrationPage() {
                         onClick={() => handleResetPassword(selectedMember)}
                       >
                         <KeyRound className="h-4 w-4" />
-                        {passwordResettingId === selectedMember.id
-                          ? "Génération..."
-                          : "Réinitialiser et envoyer"}
+                        {(passwordResettingId === selectedMember.id ? adminText("Génération...") : adminText("Réinitialiser et envoyer"))}
                       </Button>
                     </div>
                   ) : (
                     <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-                      Cliquez sur “Détails” pour consulter un compte jury.
-                    </div>
+                      {adminText("Cliquez sur “Détails” pour consulter un compte jury.")}</div>
                   )}
                 </CardContent>
               </Card>
@@ -632,7 +626,7 @@ export default function JuryRolesRegistrationPage() {
               page={membersPage}
               pageSize={membersPageSize}
               totalItems={filteredMembers.length}
-              itemLabel="membres"
+              itemLabel={adminText("membres")}
               onPageChange={setMembersPage}
             />
           </div>
@@ -650,10 +644,9 @@ export default function JuryRolesRegistrationPage() {
       >
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
           <DialogHeader>
-            <DialogTitle>Ajouter un utilisateur</DialogTitle>
+            <DialogTitle>{adminText("Ajouter un utilisateur")}</DialogTitle>
             <DialogDescription>
-              Choisissez le rôle et les référentiels auxquels l’utilisateur sera rattaché.
-            </DialogDescription>
+              {adminText("Choisissez le rôle et les référentiels auxquels l’utilisateur sera rattaché.")}</DialogDescription>
           </DialogHeader>
 
           <form id="create-jury-form" onSubmit={handleSubmit} className="space-y-5">
@@ -678,15 +671,15 @@ export default function JuryRolesRegistrationPage() {
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-200">
                           <ShieldCheck className="h-5 w-5" />
                         </div>
-                        {selectedRole === role.value ? (
+                        {(selectedRole === role.value ? (
                           <CheckCircle2 className="h-5 w-5 text-orange-500" />
                         ) : (
                           <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                        )}
+                        ))}
                       </div>
                       <div>
-                        <CardTitle>{role.title}</CardTitle>
-                        <CardDescription className="mt-1">{role.description}</CardDescription>
+                        <CardTitle>{adminText(role.title)}</CardTitle>
+                        <CardDescription className="mt-1">{adminText(role.description)}</CardDescription>
                       </div>
                     </CardHeader>
                   </Card>
@@ -695,38 +688,38 @@ export default function JuryRolesRegistrationPage() {
             </section>
 
             <div className="rounded-xl bg-orange-50 p-4 dark:bg-orange-950/20">
-              <p className="text-sm text-muted-foreground">Profil par défaut sélectionné</p>
+              <p className="text-sm text-muted-foreground">{adminText("Profil par défaut sélectionné")}</p>
               <div className="mt-2 flex items-center gap-3">
-                <Badge className="bg-orange-500 text-white hover:bg-orange-500">{activeRole.title}</Badge>
-                <span className="text-sm text-muted-foreground">{activeRole.description}</span>
+                <Badge className="bg-orange-500 text-white hover:bg-orange-500">{adminText(activeRole.title)}</Badge>
+                <span className="text-sm text-muted-foreground">{adminText(activeRole.description)}</span>
               </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="jury-first-name">Prénom</Label>
+                <Label htmlFor="jury-first-name">{adminText("Prénom")}</Label>
                 <Input
                   id="jury-first-name"
                   value={formData.firstName}
                   onChange={(event) => updateField("firstName", event.target.value)}
-                  placeholder="Ex: Awa"
+                  placeholder={adminText("Ex: Awa")}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="jury-last-name">Nom</Label>
+                <Label htmlFor="jury-last-name">{adminText("Nom")}</Label>
                 <Input
                   id="jury-last-name"
                   value={formData.lastName}
                   onChange={(event) => updateField("lastName", event.target.value)}
-                  placeholder="Ex: Diop"
+                  placeholder={adminText("Ex: Diop")}
                 />
               </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="jury-email">Email</Label>
+                <Label htmlFor="jury-email">{adminText("Email")}</Label>
                 <div className="relative">
                   <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
@@ -735,36 +728,34 @@ export default function JuryRolesRegistrationPage() {
                     className="pl-9"
                     value={formData.email}
                     onChange={(event) => updateField("email", event.target.value)}
-                    placeholder="Ex: jury@odc.sn"
+                    placeholder={adminText("Ex: jury@odc.sn")}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="jury-role">Profil par défaut</Label>
+                <Label htmlFor="jury-role">{adminText("Profil par défaut")}</Label>
                 <Input id="jury-role" value={activeRole.title} readOnly className="bg-muted" />
               </div>
             </div>
 
             <SecondRoleCheckbox role={activeRole.value} checked={formData.alsoSecondRole} onChange={(value) => updateField("alsoSecondRole", value)} disabled={isSubmitting} />
-            {needsFormation(activeRole.value) ? <FormationCheckboxes catalog={catalog} selected={formData.formations} onChange={(value) => updateField("formations", value)} disabled={isSubmitting} /> : null}
+            {(needsFormation(activeRole.value) ? <FormationCheckboxes catalog={catalog} selected={formData.formations} onChange={(value) => updateField("formations", value)} disabled={isSubmitting} /> : null)}
             <div className="rounded-xl border bg-muted/40 p-4 text-sm text-muted-foreground">
-              Aucun mot de passe à saisir. Il sera généré automatiquement et affiché après création.
-            </div>
+              {adminText("Aucun mot de passe à saisir. Il sera généré automatiquement et affiché après création.")}</div>
 
-            {createError ? (
+            {(createError ? (
               <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                 {createError}
               </div>
-            ) : null}
+            ) : null)}
           </form>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setCreateDialogOpen(false)}>
-              Annuler
-            </Button>
+              {adminText("Annuler")}</Button>
             <Button type="submit" form="create-jury-form" disabled={isSubmitting || (needsFormation(activeRole.value) && !formData.formations.length)}>
-              {isSubmitting ? "Création..." : "Enregistrer l'utilisateur"}
+              {(isSubmitting ? adminText("Création...") : adminText("Enregistrer l'utilisateur"))}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -773,23 +764,22 @@ export default function JuryRolesRegistrationPage() {
       <AlertDialog open={credentialsModalOpen} onOpenChange={changeCredentialsOpen}>
         <AlertDialogContent className="max-h-[85dvh] overflow-y-auto">
           <AlertDialogHeader>
-            <AlertDialogTitle>Identifiants du compte</AlertDialogTitle>
+            <AlertDialogTitle>{adminText("Identifiants du compte")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Transmettez ces identifiants au membre du jury. Le mot de passe est temporaire.
-            </AlertDialogDescription>
+              {adminText("Transmettez ces identifiants au membre du jury. Le mot de passe est temporaire.")}</AlertDialogDescription>
           </AlertDialogHeader>
 
           {createdCredentials ? (
             <div className="space-y-3">
               <div className="rounded-xl border bg-muted/40 p-4 text-sm">
                 <p>
-                  <strong>Email :</strong> {createdCredentials.email}
+                  <strong>{adminText("Email :")}</strong> {createdCredentials.email}
                 </p>
                 <p className="mt-2">
-                  <strong>Rôle :</strong> {createdCredentials.roleLabel}
+                  <strong>{adminText("Rôle :")}</strong> {createdCredentials.roleLabel}
                 </p>
                 <p className="mt-2">
-                  <strong>Mot de passe temporaire :</strong> {createdCredentials.password || "-"}
+                  <strong>{adminText("Mot de passe temporaire :")}</strong> {createdCredentials.password || "-"}
                 </p>
               </div>
               <div
@@ -799,24 +789,20 @@ export default function JuryRolesRegistrationPage() {
                     : "border-amber-200 bg-amber-50 text-amber-800"
                 }`}
               >
-                {createdCredentials.emailSent
-                  ? "Email envoyé automatiquement au membre du jury."
-                  : createdCredentials.emailMessage || "Email non envoyé. Copiez les identifiants et transmettez-les manuellement."}
+                {(createdCredentials.emailSent ? adminText("Email envoyé automatiquement au membre du jury.") : createdCredentials.emailMessage || adminText("Email non envoyé. Copiez les identifiants et transmettez-les manuellement."))}
               </div>
             </div>
           ) : null}
 
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={credentialsDownloading}>Fermer</AlertDialogCancel>
+            <AlertDialogCancel disabled={credentialsDownloading}>{adminText("Fermer")}</AlertDialogCancel>
             <Button type="button" variant="outline" onClick={handleDownloadCredentials}
               disabled={!createdCredentials?.password || credentialsDownloading} className="gap-2">
               <Download className="h-4 w-4" />
-              Télécharger Excel
-            </Button>
+              {adminText("Télécharger Excel")}</Button>
             <Button type="button" onClick={handleCopyCredentials} className="gap-2">
               <Copy className="h-4 w-4" />
-              Copier
-            </Button>
+              {adminText("Copier")}</Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

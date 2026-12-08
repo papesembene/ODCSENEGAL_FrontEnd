@@ -2,6 +2,9 @@
 
 import * as React from "react"
 import { format } from "date-fns"
+import { fr, enGB } from "date-fns/locale"
+import { useLocale } from "next-intl"
+import useSiteText from "@/components/i18n/use-site-text"
 import { Calendar as CalendarIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -28,8 +31,10 @@ export function DatePicker({
   selected,
   onSelect,
   disabled,
-  placeholder = "Pick a date",
+  placeholder,
 }: DatePickerProps) {
+  const english = useLocale() === "en"
+  const text = useSiteText()
   const resolvedDate = date ?? selected
   const handleSelect = setDate ?? onSelect ?? (() => {})
 
@@ -44,7 +49,7 @@ export function DatePicker({
           )}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
-          {resolvedDate ? format(resolvedDate, "PPP") : <span>{placeholder}</span>}
+          {resolvedDate ? format(resolvedDate, "PPP", { locale: english ? enGB : fr }) : <span>{placeholder ? text(placeholder) : english ? "Pick a date" : "Choisissez une date"}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">

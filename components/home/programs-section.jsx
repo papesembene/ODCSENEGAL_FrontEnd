@@ -1,3 +1,6 @@
+"use client"
+
+import usePublicText from "@/components/i18n/use-public-text"
 import Image from "next/image"
 import Link from "@/components/ui/interactive-link"
 import { ArrowRight, BookOpen, Rocket } from "lucide-react"
@@ -32,17 +35,19 @@ const PROGRAMS = [
 ]
 
 export default function ProgramsSection() {
+  const text = usePublicText()
+
   return (
     <section id="programmes" className={`${styles.section} ${styles.programsSection}`} aria-labelledby="programmes-title">
       <div className={styles.container}>
         <SectionHeading
           id="programmes-title"
           eyebrow="Apprendre. Créer. Entreprendre."
-          title={<>Votre <span className={styles.programsAccent}>ambition.</span><br />Notre point de départ.</>}
-          description="Une initiative de Sonatel pour développer les compétences numériques, favoriser l'emploi des jeunes et accompagner les startups au Sénégal."
+          title={<>{text("Votre")} <span className={styles.programsAccent}>{text("ambition.")}</span><br />{text("Notre point de départ.")}</>}
+          description={text("Une initiative de Sonatel pour développer les compétences numériques, favoriser l'emploi des jeunes et accompagner les startups au Sénégal.")}
           aside={
             <Link href="/about" className={styles.textLink}>
-              Découvrir le centre <ArrowRight size={18} aria-hidden="true" />
+              {text("Découvrir le centre")}<ArrowRight size={18} aria-hidden="true" />
             </Link>
           }
         />
@@ -52,15 +57,15 @@ export default function ProgramsSection() {
               data-reveal="card" data-motion-profile="program" style={{ "--program-order": index }}>
               <MotionPhoto className={styles.programImage}>
                 <Image src={image} alt="" fill sizes="(max-width: 1023px) 100vw, 60vw" />
-                <span className={styles.programCategory}><Icon size={16} aria-hidden="true" />{eyebrow}</span>
+                <span className={styles.programCategory}><Icon size={16} aria-hidden="true" />{text(eyebrow)}</span>
                 <span className={styles.programNumber} aria-hidden="true">{number}</span>
               </MotionPhoto>
               <div className={styles.programBody}>
-                <span className={styles.programChapter}>Parcours {number} / {eyebrow}</span>
-                <h3 id={`${id}-title`}>{title}</h3>
-                <p>{description}</p>
+                <span className={styles.programChapter}>{text("Parcours")} {number} / {text(eyebrow)}</span>
+                <h3 id={`${id}-title`}>{text(title)}</h3>
+                <p>{text(description)}</p>
                 <span className={styles.programAction}>
-                  {action}<span className={styles.arrowBadge}><ArrowRight size={21} aria-hidden="true" /></span>
+                  {text(action)}<span className={styles.arrowBadge}><ArrowRight size={21} aria-hidden="true" /></span>
                 </span>
               </div>
             </Link>

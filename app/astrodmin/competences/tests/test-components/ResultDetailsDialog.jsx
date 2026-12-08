@@ -1,3 +1,7 @@
+"use client"
+
+import { useLocale } from "next-intl"
+import useAdminText from "@/components/i18n/use-admin-text"
 import TrainingName from "@/components/trainings/training-name"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -32,50 +36,53 @@ export function ResultDetailsDialog({
   calculateTotalScore,
   fetchResults,
 }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   if (!selectedResult) return null
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Détails du résultat - {selectedResult.candidate?.name || selectedResult.candidateName}</DialogTitle>
+          <DialogTitle>{adminText("Détails du résultat -")}{" "}{selectedResult.candidate?.name || selectedResult.candidateName}</DialogTitle>
           <DialogDescription>
-            Analyse détaillée des réponses du candidat et notation manuelle.
-          </DialogDescription>
+            {adminText("Analyse détaillée des réponses du candidat et notation manuelle.")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
           <Card>
             <CardHeader className="pb-3 px-4">
-              <h3 className="font-semibold text-lg">Informations candidat</h3>
+              <h3 className="font-semibold text-lg">{adminText("Informations candidat")}</h3>
             </CardHeader>
             <CardContent className="px-4">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
                 <div>
-                  <span className="text-muted-foreground">Nom :</span>
+                  <span className="text-muted-foreground">{adminText("Nom :")}</span>
                   <p className="font-medium">{selectedResult.candidate?.name || selectedResult.candidateName}</p>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Email :</span>
+                  <span className="text-muted-foreground">{adminText("Email :")}</span>
                   <p className="font-medium">{selectedResult.candidate?.email || selectedResult.candidateEmail}</p>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Téléphone :</span>
+                  <span className="text-muted-foreground">{adminText("Téléphone :")}</span>
                   <p className="font-medium">{selectedResult.candidate?.phone || selectedResult.candidatePhone}</p>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Référentiel :</span>
+                  <span className="text-muted-foreground">{adminText("Référentiel :")}</span>
                   <Badge variant="outline"><TrainingName value={selectedResult.referentiel} /></Badge>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Score actuel :</span>
+                  <span className="text-muted-foreground">{adminText("Score actuel :")}</span>
                   <p className="font-bold text-lg">{calculateTotalScore()}%</p>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Date de soumission :</span>
+                  <span className="text-muted-foreground">{adminText("Date de soumission :")}</span>
                   <p className="font-medium">
                     {selectedResult.submittedDate ||
-                      new Date(selectedResult.completedAt).toLocaleDateString("fr-FR")}
+                      new Date(selectedResult.completedAt).toLocaleDateString(locale === "en" ? "en-GB" : "fr-FR")}
                   </p>
                 </div>
               </div>
@@ -83,14 +90,14 @@ export function ResultDetailsDialog({
           </Card>
 
           <div className="space-y-4">
-            <h3 className="font-semibold text-lg">Réponses aux questions</h3>
+            <h3 className="font-semibold text-lg">{adminText("Réponses aux questions")}</h3>
             {(() => {
               const test = testsData.find((t) => t.id === selectedResult.testId)
               if (!test || !test.questions) {
                 return (
                   <Alert>
                     <AlertCircle className="h-4 w-4" />
-                    <AlertDescription>Impossible de charger les questions du test.</AlertDescription>
+                    <AlertDescription>{adminText("Impossible de charger les questions du test.")}</AlertDescription>
                   </Alert>
                 )
               }
@@ -119,26 +126,21 @@ export function ResultDetailsDialog({
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-center space-x-2 mb-2">
-                            <Badge variant="outline">Question {idx + 1}</Badge>
+                            <Badge variant="outline">{adminText("Question")}{" "}{idx + 1}</Badge>
                             <Badge>
-                              {question.type === "qcm_simple"
-                                ? "QCM Simple"
-                                : question.type === "qcm_multiple"
-                                  ? "QCM Multiple"
-                                  : "Texte libre"}
+                              {(question.type === "qcm_simple" ? adminText("QCM Simple") : question.type === "qcm_multiple" ? adminText("QCM Multiple") : adminText("Texte libre"))}
                             </Badge>
-                            <Badge variant="secondary">{question.score} pts</Badge>
+                            <Badge variant="secondary">{question.score} {adminText("pts")}</Badge>
                             {question.image && (
                               <Badge variant="outline" className="bg-blue-50">
-                                📷 Image
-                              </Badge>
+                                {adminText("📷 Image")}</Badge>
                             )}
                           </div>
                           <p className="font-medium">{question.question}</p>
                           {question.image && (
                             <img
                               src={question.image || "/placeholder.svg"}
-                              alt="Question"
+                              alt={adminText("Question")}
                               className="mt-2 max-h-32 rounded border"
                             />
                           )}
@@ -148,13 +150,13 @@ export function ResultDetailsDialog({
                     <CardContent className="space-y-3">
                       {question.type === "texte_libre" ? (
                         <div className="space-y-2">
-                          <Label>Réponse du candidat :</Label>
+                          <Label>{adminText("Réponse du candidat :")}</Label>
                           <div className="p-3 bg-white dark:bg-gray-950 border rounded">
-                            <p className="whitespace-pre-wrap">{answer || "(Aucune réponse)"}</p>
+                            <p className="whitespace-pre-wrap">{answer || adminText("(Aucune réponse)")}</p>
                           </div>
 
                           <div className="flex items-center space-x-2 pt-2">
-                            <Label htmlFor={`grade-${idx}`}>Note manuelle (/{question.score}) :</Label>
+                            <Label htmlFor={`grade-${idx}`}>{adminText("Note manuelle (/")}{question.score}) :</Label>
                             <Input
                               id={`grade-${idx}`}
                               type="number"
@@ -169,7 +171,7 @@ export function ResultDetailsDialog({
                         </div>
                       ) : (
                         <div className="space-y-2">
-                          <Label>Options :</Label>
+                          <Label>{adminText("Options :")}</Label>
                           {question.options.map((opt, optIdx) => {
                             const isUserAnswer =
                               question.type === "qcm_simple" ? answer === optIdx : (answer || []).includes(optIdx)
@@ -207,8 +209,7 @@ export function ResultDetailsDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Fermer
-          </Button>
+            {adminText("Fermer")}</Button>
           <Button
             onClick={async () => {
               const finalScore = calculateTotalScore()
@@ -230,20 +231,19 @@ export function ResultDetailsDialog({
                 const result = await response.json()
 
                 if (result.success) {
-                  toast.success(`Score final : ${finalScore}% - Statut : ${newStatus}`)
+                  toast.success(adminText("Score final : {value0}% - Statut : {value1}", { value0: finalScore, value1: newStatus }))
                   await fetchResults()
                   onOpenChange(false)
                 } else {
-                  toast.error("Erreur lors de la sauvegarde du score final")
+                  toast.error(adminText("Erreur lors de la sauvegarde du score final"))
                 }
               } catch (error) {
-                toast.error("Impossible de sauvegarder le score. Vérifiez la connexion au backend.")
+                toast.error(adminText("Impossible de sauvegarder le score. Vérifiez la connexion au backend."))
               }
             }}
           >
             <CheckCircle className="mr-2 h-4 w-4" />
-            Valider les notes
-          </Button>
+            {adminText("Valider les notes")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

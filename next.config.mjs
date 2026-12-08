@@ -1,5 +1,6 @@
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import createNextIntlPlugin from "next-intl/plugin"
 
 let userConfig = undefined
 try {
@@ -67,4 +68,5 @@ if (userConfig) {
   }
 }
 
-export default nextConfig
+const withNextIntl = createNextIntlPlugin("./i18n/request.js")
+export default withNextIntl(nextConfig)

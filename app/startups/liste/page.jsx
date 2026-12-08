@@ -1,3 +1,6 @@
+"use client"
+
+import useStartupText from "@/app/startups/use-startup-text"
 import Link from "@/components/ui/interactive-link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -7,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ArrowRight, Search, Globe, Filter } from "lucide-react"
 
 export default function StartupsListPage() {
+  const text = useStartupText()
+
   const startups = [
     {
       name: "AgriTech Sénégal",
@@ -154,14 +159,13 @@ export default function StartupsListPage() {
     <div className="flex flex-col">
       {/* Hero Section */}
       <section className="relative h-[300px] overflow-hidden">
-        <Image src="/images/startup_accompagne.jpg?height=300&width=1200" alt="Startups Accompagnées" fill className="object-cover" />
+        <Image src="/images/startup_accompagne.jpg?height=300&width=1200" alt={text("Startups Accompagnées")} fill className="object-cover" />
         <div className="absolute inset-0 bg-black/50" />
         <div className="container relative z-10 mx-auto flex h-full items-center px-4">
           <div className="max-w-2xl text-white">
-            <h1 className="text-4xl font-bold leading-tight sm:text-5xl">Startups Accompagnées</h1>
+            <h1 className="text-4xl font-bold leading-tight sm:text-5xl">{text("Startups Accompagnées")}</h1>
             <p className="mt-4 text-lg sm:text-xl">
-              Découvrez les startups innovantes qui ont bénéficié de nos programmes d'accompagnement.
-            </p>
+              {text("Découvrez les startups innovantes qui ont bénéficié de nos programmes d'accompagnement.")}</p>
           </div>
         </div>
       </section>
@@ -172,19 +176,19 @@ export default function StartupsListPage() {
           <div className="flex flex-col space-y-4 md:flex-row md:items-center md:space-x-4 md:space-y-0">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-              <Input type="text" placeholder="Rechercher une startup..." className="pl-10" />
+              <Input type="text" placeholder={text("Rechercher une startup...")} className="pl-10" />
             </div>
             <div className="flex flex-col space-y-4 sm:flex-row sm:space-x-4 sm:space-y-0">
               <div className="w-full sm:w-40">
                 <Select>
                   <SelectTrigger>
-                    <SelectValue placeholder="Secteur" />
+                    <SelectValue placeholder={text("Secteur")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Tous les secteurs</SelectItem>
+                    <SelectItem value="all">{text("Tous les secteurs")}</SelectItem>
                     {sectors.map((sector, index) => (
                       <SelectItem key={index} value={sector.toLowerCase()}>
-                        {sector}
+                        {text(sector)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -193,10 +197,10 @@ export default function StartupsListPage() {
               <div className="w-full sm:w-40">
                 <Select>
                   <SelectTrigger>
-                    <SelectValue placeholder="Programme" />
+                    <SelectValue placeholder={text("Programme")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Tous les programmes</SelectItem>
+                    <SelectItem value="all">{text("Tous les programmes")}</SelectItem>
                     {programs.map((program, index) => (
                       <SelectItem key={index} value={program.toLowerCase()}>
                         {program}
@@ -208,10 +212,10 @@ export default function StartupsListPage() {
               <div className="w-full sm:w-40">
                 <Select>
                   <SelectTrigger>
-                    <SelectValue placeholder="Année" />
+                    <SelectValue placeholder={text("Année")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Toutes les années</SelectItem>
+                    <SelectItem value="all">{text("Toutes les années")}</SelectItem>
                     {years.map((year, index) => (
                       <SelectItem key={index} value={year}>
                         {year}
@@ -222,8 +226,7 @@ export default function StartupsListPage() {
               </div>
               <Button variant="outline" className="flex items-center">
                 <Filter className="mr-2 h-4 w-4" />
-                Filtrer
-              </Button>
+                {text("Filtrer")}</Button>
             </div>
           </div>
         </div>
@@ -236,27 +239,27 @@ export default function StartupsListPage() {
             {startups.map((startup, index) => (
               <Card key={index} className="overflow-hidden transition-all hover:shadow-lg">
                 <div className="relative h-48">
-                  <Image src={startup.image || "/placeholder.svg"} alt={startup.name} fill className="object-cover" />
+                  <Image src={startup.image || "/placeholder.svg"} alt={text(startup.name)} fill className="object-cover" />
                   <div className="absolute bottom-0 left-0 bg-orange-500 px-3 py-1 text-sm text-white">
-                    {startup.sector}
+                    {text(startup.sector)}
                   </div>
                 </div>
                 <CardHeader>
-                  <CardTitle>{startup.name}</CardTitle>
-                  <CardDescription>{startup.tagline}</CardDescription>
+                  <CardTitle>{text(startup.name)}</CardTitle>
+                  <CardDescription>{text(startup.tagline)}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-gray-600 dark:text-gray-300">{startup.description}</p>
+                  <p className="text-gray-600 dark:text-gray-300">{text(startup.description)}</p>
                   <div className="mt-4 flex items-center space-x-4 text-sm text-gray-500">
                     <span>{startup.program}</span>
                     <span>•</span>
-                    <span>Promotion {startup.year}</span>
+                    <span>{text("Promotion")} {startup.year}</span>
                   </div>
                 </CardContent>
                 <CardFooter className="flex justify-between">
                   <Button asChild variant="outline">
                     <Link href={`/startups/liste/${startup.slug}`}>
-                      En savoir plus <ArrowRight className="ml-2 h-4 w-4" />
+                      {text("En savoir plus")}<ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
                   <Button asChild variant="ghost" className="px-2">
@@ -275,15 +278,13 @@ export default function StartupsListPage() {
       <section className="bg-orange-500 py-16 text-white">
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-bold sm:text-4xl">Vous souhaitez rejoindre ces startups ?</h2>
+            <h2 className="text-3xl font-bold sm:text-4xl">{text("Vous souhaitez rejoindre ces startups ?")}</h2>
             <p className="mt-4 text-lg">
-              Postulez dès maintenant à nos programmes d'accompagnement et bénéficiez de notre expertise pour développer
-              votre projet.
-            </p>
+              {text("Postulez dès maintenant à nos programmes d'accompagnement et bénéficiez de notre expertise pour développer votre projet.")}</p>
             <div className="mt-8">
               <Button asChild variant="secondary" size="lg">
                 <Link href="/candidatures/fermees">
-                  Déposer ma candidature <ArrowRight className="ml-2 h-5 w-5" />
+                  {text("Déposer ma candidature")}<ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
             </div>

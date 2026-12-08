@@ -1,4 +1,7 @@
+"use client"
+
 import * as React from "react"
+import useSiteText from "@/components/i18n/use-site-text"
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -62,48 +65,57 @@ PaginationLink.displayName = "PaginationLink"
 const PaginationPrevious = ({
   className,
   ...props
-}: React.ComponentProps<typeof PaginationLink>) => (
+}: React.ComponentProps<typeof PaginationLink>) => {
+  const text = useSiteText()
+  return (
   <PaginationLink
-    aria-label="Go to previous page"
+    aria-label={text("Aller à la page précédente")}
     size="default"
     className={cn("gap-1 pl-2.5", className)}
     {...props}
   >
     <ChevronLeft className="h-4 w-4" />
-    <span>Previous</span>
+    <span>{text("Précédent")}</span>
   </PaginationLink>
 )
+}
 PaginationPrevious.displayName = "PaginationPrevious"
 
 const PaginationNext = ({
   className,
   ...props
-}: React.ComponentProps<typeof PaginationLink>) => (
+}: React.ComponentProps<typeof PaginationLink>) => {
+  const text = useSiteText()
+  return (
   <PaginationLink
-    aria-label="Go to next page"
+    aria-label={text("Aller à la page suivante")}
     size="default"
     className={cn("gap-1 pr-2.5", className)}
     {...props}
   >
-    <span>Next</span>
+    <span>{text("Suivant")}</span>
     <ChevronRight className="h-4 w-4" />
   </PaginationLink>
 )
+}
 PaginationNext.displayName = "PaginationNext"
 
 const PaginationEllipsis = ({
   className,
   ...props
-}: React.ComponentProps<"span">) => (
+}: React.ComponentProps<"span">) => {
+  const text = useSiteText()
+  return (
   <span
     aria-hidden
     className={cn("flex h-9 w-9 items-center justify-center", className)}
     {...props}
   >
     <MoreHorizontal className="h-4 w-4" />
-    <span className="sr-only">More pages</span>
+    <span className="sr-only">{text("Plus de pages")}</span>
   </span>
 )
+}
 PaginationEllipsis.displayName = "PaginationEllipsis"
 
 export {

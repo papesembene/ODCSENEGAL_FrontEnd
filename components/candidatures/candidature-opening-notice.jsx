@@ -5,10 +5,12 @@ import { CalendarClock } from "lucide-react"
 import { formatCampaignOpeningDate, getCampaignCountdown, parseCampaignDate } from "@/lib/candidature-availability"
 import { useCandidatureStatus } from "./candidature-status-provider"
 import styles from "./candidature-opening-notice.module.css"
+import useCandidatureTranslations from "@/app/odc/candidatures/hooks/use-candidature-translations"
 
 const UNITS = [["days", "Jours"], ["hours", "Heures"], ["minutes", "Minutes"], ["seconds", "Secondes"]]
 
 export default function CandidatureOpeningNotice({ variant = "card" }) {
+  const { t, locale } = useCandidatureTranslations()
   const { key, status } = useCandidatureStatus()
   const startAt = key === "upcoming" ? status?.campaign?.startAt : null
   const boundary = parseCampaignDate(startAt)
@@ -44,19 +46,19 @@ export default function CandidatureOpeningNotice({ variant = "card" }) {
     <div className={styles.notice} data-variant={variant} aria-live="off">
       <p className={styles.date}>
         <CalendarClock size={18} aria-hidden="true" />
-        <time dateTime={new Date(boundary).toISOString()}>Ouverture le {formatCampaignOpeningDate(startAt)} (heure de Dakar)</time>
+        <time dateTime={new Date(boundary).toISOString()}>{locale === "en" ? "Opens on " : "Ouverture le "}{formatCampaignOpeningDate(startAt, locale)} ({locale === "en" ? "Dakar time" : "heure de Dakar"})</time>
       </p>
       {remaining ? (
-        <dl className={styles.countdown} role="timer" aria-label="Temps avant l'ouverture des candidatures">
+        <dl className={styles.countdown} role="timer" aria-label={t("Temps avant l'ouverture des candidatures")}>
           {UNITS.map(([unit, label]) => (
             <div key={unit} className={styles.unit}>
-              <dt>{label}</dt>
+              <dt>{t(label)}</dt>
               <dd>{String(remaining[unit]).padStart(2, "0")}</dd>
             </div>
           ))}
         </dl>
       ) : now !== null && (
-        <p className={styles.pending}>Vérification de l'ouverture en cours…</p>
+        <p className={styles.pending}>{t("Vérification de l'ouverture en cours…")}</p>
       )}
     </div>
   )

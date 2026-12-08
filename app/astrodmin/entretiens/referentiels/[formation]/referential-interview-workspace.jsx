@@ -1,5 +1,8 @@
 "use client"
 
+
+import { useLocale } from "next-intl"
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useDeferredValue, useEffect, useState } from "react"
 import { ArrowLeft, CalendarClock, Check, Download, FileSpreadsheet, Link2, Mail, Pencil, RefreshCw, Search, Shuffle, Upload, Users } from "lucide-react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
@@ -23,8 +26,8 @@ import ReassignDialog from "./reassign-dialog"
 import { TeamsLinkDialog, ValidatorImport } from "./validator-tools"
 import ReferentialCandidateGroups, { EMAIL_STATUS, formatSchedule, nameOf, STATUS } from "./referential-candidate-groups"
 
-const number = new Intl.NumberFormat("fr-FR")
-const format = (value) => number.format(value || 0)
+const number = (locale = "fr") => new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR")
+const format = (value, locale = "fr") => number(locale).format(value || 0)
 const initials = (name = "") => name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase() || "?"
 
 async function readLinks(file) {
@@ -54,23 +57,25 @@ const STEP_STATES = {
 }
 
 function Step({ index, title, description, state, last, children }) {
+  const adminText = useAdminText()
+
   const status = STEP_STATES[state]
   return (
     <li className="relative flex gap-4">
-      {!last ? <span aria-hidden="true" className="absolute left-4 top-10 -bottom-4 w-px bg-border" /> : null}
+      {(!last ? <span aria-hidden="true" className="absolute left-4 top-10 -bottom-4 w-px bg-border" /> : null)}
       <span aria-hidden="true" className={cn(
         "relative z-10 grid size-8 shrink-0 place-items-center rounded-full border text-sm font-semibold",
         state === "done" ? "border-emerald-500 bg-emerald-500 text-white" : state === "todo" ? "border-orange-500 bg-orange-50 text-orange-700 dark:bg-orange-400/10 dark:text-orange-300" : "bg-card text-muted-foreground",
       )}>
-        {state === "done" ? <Check className="size-4" /> : index}
+        {(state === "done" ? <Check className="size-4" /> : index)}
       </span>
       <section className={cn("min-w-0 flex-1 rounded-xl border bg-card shadow-sm", state === "locked" && "opacity-80")} aria-labelledby={`step-${index}`}>
         <header className="flex flex-wrap items-start justify-between gap-2 border-b px-4 py-3 sm:px-5">
           <div className="min-w-0">
-            <h3 id={`step-${index}`} className="font-semibold">{title}</h3>
-            <p className="text-sm text-muted-foreground">{description}</p>
+            <h3 id={`step-${index}`} className="font-semibold">{adminText(title)}</h3>
+            <p className="text-sm text-muted-foreground">{adminText(description)}</p>
           </div>
-          <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", status.className)}>{status.label}</span>
+          <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", status.className)}>{adminText(status.label)}</span>
         </header>
         <div className="space-y-4 p-4 sm:p-5">{children}</div>
       </section>
@@ -79,15 +84,21 @@ function Step({ index, title, description, state, last, children }) {
 }
 
 function Kpi({ label, value, tone }) {
+  const adminText = useAdminText()
+
   return (
     <div className="min-w-0 px-4 py-3">
-      <dt className="truncate text-xs text-muted-foreground">{label}</dt>
+      <dt className="truncate text-xs text-muted-foreground">{adminText(label)}</dt>
       <dd className={cn("text-xl font-semibold tabular-nums", tone)}>{value}</dd>
     </div>
   )
 }
 
 export default function ReferentialInterviewWorkspace({ formation, initialCampaignId = "" }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   const { interviews } = useAdminApi()
   const [data, setData] = useState(null)
   const [campaignId, setCampaignId] = useState(initialCampaignId)
@@ -216,22 +227,21 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
     <div className="space-y-6" aria-busy={loading}>
       <header className="space-y-4">
         <Link href="/astrodmin/entretiens" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" aria-hidden="true" /> Entretiens
-        </Link>
+          <ArrowLeft className="size-4" aria-hidden="true" /> {adminText("Entretiens")}</Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl"><TrainingName value={formation} /></h1>
             {currentCampaign ? (
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <span className={cn("size-2 rounded-full", currentCampaign.is_open ? "bg-emerald-500" : "bg-muted-foreground/50")} aria-hidden="true" />
-                {currentCampaign.is_open ? "Inscriptions ouvertes" : "Campagne"}
+                {(currentCampaign.is_open ? adminText("Inscriptions ouvertes") : adminText("Campagne"))}
               </p>
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {campaigns.length > 0 ? (
               <>
-                <Label htmlFor="interview-candidature-campaign" className="sr-only">Campagne de candidature</Label>
+                <Label htmlFor="interview-candidature-campaign" className="sr-only">{adminText("Campagne de candidature")}</Label>
                 <select id="interview-candidature-campaign" className="h-9 max-w-full rounded-md border bg-background px-3 text-sm"
                   value={campaignId || currentCampaign?.id || ""} disabled={busy || loading}
                   onChange={(event) => {
@@ -240,46 +250,45 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
                     setError("")
                   }}>
                   {campaigns.map((campaign) => <option key={campaign.id} value={campaign.id}>
-                    {campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""}{campaign.is_open ? " (inscriptions ouvertes)" : ""}
+                    {adminText(campaign.title)}{(campaign.promotion ? ` · ${campaign.promotion}` : adminText(""))}{(campaign.is_open ? adminText(" (inscriptions ouvertes)") : adminText(""))}
                   </option>)}
                 </select>
               </>
             ) : null}
             <Button variant="outline" size="sm" onClick={() => { setError(""); refresh() }} disabled={loading || busy}>
-              <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />Actualiser
-            </Button>
+              <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />{adminText("Actualiser")}</Button>
           </div>
         </div>
 
         {data ? (
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3 lg:grid-cols-5 [&>*]:bg-card">
-            <Kpi label="Candidats éligibles" value={format(data.eligible)} />
-            <Kpi label="Validateurs" value={format(storedValidators.length)} />
-            <Kpi label="Candidats affectés" value={format(data.assigned)} />
-            <Kpi label="À affecter" value={format(eligibleRemaining)} tone={eligibleRemaining ? "text-amber-600 dark:text-amber-400" : undefined} />
-            <Kpi label="Convocations envoyées" value={format(notices.sent)} />
+            <Kpi label={adminText("Candidats éligibles")} value={format(data.eligible, locale)} />
+            <Kpi label={adminText("Validateurs")} value={format(storedValidators.length, locale)} />
+            <Kpi label={adminText("Candidats affectés")} value={format(data.assigned, locale)} />
+            <Kpi label={adminText("À affecter")} value={format(eligibleRemaining, locale)} tone={eligibleRemaining ? "text-amber-600 dark:text-amber-400" : undefined} />
+            <Kpi label={adminText("Convocations envoyées")} value={format(notices.sent, locale)} />
           </dl>
         ) : loading ? <Skeleton className="h-[74px] w-full rounded-xl" /> : null}
       </header>
 
-      {data && !currentCampaign ? <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">Aucune campagne de candidature n’a encore ouvert pour ce référentiel.</p> : null}
-      {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}
-      {notice ? <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-800 dark:text-emerald-300">{notice}</p> : null}
+      {data && !currentCampaign ? <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{adminText("Aucune campagne de candidature n’a encore ouvert pour ce référentiel.")}</p> : null}
+      {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{adminText(error)}</p> : null}
+      {(notice ? <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-800 dark:text-emerald-300">{notice}</p> : null)}
 
       {data && (!campaignId || campaignId === currentCampaign?.id) ? <Tabs key={currentCampaign?.id} value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="h-auto w-full justify-start gap-6 overflow-x-auto rounded-none border-b bg-transparent p-0">
-          <TabsTrigger value="organization" className={tabClass}>Organisation</TabsTrigger>
+          <TabsTrigger value="organization" className={tabClass}>{adminText("Organisation")}</TabsTrigger>
           <TabsTrigger value="candidates" className={tabClass}>
-            Candidats <span className="ml-1.5 rounded-full bg-muted px-1.5 text-xs tabular-nums">{format(data.eligible)}</span>
+            {adminText("Candidats")}{" "}<span className="ml-1.5 rounded-full bg-muted px-1.5 text-xs tabular-nums">{format(data.eligible, locale)}</span>
           </TabsTrigger>
-          <TabsTrigger value="questions" className={tabClass}>Questions d’entretien</TabsTrigger>
-          <TabsTrigger value="ranking" className={tabClass} disabled={!data.workspace_id}>Classement</TabsTrigger>
+          <TabsTrigger value="questions" className={tabClass}>{adminText("Questions d’entretien")}</TabsTrigger>
+          <TabsTrigger value="ranking" className={tabClass} disabled={!data.workspace_id}>{adminText("Classement")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="organization" className="mt-0">
           <ol className="space-y-4">
-            <Step index={1} title="Liens Teams" state={stepState.links}
-              description="Importez les liens de réunion qui seront attribués aux validateurs.">
+            <Step index={1} title={adminText("Liens Teams")} state={stepState.links}
+              description={adminText("Importez les liens de réunion qui seront attribués aux validateurs.")}>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <label htmlFor="teams-excel" className={cn(
                   "flex flex-1 cursor-pointer items-center gap-3 rounded-lg border border-dashed px-4 py-4 transition hover:border-orange-400 hover:bg-orange-50/50 dark:hover:bg-orange-400/5",
@@ -287,41 +296,39 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
                 )}>
                   <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted"><Upload className="size-5 text-muted-foreground" aria-hidden="true" /></span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium">Importer un fichier Excel</span>
-                    <span className="block text-xs text-muted-foreground">.xlsx · 2 Mo max · colonne « Lien Teams »</span>
+                    <span className="block text-sm font-medium">{adminText("Importer un fichier Excel")}</span>
+                    <span className="block text-xs text-muted-foreground">{adminText(".xlsx · 2 Mo max · colonne « Lien Teams »")}</span>
                   </span>
                   <input id="teams-excel" type="file" accept=".xlsx" className="sr-only" onChange={selectFile} disabled={busy || !currentCampaign} />
                 </label>
                 <Button variant="outline" className="h-auto sm:self-stretch" onClick={() => downloadLinksTemplate().catch((failure) => setError(failure.message))}>
-                  <Download aria-hidden="true" />Modèle Excel
-                </Button>
+                  <Download aria-hidden="true" />{adminText("Modèle Excel")}</Button>
               </div>
               {links.length ? (
                 <div className="flex flex-wrap items-center gap-3 rounded-lg border border-orange-200 bg-orange-50/60 p-3 text-sm dark:border-orange-900 dark:bg-orange-400/5">
                   <FileSpreadsheet className="size-4 text-orange-700 dark:text-orange-300" aria-hidden="true" />
-                  <span className="mr-auto font-medium">{links.length} lien(s) prêts à être importés</span>
-                  <Button variant="ghost" size="sm" onClick={() => setLinks([])} disabled={busy}>Annuler</Button>
-                  <Button size="sm" onClick={() => action("links")} disabled={busy || loading}>Enregistrer les liens</Button>
+                  <span className="mr-auto font-medium">{links.length} {adminText("lien(s) prêts à être importés")}</span>
+                  <Button variant="ghost" size="sm" onClick={() => setLinks([])} disabled={busy}>{adminText("Annuler")}</Button>
+                  <Button size="sm" onClick={() => action("links")} disabled={busy || loading}>{adminText("Enregistrer les liens")}</Button>
                 </div>
               ) : null}
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Link2 className="size-4" aria-hidden="true" />
-                <span><strong className="font-semibold text-foreground tabular-nums">{format(availableLinks)}</strong> lien(s) disponible(s) pour attribution</span>
+                <span><strong className="font-semibold text-foreground tabular-nums">{format(availableLinks, locale)}</strong> {adminText("lien(s) disponible(s) pour attribution")}</span>
               </p>
             </Step>
 
-            <Step index={2} title="Validateurs" state={stepState.validators}
-              description="Sélectionnez les validateurs du référentiel, puis attribuez-leur un lien Teams.">
-              {!hasImportedLinks ? <p className="text-sm text-muted-foreground">Importez les liens Teams pour commencer la sélection.</p> : null}
+            <Step index={2} title={adminText("Validateurs")} state={stepState.validators}
+              description={adminText("Sélectionnez les validateurs du référentiel, puis attribuez-leur un lien Teams.")}>
+              {!hasImportedLinks ? <p className="text-sm text-muted-foreground">{adminText("Importez les liens Teams pour commencer la sélection.")}</p> : null}
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm text-muted-foreground">{selectedIds.length} sélectionné(s) sur {availableIds.length}</span>
+                <span className="text-sm text-muted-foreground">{selectedIds.length} {adminText("sélectionné(s) sur")}{" "}{availableIds.length}</span>
                 <ValidatorImport formation={formation} importValidators={interviews.importValidators} disabled={busy || loading}
-                  label="Importer validateurs / coachs"
+                  label={adminText("Importer validateurs / coachs")}
                   onImported={(message) => { setError(""); setNotice(`${message} Cochez les validateurs puis enregistrez la sélection.`); refresh() }} />
                 <Button variant="ghost" size="sm" disabled={busy || !hasImportedLinks || !availableIds.length || allSelected}
                   onClick={() => setSelected([...new Set([...lockedIds, ...availableIds])])}>
-                  Tout sélectionner
-                </Button>
+                  {adminText("Tout sélectionner")}</Button>
               </div>
               {availableIds.length ? (
                 <div className="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
@@ -344,29 +351,22 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
                 </div>
               ) : (
                 <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                  Aucun validateur actif rattaché. Importez-les depuis Excel ci-dessus, ou associez leurs référentiels dans <a href="/astrodmin/parametres/inscription-roles-jury" className="font-medium text-orange-700 underline dark:text-orange-300">Paramètres → Utilisateurs</a>.
+                  {adminText("Aucun validateur actif rattaché. Importez-les depuis Excel ci-dessus, ou associez leurs référentiels dans")}{" "}<a href="/astrodmin/parametres/inscription-roles-jury" className="font-medium text-orange-700 underline dark:text-orange-300">{adminText("Paramètres → Utilisateurs")}</a>.
                 </p>
               )}
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={() => action("settings")} disabled={busy || loading || selected === null}>Enregistrer la sélection</Button>
+                <Button variant="outline" onClick={() => action("settings")} disabled={busy || loading || selected === null}>{adminText("Enregistrer la sélection")}</Button>
                 <Button onClick={() => setConfirmation("assign_links")} disabled={busy || loading || selected !== null || !availableLinks || !assignableLinks}>
-                  <Shuffle aria-hidden="true" />Attribuer les liens aléatoirement
-                </Button>
+                  <Shuffle aria-hidden="true" />{adminText("Attribuer les liens aléatoirement")}</Button>
               </div>
               <p className="text-sm text-muted-foreground" role="status">
-                {selected !== null
-                  ? "Enregistrez la sélection avant d’attribuer les liens."
-                  : storedValidators.length && !assignableLinks
-                    ? "Tous les validateurs ont déjà un lien Teams. Passez à la répartition des candidats ci-dessous."
-                    : assignableLinks && !availableLinks
-                      ? `${assignableLinks} validateur(s) sans lien : importez de nouveaux liens Teams à l’étape 1.`
-                      : null}
+                {(selected !== null ? adminText("Enregistrez la sélection avant d’attribuer les liens.") : storedValidators.length && !assignableLinks ? adminText("Tous les validateurs ont déjà un lien Teams. Passez à la répartition des candidats ci-dessous.") : assignableLinks && !availableLinks ? adminText("{value0} validateur(s) sans lien : importez de nouveaux liens Teams à l’étape 1.", { value0: assignableLinks }) : null)}
               </p>
               {storedValidators.length ? (
                 <div className="overflow-hidden rounded-lg border">
-                  <Table aria-label="Liens Teams des validateurs">
+                  <Table aria-label={adminText("Liens Teams des validateurs")}>
                     <TableHeader className="bg-muted/40">
-                      <TableRow><TableHead>Validateur</TableHead><TableHead>Lien Teams</TableHead><TableHead className="text-right">Candidats</TableHead></TableRow>
+                      <TableRow><TableHead>{adminText("Validateur")}</TableHead><TableHead>{adminText("Lien Teams")}</TableHead><TableHead className="text-right">{adminText("Candidats")}</TableHead></TableRow>
                     </TableHeader>
                     <TableBody>{storedValidators.map((validator) => <TableRow key={validator.id}>
                       <TableCell>
@@ -374,36 +374,35 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
                           <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{initials(validator.name)}</span>
                           <span className="min-w-0">
                             <span className="block font-medium">{validator.name}</span>
-                            {!validator.active ? <span className="block text-xs text-destructive">Non rattaché ou inactif</span> : null}
+                            {!validator.active ? <span className="block text-xs text-destructive">{adminText("Non rattaché ou inactif")}</span> : null}
                           </span>
                         </span>
                       </TableCell>
                       <TableCell>{validator.teams_url
-                        ? <a className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 hover:underline dark:bg-emerald-400/15 dark:text-emerald-300" href={validator.teams_url} target="_blank" rel="noopener noreferrer"><Link2 className="size-3" aria-hidden="true" />Lien attribué</a>
-                        : <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">À attribuer</span>}
+                        ? <a className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 hover:underline dark:bg-emerald-400/15 dark:text-emerald-300" href={validator.teams_url} target="_blank" rel="noopener noreferrer"><Link2 className="size-3" aria-hidden="true" />{adminText("Lien attribué")}</a>
+                        : <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">{adminText("À attribuer")}</span>}
                         <Button type="button" variant="ghost" size="icon" className="ml-1 size-7 align-middle" disabled={busy || loading}
-                          aria-label={`Modifier le lien Teams de ${validator.name}`} onClick={() => setEditingLink(validator)}>
+                          aria-label={adminText("Modifier le lien Teams de {value0}", {value0: validator.name})} onClick={() => setEditingLink(validator)}>
                           <Pencil className="size-3.5" aria-hidden="true" />
                         </Button>
                       </TableCell>
-                      <TableCell className="text-right font-medium tabular-nums">{format(validator.assigned)}</TableCell>
+                      <TableCell className="text-right font-medium tabular-nums">{format(validator.assigned, locale)}</TableCell>
                     </TableRow>)}</TableBody>
                   </Table>
                 </div>
               ) : null}
             </Step>
 
-            <Step index={3} title="Répartition des candidats" state={stepState.dispatch}
-              description="Les candidats sont tirés au sort, répartis équitablement et reçoivent chacun un horaire, sans chevauchement pour un même validateur.">
+            <Step index={3} title={adminText("Répartition des candidats")} state={stepState.dispatch}
+              description={adminText("Les candidats sont tirés au sort, répartis équitablement et reçoivent chacun un horaire, sans chevauchement pour un même validateur.")}>
               <DispatchPlanner data={data} eligibleRemaining={eligibleRemaining} onRun={runDispatch}
                 disabled={busy || loading || !storedValidators.length || Boolean(missingLinks) || storedValidators.some((item) => !item.active)} />
               <p className="text-sm text-muted-foreground">
-                <strong className="font-semibold text-foreground tabular-nums">{format(eligibleRemaining)}</strong> candidat(s) éligible(s) en attente d’affectation.
-              </p>
+                <strong className="font-semibold text-foreground tabular-nums">{format(eligibleRemaining, locale)}</strong> {adminText("candidat(s) éligible(s) en attente d’affectation.")}</p>
             </Step>
 
-            <Step index={4} title="Convocations" state={stepState.notify} last
-              description="Chaque candidat reçoit l’heure du rendez-vous et le lien Teams de son validateur.">
+            <Step index={4} title={adminText("Convocations")} state={stepState.notify} last
+              description={adminText("Chaque candidat reçoit l’heure du rendez-vous et le lien Teams de son validateur.")}>
               <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {[
                   ["À envoyer", unsent, "text-foreground"],
@@ -412,27 +411,25 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
                   ["En échec", notices.failed, notices.failed ? "text-destructive" : "text-foreground"],
                 ].map(([label, value, tone]) => (
                   <div key={label} className="rounded-lg bg-muted/50 px-3 py-2.5">
-                    <dt className="text-xs text-muted-foreground">{label}</dt>
-                    <dd className={cn("text-lg font-semibold tabular-nums", tone)}>{format(value)}</dd>
+                    <dt className="text-xs text-muted-foreground">{adminText(label)}</dt>
+                    <dd className={cn("text-lg font-semibold tabular-nums", tone)}>{format(value, locale)}</dd>
                   </div>
                 ))}
               </dl>
               <div className="flex flex-wrap justify-end gap-2">
-                {notices.failed ? <Button variant="outline" disabled={busy || loading} onClick={() => setConfirmation("retry")}>Relancer les échecs</Button> : null}
-                <Button disabled={busy || loading || !unsent} onClick={() => setConfirmation("notify")}><Mail aria-hidden="true" />Envoyer les convocations</Button>
+                {notices.failed ? <Button variant="outline" disabled={busy || loading} onClick={() => setConfirmation("retry")}>{adminText("Relancer les échecs")}</Button> : null}
+                <Button disabled={busy || loading || !unsent} onClick={() => setConfirmation("notify")}><Mail aria-hidden="true" />{adminText("Envoyer les convocations")}</Button>
               </div>
               <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed p-3">
                 <CalendarClock className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <p className="min-w-0 flex-1 text-sm">
-                  <span className="font-medium">Planning des validateurs</span>
+                  <span className="font-medium">{adminText("Planning des validateurs")}</span>
                   <span className="block text-muted-foreground">
-                    Chaque validateur reçoit son lien Teams et la liste de ses candidats avec leurs horaires.
-                    {data.validator_notifications?.total ? ` ${format(data.validator_notifications.sent)} envoyé(s), ${format(data.validator_notifications.queued)} en attente${data.validator_notifications.failed ? `, ${format(data.validator_notifications.failed)} en échec` : ""}.` : ""}
+                    {adminText("Chaque validateur reçoit son lien Teams et la liste de ses candidats avec leurs horaires.")}{(data.validator_notifications?.total ? adminText(" {value0} envoyé(s), {value1} en attente{value2}.", { value0: format(data.validator_notifications.sent, locale), value1: format(data.validator_notifications.queued, locale), value2: data.validator_notifications.failed ? `, ${format(data.validator_notifications.failed, locale)} en échec` : "" }) : adminText(""))}
                   </span>
                 </p>
                 <Button variant="outline" disabled={busy || loading || !dispatched} onClick={() => setConfirmation("notify_validators")}>
-                  <Mail aria-hidden="true" />Envoyer le planning aux validateurs
-                </Button>
+                  <Mail aria-hidden="true" />{adminText("Envoyer le planning aux validateurs")}</Button>
               </div>
             </Step>
           </ol>
@@ -440,23 +437,22 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
 
         <TabsContent value="candidates" className="mt-0 space-y-4">
           <div className="relative max-w-md">
-            <Label htmlFor="referential-search" className="sr-only">Rechercher un candidat</Label>
+            <Label htmlFor="referential-search" className="sr-only">{adminText("Rechercher un candidat")}</Label>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input id="referential-search" className="pl-9" value={search} maxLength={150} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher par nom, e-mail ou téléphone" />
+            <Input id="referential-search" className="pl-9" value={search} maxLength={150} onChange={(event) => setSearch(event.target.value)} placeholder={adminText("Rechercher par nom, e-mail ou téléphone")} />
           </div>
           <ReferentialCandidateGroups groups={data.candidate_groups || []} formation={formation} campaignId={currentCampaign?.id} search={deferredSearch} reload={reload} onSelect={setCandidate} onReassign={setMoving} loading={loading} />
         </TabsContent>
 
         <TabsContent value="ranking" className="mt-0">
-          {activeTab === "ranking" && data.workspace_id ? <RankingPanel formation={formation} campaignId={currentCampaign?.id} /> : null}
+          {(activeTab === "ranking" && data.workspace_id ? <RankingPanel formation={formation} campaignId={currentCampaign?.id} /> : null)}
         </TabsContent>
 
         <TabsContent value="questions" className="mt-0">
           {data.workspace_id ? <InterviewQuestionBank campaignId={data.workspace_id} scope="du référentiel" /> : (
             <div className="rounded-xl border border-dashed p-8 text-center">
               {currentCampaign ? <Button type="button" disabled={busy || loading} onClick={() => action("prepare_questions")}>
-                Préparer la banque de questions
-              </Button> : <p className="text-sm text-muted-foreground">Choisissez une campagne de candidature pour préparer ses questions.</p>}
+                {adminText("Préparer la banque de questions")}</Button> : <p className="text-sm text-muted-foreground">{adminText("Choisissez une campagne de candidature pour préparer ses questions.")}</p>}
             </div>
           )}
         </TabsContent>
@@ -464,7 +460,7 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
 
       {!data && loading ? (
         <div role="status" className="space-y-4">
-          <span className="sr-only">Chargement des entretiens…</span>
+          <span className="sr-only">{adminText("Chargement des entretiens…")}</span>
           <Skeleton className="h-10 w-72" />
           {[0, 1, 2].map((key) => <Skeleton key={key} className="h-40 w-full rounded-xl" />)}
         </div>
@@ -494,14 +490,14 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
         <DialogContent className="flex h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl" onScroll={(event) => { if (event.currentTarget.scrollTop) event.currentTarget.scrollTop = 0 }}>
           <DialogHeader className="shrink-0 border-b px-4 py-4 pr-12 sm:px-5 sm:pr-12">
             <DialogTitle>{candidate && nameOf(candidate)}</DialogTitle>
-            <DialogDescription>Consultez le dossier et l’évaluation. En tant qu’administrateur, vous pouvez compléter ou corriger la fiche, même après l’archivage de la campagne.</DialogDescription>
+            <DialogDescription>{adminText("Consultez le dossier et l’évaluation. En tant qu’administrateur, vous pouvez compléter ou corriger la fiche, même après l’archivage de la campagne.")}</DialogDescription>
           </DialogHeader>
-          {candidate ? <InterviewQuestionnaire key={candidate.id} adminMode allowReopen onSaved={refresh} evaluation={{
+          {(candidate ? <InterviewQuestionnaire key={candidate.id} adminMode allowReopen onSaved={refresh} evaluation={{
             id: candidate.evaluation_id, candidate_snapshot: candidate.candidate_snapshot, final_status: candidate.final_status,
             interview_status: STATUS[candidate.status], validator: candidate.validator || "Aucun validateur",
             invitation_status: EMAIL_STATUS[candidate.email_status] || "Non envoyée",
             slot_start_at: candidate.scheduled_at || null,
-          }} /> : null}
+          }} /> : null)}
         </DialogContent>
       </Dialog>
       <AlertDialog open={Boolean(confirmation)} onOpenChange={(open) => { if (!open) setConfirmation("") }}>
@@ -515,7 +511,7 @@ export default function ReferentialInterviewWorkspace({ formation, initialCampai
               notify_validators: `${storedValidators.filter((item) => item.assigned > 0).length} validateur(s) ayant des candidats recevront leur planning. Un planning inchangé n’est pas renvoyé.`,
             }[confirmation]}</AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel>Annuler</AlertDialogCancel><AlertDialogAction onClick={() => action(confirmation)}>Confirmer</AlertDialogAction></AlertDialogFooter>
+          <AlertDialogFooter><AlertDialogCancel>{adminText("Annuler")}</AlertDialogCancel><AlertDialogAction onClick={() => action(confirmation)}>{adminText("Confirmer")}</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>

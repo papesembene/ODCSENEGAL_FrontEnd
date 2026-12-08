@@ -1,9 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+import { useLocale } from "next-intl"
 import { getPublishedPortalContent } from "@/lib/public-api"
 
 export default function useHomeContent(type) {
+  const locale = useLocale()
   const [contents, setContents] = useState([])
 
   useEffect(() => {
@@ -14,5 +16,12 @@ export default function useHomeContent(type) {
     return () => { active = false }
   }, [type])
 
-  return contents
+  return useMemo(() => locale === "en" ? contents.map((item) => {
+    const english = item.translations?.en
+    if (!english) return item
+    const fields = Object.fromEntries(["title", "summary", "body", "category", "linkLabel"]
+      .filter((field) => typeof english[field] === "string" && english[field].trim())
+      .map((field) => [field, english[field]]))
+    return { ...item, ...fields }
+  }) : contents, [contents, locale])
 }

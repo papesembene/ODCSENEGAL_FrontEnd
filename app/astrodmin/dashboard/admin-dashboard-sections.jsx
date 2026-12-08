@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import {
   Activity,
   AlertCircle,
@@ -35,37 +37,42 @@ import {
 import { getActivityStyles, getAdminLabel, getEmptyChartCopy, RANGE_OPTIONS } from "./admin-dashboard-utils"
 
 export function AdminDashboardLoadingState({ message = "Chargement des statistiques..." }) {
+  const adminText = useAdminText()
+
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="text-center">
         <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-t-2 border-orange-500"></div>
-        <p className="text-muted-foreground">{message}</p>
+        <p className="text-muted-foreground">{adminText(message)}</p>
       </div>
     </div>
   )
 }
 
 export function AdminDashboardErrorState({ error, onRetry }) {
+  const adminText = useAdminText()
+
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="max-w-md text-center">
         <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-500" />
-        <h2 className="mb-2 text-xl font-bold">Erreur de chargement</h2>
-        <p className="mb-4 text-muted-foreground">{error}</p>
+        <h2 className="mb-2 text-xl font-bold">{adminText("Erreur de chargement")}</h2>
+        <p className="mb-4 text-muted-foreground">{adminText(error)}</p>
         <Button onClick={onRetry} className="bg-orange-500 hover:bg-orange-600">
-          Réessayer
-        </Button>
+          {adminText("Réessayer")}</Button>
       </div>
     </div>
   )
 }
 
 export function AdminDashboardHeader({ adminEmail, adminType }) {
+  const adminText = useAdminText()
+
   return (
     <div className="mb-8">
-      <h1 className="mb-2 text-3xl font-bold">Tableau de Bord Administrateur</h1>
+      <h1 className="mb-2 text-3xl font-bold">{adminText("Tableau de Bord Administrateur")}</h1>
       <p className="text-muted-foreground">
-        Bienvenue {adminEmail?.split("@")[0] || "Admin"} - {getAdminLabel(adminType)}
+        {adminText("Bienvenue")}{" "}{adminEmail?.split("@")[0] || adminText("Admin")} - {adminText(getAdminLabel(adminType))}
       </p>
     </div>
   )
@@ -87,6 +94,8 @@ export function AdminDashboardCharts({
   genderDistribution,
   onRangeChange,
 }) {
+  const adminText = useAdminText()
+
   const hasApplications = applicationsTrend.length > 0
   const hasChartActivity = hasApplications && !applicationsTrend.every((day) => day.competences === 0 && day.startups === 0)
   const filteredGenderData = genderDistribution.filter((item) => item.name !== "Aucune donnée")
@@ -96,13 +105,12 @@ export function AdminDashboardCharts({
     <div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-7">
       <Card className="col-span-4">
         <CardHeader>
-          <CardTitle>Candidatures de la semaine</CardTitle>
-          <CardDescription>Évolution des candidatures par module — derniers {daysRange} jour(s)</CardDescription>
+          <CardTitle>{adminText("Candidatures de la semaine")}</CardTitle>
+          <CardDescription>{adminText("Évolution des candidatures par module — derniers")}{" "}{daysRange} {adminText("jour(s)")}</CardDescription>
           <div className="mt-2 flex gap-2">
             {RANGE_OPTIONS.map((range) => (
               <Button key={range} variant={daysRange === range ? "default" : "outline"} size="sm" onClick={() => onRangeChange(range)}>
-                {range}j
-              </Button>
+                {range}{adminText("j")}</Button>
             ))}
           </div>
         </CardHeader>
@@ -126,7 +134,7 @@ export function AdminDashboardCharts({
                 </LineChart>
               </ResponsiveContainer>
               {!hasChartActivity ? (
-                <div className="mt-2 text-center text-sm text-muted-foreground">Aucune candidature cette semaine</div>
+                <div className="mt-2 text-center text-sm text-muted-foreground">{adminText("Aucune candidature cette semaine")}</div>
               ) : null}
             </div>
           ) : (
@@ -137,8 +145,8 @@ export function AdminDashboardCharts({
 
       <Card className="col-span-3">
         <CardHeader>
-          <CardTitle>Répartition par genre</CardTitle>
-          <CardDescription>Toutes candidatures confondues</CardDescription>
+          <CardTitle>{adminText("Répartition par genre")}</CardTitle>
+          <CardDescription>{adminText("Toutes candidatures confondues")}</CardDescription>
         </CardHeader>
         <CardContent>
           {hasGenderData ? (
@@ -150,8 +158,8 @@ export function AdminDashboardCharts({
                     cx="50%"
                     cy="50%"
                     labelLine={false}
-                    label={({ name, value, count }) =>
-                      count !== undefined ? `${name}: ${count} (${value}%)` : `${name}: ${value}%`
+                    label={adminText(({ name, value, count }) =>
+                      count !== undefined ? `${name}: ${count} (${value}%)` : `${name}: ${value}%`)
                     }
                     outerRadius={80}
                     fill="#8884d8"
@@ -180,13 +188,15 @@ export function AdminDashboardCharts({
 }
 
 export function AdminDashboardModulesAndActivity({ moduleStats, onNavigate, recentActivities }) {
+  const adminText = useAdminText()
+
   return (
     <div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-7">
       <div className="col-span-4 space-y-4">
-        <h2 className="text-xl font-bold">Modules principaux</h2>
+        <h2 className="text-xl font-bold">{adminText("Modules principaux")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <ModuleCard
-            title="Compétences"
+            title={adminText("Compétences")}
             icon={Users}
             headerClassName="from-orange-500 to-orange-600"
             rows={[
@@ -199,7 +209,7 @@ export function AdminDashboardModulesAndActivity({ moduleStats, onNavigate, rece
           />
 
           <ModuleCard
-            title="Startups"
+            title={adminText("Startups")}
             icon={Briefcase}
             headerClassName="from-blue-500 to-blue-600"
             rows={[
@@ -214,7 +224,7 @@ export function AdminDashboardModulesAndActivity({ moduleStats, onNavigate, rece
           />
 
           <ModuleCard
-            title="Événements"
+            title={adminText("Événements")}
             icon={Calendar}
             headerClassName="from-green-500 to-green-600"
             rows={[
@@ -227,7 +237,7 @@ export function AdminDashboardModulesAndActivity({ moduleStats, onNavigate, rece
           />
 
           <ModuleCard
-            title="Tests en ligne"
+            title={adminText("Tests en ligne")}
             icon={FileText}
             headerClassName="from-indigo-500 to-indigo-600"
             rows={[
@@ -247,11 +257,13 @@ export function AdminDashboardModulesAndActivity({ moduleStats, onNavigate, rece
 }
 
 export function AdminDashboardStatusDistribution({ statusDistribution }) {
+  const adminText = useAdminText()
+
   return (
     <Card className="mb-8">
       <CardHeader>
-        <CardTitle>Répartition par statut</CardTitle>
-        <CardDescription>État global des candidatures</CardDescription>
+        <CardTitle>{adminText("Répartition par statut")}</CardTitle>
+        <CardDescription>{adminText("État global des candidatures")}</CardDescription>
       </CardHeader>
       <CardContent>
         {statusDistribution.length > 0 ? (
@@ -261,8 +273,7 @@ export function AdminDashboardStatusDistribution({ statusDistribution }) {
                 <div className="flex justify-between">
                   <span className="text-sm font-medium">{status.name}</span>
                   <span className="text-sm text-muted-foreground">
-                    {status.value}% ({status.count !== undefined ? status.count : "0"} candidature
-                    {status.count !== undefined && status.count > 1 ? "s" : ""})
+                    {status.value}% ({(status.count !== undefined ? status.count : adminText("0"))} {adminText("candidature")}{(status.count !== undefined && status.count > 1 ? adminText("s") : adminText(""))})
                   </span>
                 </div>
                 <Progress value={status.value} className="h-2" />
@@ -278,16 +289,16 @@ export function AdminDashboardStatusDistribution({ statusDistribution }) {
 }
 
 export function AdminDashboardNationalityDistribution({ nationalityDistribution }) {
+  const adminText = useAdminText()
+
   const totalApplications = nationalityDistribution.reduce((sum, nationality) => sum + (nationality.count || 0), 0)
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Répartition par nationalité</CardTitle>
+        <CardTitle>{adminText("Répartition par nationalité")}</CardTitle>
         <CardDescription>
-          {nationalityDistribution.length > 0
-            ? `${nationalityDistribution.length} pays représentés - Nombre de candidatures par nationalité`
-            : "Aucune donnée de nationalité disponible"}
+          {(nationalityDistribution.length > 0 ? adminText("{value0} pays représentés - Nombre de candidatures par nationalité", { value0: nationalityDistribution.length }) : adminText("Aucune donnée de nationalité disponible"))}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -301,8 +312,8 @@ export function AdminDashboardNationalityDistribution({ nationalityDistribution 
                     cx="50%"
                     cy="50%"
                     labelLine={false}
-                    label={({ name, value, count }) =>
-                      count !== undefined ? `${name}: ${count} (${value}%)` : `${name}: ${value}%`
+                    label={adminText(({ name, value, count }) =>
+                      count !== undefined ? `${name}: ${count} (${value}%)` : `${name}: ${value}%`)
                     }
                     outerRadius={100}
                     fill="#8884d8"
@@ -326,8 +337,7 @@ export function AdminDashboardNationalityDistribution({ nationalityDistribution 
 
             <div className="max-h-[350px] space-y-3 overflow-y-auto">
               <div className="mb-3 text-sm font-semibold text-gray-700">
-                Détail par pays ({totalApplications} candidatures)
-              </div>
+                {adminText("Détail par pays (")}{totalApplications} {adminText("candidatures)")}</div>
               {nationalityDistribution.map((nationality, index) => (
                 <div key={`${nationality.name}-${index}`} className="space-y-1">
                   <div className="flex items-center justify-between">
@@ -354,20 +364,22 @@ export function AdminDashboardNationalityDistribution({ nationalityDistribution 
 }
 
 function QuickStatCard({ footer, icon: Icon, iconClassName, progress, title, value }) {
+  const adminText = useAdminText()
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <CardTitle className="text-sm font-medium">{adminText(title)}</CardTitle>
         <Icon className={`h-4 w-4 ${iconClassName}`} />
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
-        {progress !== undefined ? <Progress value={progress} className="mt-2" /> : null}
+        {(progress !== undefined ? <Progress value={progress} className="mt-2" /> : null)}
         {footer ? (
           <p className="text-xs text-muted-foreground">
-            {footer.value ? <span className={footer.valueClassName}>{footer.value}</span> : null}
-            {footer.value ? " " : ""}
-            {footer.text}
+            {(footer.value ? <span className={footer.valueClassName}>{footer.value}</span> : null)}
+            {(footer.value ? adminText(" ") : adminText(""))}
+            {adminText(footer.text)}
           </p>
         ) : null}
       </CardContent>
@@ -386,25 +398,27 @@ function ModuleCard({
   rows,
   title,
 }) {
+  const adminText = useAdminText()
+
   return (
     <Card className={`${dimmed ? "opacity-60" : "cursor-pointer transition-shadow duration-300 hover:shadow-lg"}`} onClick={disabled ? undefined : onClick}>
       <CardHeader className={`rounded-t-lg bg-linear-to-r/srgb text-white ${headerClassName}`}>
         <CardTitle className="flex items-center">
           <Icon className="mr-2 h-5 w-5" />
-          {title}
+          {adminText(title)}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4">
         <div className="space-y-2">
           {rows.map((row) => (
             <div key={row.label} className="flex justify-between text-sm">
-              <span>{row.label}</span>
+              <span>{adminText(row.label)}</span>
               <span className="font-semibold">{row.value}</span>
             </div>
           ))}
           <Button disabled={disabled} className={`mt-4 w-full ${buttonClassName}`}>
-            {buttonLabel}
-            {!disabled ? <ArrowRight className="ml-2 h-4 w-4" /> : null}
+            {adminText(buttonLabel)}
+            {(!disabled ? <ArrowRight className="ml-2 h-4 w-4" /> : null)}
           </Button>
         </div>
       </CardContent>
@@ -413,14 +427,15 @@ function ModuleCard({
 }
 
 function RecentActivityCard({ recentActivities }) {
+  const adminText = useAdminText()
+
   return (
     <Card className="col-span-3">
       <CardHeader>
         <CardTitle className="flex items-center">
           <Activity className="mr-2 h-5 w-5" />
-          Activité récente
-        </CardTitle>
-        <CardDescription>Dernières actions sur la plateforme</CardDescription>
+          {adminText("Activité récente")}</CardTitle>
+        <CardDescription>{adminText("Dernières actions sur la plateforme")}</CardDescription>
       </CardHeader>
       <CardContent>
         {recentActivities.length > 0 ? (
@@ -451,8 +466,8 @@ function RecentActivityCard({ recentActivities }) {
           <div className="flex items-center justify-center py-8 text-muted-foreground">
             <div className="text-center">
               <Activity className="mx-auto mb-2 h-12 w-12 text-gray-400" />
-              <p>Aucune activité récente</p>
-              <p className="mt-1 text-sm">Les dernières actions apparaîtront ici</p>
+              <p>{adminText("Aucune activité récente")}</p>
+              <p className="mt-1 text-sm">{adminText("Les dernières actions apparaîtront ici")}</p>
             </div>
           </div>
         )}
@@ -462,14 +477,16 @@ function RecentActivityCard({ recentActivities }) {
 }
 
 function EmptyChartState({ kind }) {
+  const adminText = useAdminText()
+
   const copy = getEmptyChartCopy(kind)
 
   return (
     <div className="flex h-[300px] items-center justify-center text-muted-foreground">
       <div className="text-center">
         <AlertCircle className="mx-auto mb-2 h-12 w-12 text-gray-400" />
-        <p>{copy.title}</p>
-        <p className="mt-1 text-sm">{copy.description}</p>
+        <p>{adminText(copy.title)}</p>
+        <p className="mt-1 text-sm">{adminText(copy.description)}</p>
       </div>
     </div>
   )

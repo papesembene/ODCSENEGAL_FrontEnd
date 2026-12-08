@@ -1,3 +1,6 @@
+"use client"
+
+import useSecondaryText from "@/components/i18n/use-secondary-text"
 
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -37,11 +40,13 @@ const values = [
 ]
 
 export default function AboutPage() {
+  const text = useSecondaryText()
+
   return (
     <div className="bg-white dark:bg-gray-900">
       {/* Hero Section */}
-      <PublicPageHero eyebrow="Orange Digital Center Sénégal" title="Transformer le numérique au Sénégal"
-        description="Orange Digital Center est le hub d'innovation qui forme aux métiers du numérique, accompagne les startups et connecte les talents." />
+      <PublicPageHero eyebrow="Orange Digital Center Sénégal" title={text("Transformer le numérique au Sénégal")}
+        description={text("Orange Digital Center est le hub d'innovation qui forme aux métiers du numérique, accompagne les startups et connecte les talents.")} />
 
       {/* Mission Section */}
       <section className="py-16 bg-gray-50 dark:bg-gray-800">
@@ -57,15 +62,14 @@ export default function AboutPage() {
               />
             </AnimatedSection>
             <AnimatedSection className="md:w-1/2">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Notre Mission</h2>
+              <h2 className="text-3xl font-bold text-gray-900 dark:text-white">{text("Notre Mission")}</h2>
               <p className="mt-6 text-lg text-gray-600 dark:text-gray-300">
-                Orange Digital Center, initiative de Sonatel, est le bras armé de l'État dans la mise en œuvre du new deal technologique pour développer l'emploi des jeunes et accompagner les startups.
-              </p>
+                {text("Orange Digital Center, initiative de Sonatel, est le bras armé de l'État dans la mise en œuvre du new deal technologique pour développer l'emploi des jeunes et accompagner les startups.")}</p>
               <div className="mt-8 grid grid-cols-2 gap-4">
                 {stats.map((stat, index) => (
                   <div key={index} className="bg-white dark:bg-gray-700 p-4 rounded-lg shadow">
                     <p className="text-2xl font-bold text-orange-500">{stat.value}</p>
-                    <p className="text-gray-600 dark:text-gray-300">{stat.label}</p>
+                    <p className="text-gray-600 dark:text-gray-300">{text(stat.label)}</p>
                   </div>
                 ))}
               </div>
@@ -78,10 +82,9 @@ export default function AboutPage() {
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-3xl mx-auto">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Nos Valeurs</h2>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">{text("Nos Valeurs")}</h2>
             <p className="mt-4 text-gray-600 dark:text-gray-300">
-              Les principes qui guident chacune de nos actions
-            </p>
+              {text("Les principes qui guident chacune de nos actions")}</p>
           </div>
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {values.map((value, index) => (
@@ -91,10 +94,10 @@ export default function AboutPage() {
                     <div className="p-3 bg-orange-100 dark:bg-orange-900 rounded-full">
                       {value.icon}
                     </div>
-                    <CardTitle className="text-center">{value.title}</CardTitle>
+                    <CardTitle className="text-center">{text(value.title)}</CardTitle>
                   </CardHeader>
                   <CardContent className="text-center">
-                    <p className="text-gray-600 dark:text-gray-300">{value.description}</p>
+                    <p className="text-gray-600 dark:text-gray-300">{text(value.description)}</p>
                   </CardContent>
                 </Card>
               </AnimatedSection>
@@ -117,17 +120,16 @@ export default function AboutPage() {
               />
             </AnimatedSection>
             <AnimatedSection className="md:w-1/2">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Notre Histoire</h2>
+              <h2 className="text-3xl font-bold text-gray-900 dark:text-white">{text("Notre Histoire")}</h2>
               <div className="mt-6 space-y-6">
                 <div className="flex items-start space-x-4">
                   <div className="bg-orange-100 dark:bg-orange-900 p-2 rounded-full">
                     <Award className="h-5 w-5 text-orange-500 dark:text-orange-300" />
                   </div>
                   <div>
-                    <h3 className="font-semibold">2019 - Lancement</h3>
+                    <h3 className="font-semibold">{text("2019 - Lancement")}</h3>
                     <p className="text-gray-600 dark:text-gray-300">
-                      Création du premier Orange Digital Center en Afrique de l'Ouest à Dakar.
-                    </p>
+                      {text("Création du premier Orange Digital Center en Afrique de l'Ouest à Dakar.")}</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
@@ -135,10 +137,9 @@ export default function AboutPage() {
                     <BookOpen className="h-5 w-5 text-orange-500 dark:text-orange-300" />
                   </div>
                   <div>
-                    <h3 className="font-semibold">2021 - Expansion</h3>
+                    <h3 className="font-semibold">{text("2021 - Expansion")}</h3>
                     <p className="text-gray-600 dark:text-gray-300">
-                      Ouverture de nouveaux programmes et partenariats avec les universités.
-                    </p>
+                      {text("Ouverture de nouveaux programmes et partenariats avec les universités.")}</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
@@ -146,10 +147,9 @@ export default function AboutPage() {
                     <Rocket className="h-5 w-5 text-orange-500 dark:text-orange-300" />
                   </div>
                   <div>
-                    <h3 className="font-semibold">2023 - Accélération</h3>
+                    <h3 className="font-semibold">{text("2023 - Accélération")}</h3>
                     <p className="text-gray-600 dark:text-gray-300">
-                      Lancement du programme Startup School et incubation de 50+ startups.
-                    </p>
+                      {text("Lancement du programme Startup School et incubation de 50+ startups.")}</p>
                   </div>
                 </div>
               </div>

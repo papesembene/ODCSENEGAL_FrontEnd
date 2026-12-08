@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
+import useStartupText from "../../use-startup-text"
 import {
   createEvent,
   getEventCollections,
@@ -17,6 +18,7 @@ import {
 } from "../events-page-utils"
 
 export default function useEventsPage() {
+  const text = useStartupText()
   const [showAddEvent, setShowAddEvent] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [showRegistration, setShowRegistration] = useState(false)
@@ -94,14 +96,14 @@ export default function useEventsPage() {
         setUpcomingEvents((prev) => [...prev, normalizeEvent(response.event)])
         setEventForm(INITIAL_EVENT_FORM)
         setShowAddEvent(false)
-        toast.success("Événement ajouté avec succès")
+        toast.success(text("Événement ajouté avec succès"))
       } catch (submitError) {
-        toast.error(submitError.message || "Une erreur est survenue")
+        toast.error(text(submitError.message || "Une erreur est survenue"))
       } finally {
         setIsSubmitting(false)
       }
     },
-    [eventForm],
+    [eventForm, text],
   )
 
   const submitRegistration = useCallback(
@@ -120,10 +122,10 @@ export default function useEventsPage() {
           setSelectedEvent(null)
         }, 3000)
       } catch (submitError) {
-        toast.error(submitError.message || "Erreur lors de l'inscription")
+        toast.error(text(submitError.message || "Erreur lors de l'inscription"))
       }
     },
-    [fetchEvents, registrationForm, selectedEvent],
+    [fetchEvents, registrationForm, selectedEvent, text],
   )
 
   const submitNewsletter = useCallback(
@@ -136,10 +138,10 @@ export default function useEventsPage() {
         setNewsletterEmail("")
         setTimeout(() => setNewsletterSuccess(false), 5000)
       } catch (submitError) {
-        toast.error(submitError.message || "Erreur lors de l'inscription à la newsletter")
+        toast.error(text(submitError.message || "Erreur lors de l'inscription à la newsletter"))
       }
     },
-    [newsletterEmail],
+    [newsletterEmail, text],
   )
 
   return {

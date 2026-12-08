@@ -1,18 +1,21 @@
 "use client"
 
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
 import { useTrainingCatalog } from "@/components/trainings/training-catalog-provider"
 import { classifyCandidateAge } from "../training-age-eligibility"
 import useCandidateDirectory from "./use-candidate-directory"
+import useAdminText from "@/components/i18n/use-admin-text"
 
 export default function useCompetencesAdminDashboard() {
+  const text = useAdminText()
   const { items: trainings } = useTrainingCatalog()
   const [selectedCandidate, setSelectedCandidate] = useState(null)
   const [activeTab, setActiveTab] = useState("overview")
   const [showFormationCandidatesDialog, setShowFormationCandidatesDialog] = useState(false)
   const [selectedFormationData, setSelectedFormationData] = useState(null)
+  const [formationCampaign, setFormationCampaign] = useState(null)
   const [formationCandidates, setFormationCandidates] = useState([])
   const [eligibleCandidates, setEligibleCandidates] = useState([])
   const [ineligibleCandidates, setIneligibleCandidates] = useState([])
@@ -31,7 +34,18 @@ export default function useCompetencesAdminDashboard() {
 
   const { candidatures, testGroups: testGroupsApi } = useAdminApi()
   const directory = useCandidateDirectory(candidatures, daysRange, activeTab === "candidates")
-  const { stats, formationStats, fetchCandidates } = directory
+  const { stats, formationStats, fetchCandidates, selectedCampaign } = directory
+
+  useEffect(() => {
+    formationRequest.current++
+    setShowFormationCandidatesDialog(false)
+    setShowAutoGroupDialog(false)
+    setSelectedFormationData(null)
+    setFormationCampaign(null)
+    setFormationCandidates([])
+    setEligibleCandidates([])
+    setIneligibleCandidates([])
+  }, [selectedCampaign])
 
   const fetchAssignedCandidates = useCallback(async () => {
     try {
@@ -61,19 +75,19 @@ export default function useCompetencesAdminDashboard() {
 
   const genderData = useMemo(
     () => [
-      { name: "Femmes", value: stats.femmes },
-      { name: "Hommes", value: stats.hommes },
+      { name: text("Femmes"), value: stats.femmes },
+      { name: text("Hommes"), value: stats.hommes },
     ],
-    [stats.femmes, stats.hommes],
+    [stats.femmes, stats.hommes, text],
   )
 
   const statusData = useMemo(
     () => [
-      { name: "Accepté", value: stats.acceptes },
-      { name: "En attente", value: stats.enAttente },
-      { name: "Exclu", value: stats.refuses },
+      { name: text("Accepté"), value: stats.acceptes },
+      { name: text("En attente"), value: stats.enAttente },
+      { name: text("Exclu"), value: stats.refuses },
     ],
-    [stats.acceptes, stats.enAttente, stats.refuses],
+    [stats.acceptes, stats.enAttente, stats.refuses, text],
   )
 
   const formationData = useMemo(
@@ -104,9 +118,9 @@ export default function useCompetencesAdminDashboard() {
       if (!result.success) throw new Error("Fiche indisponible")
       if (request === detailRequest.current) setSelectedCandidate(result.data)
     } catch {
-      if (request === detailRequest.current) toast.error("Impossible de charger la fiche du candidat")
+      if (request === detailRequest.current) toast.error(text("Impossible de charger la fiche du candidat"))
     }
-  }, [candidatures])
+  }, [candidatures, text])
 
   const closeCandidateDetails = useCallback(() => {
     detailRequest.current++
@@ -114,20 +128,24 @@ export default function useCompetencesAdminDashboard() {
   }, [])
 
   const handleCreateAutoGroups = useCallback(async () => {
+    if (formationCampaign !== selectedCampaign) {
+      toast.error(text("La campagne a changé. Rouvrez la liste des candidats avant de créer les groupes."))
+      return
+    }
     if (groupSize < 1 || groupSize > 1000) {
-      alert("Le nombre de personnes par groupe doit être entre 1 et 1000")
+      alert(text("Le nombre de personnes par groupe doit être entre 1 et 1000"))
       return
     }
 
     const nonAssignedCandidates = eligibleCandidates.filter((candidate) => !assignedCandidateIds.includes(candidate.id))
 
     if (nonAssignedCandidates.length === 0) {
-      toast.error("Aucun candidat éligible disponible (tous sont déjà assignés à des groupes)")
+      toast.error(text("Aucun candidat éligible disponible (tous sont déjà assignés à des groupes)"))
       return
     }
 
     if (eligibleCandidates.length > nonAssignedCandidates.length) {
-      toast.info(`${eligibleCandidates.length - nonAssignedCandidates.length} candidat(s) déjà assigné(s) seront exclus`)
+      toast.info(text("{count} candidat(s) déjà assigné(s) seront exclus", { count: eligibleCandidates.length - nonAssignedCandidates.length }))
     }
 
     setCreatingGroups(true)
@@ -192,12 +210,14 @@ export default function useCompetencesAdminDashboard() {
       if (failedGroups.length === 0) {
         setSuccessMessage({
           title: "✅ Groupes créés avec succès !",
-          message: `${createdGroups.length} groupe(s) créé(s)\n${nonAssignedCandidates.length} candidat(s) réparti(s)\n${groupSize} personne(s) par groupe\n\nRendez-vous dans Admin > Compétences > Tests en ligne > Onglet "Groupes"`,
+          message: "{groups} groupe(s) créé(s)\n{candidates} candidat(s) réparti(s)\n{size} personne(s) par groupe\n\nRendez-vous dans Admin > Compétences > Tests en ligne > Onglet Groupes",
+          values: { groups: createdGroups.length, candidates: nonAssignedCandidates.length, size: groupSize },
         })
       } else {
         setSuccessMessage({
           title: "⚠️ Création partielle",
-          message: `${createdGroups.length} groupe(s) créé(s)\n${failedGroups.length} échec(s)\n\nVérifiez la console pour plus de détails.`,
+          message: "{groups} groupe(s) créé(s)\n{failures} échec(s)\n\nVeuillez vérifier les groupes créés avant de réessayer.",
+          values: { groups: createdGroups.length, failures: failedGroups.length },
         })
       }
 
@@ -207,7 +227,7 @@ export default function useCompetencesAdminDashboard() {
       }, 500)
     } catch (creationError) {
       console.error("Erreur:", creationError)
-      toast.error("Erreur lors de la création automatique des groupes")
+      toast.error(text("Erreur lors de la création automatique des groupes"))
     } finally {
       setCreatingGroups(false)
     }
@@ -215,9 +235,12 @@ export default function useCompetencesAdminDashboard() {
     assignedCandidateIds,
     eligibleCandidates,
     fetchAssignedCandidates,
+    formationCampaign,
     groupSize,
     selectedFormationData,
+    selectedCampaign,
     testGroupsApi,
+    text,
   ])
 
   const handleManageCandidates = useCallback(async (formation) => {
@@ -225,14 +248,14 @@ export default function useCompetencesAdminDashboard() {
     let candidates
     try {
       const [result] = await Promise.all([
-        candidatures.getAll({ desired_training: formation.shortName }),
+        candidatures.getAll({ desired_training: formation.shortName, campaign: selectedCampaign }),
         fetchAssignedCandidates(),
       ])
       if (!result.success) throw new Error("Candidats indisponibles")
       if (request !== formationRequest.current) return
       candidates = result.data || []
     } catch {
-      if (request === formationRequest.current) toast.error("Impossible de charger les candidats de cette formation")
+      if (request === formationRequest.current) toast.error(text("Impossible de charger les candidats de cette formation"))
       return
     }
     const eligible = []
@@ -246,12 +269,13 @@ export default function useCompetencesAdminDashboard() {
     })
 
     setSelectedFormationData(formation)
+    setFormationCampaign(selectedCampaign)
     setFormationCandidates(candidates)
     setEligibleCandidates(eligible)
     setIneligibleCandidates(ineligible)
     setEligiblePage(1)
     setShowFormationCandidatesDialog(true)
-  }, [candidatures, fetchAssignedCandidates])
+  }, [candidatures, fetchAssignedCandidates, selectedCampaign, text])
 
   const updateCandidateStatus = useCallback(
     async (id, newStatus) => {
@@ -259,30 +283,30 @@ export default function useCompetencesAdminDashboard() {
         const result = await candidatures.update(id, { status: newStatus })
 
         if (result.success) {
-          toast.success(newStatus === "rejected" ? "Candidat exclu du processus." : newStatus === "pending" ? "Candidat réintégré dans le processus." : "Statut mis à jour avec succès !")
+          toast.success(text(newStatus === "rejected" ? "Candidat exclu du processus." : newStatus === "pending" ? "Candidat réintégré dans le processus." : "Statut mis à jour avec succès !"))
           await fetchCandidates()
           setSelectedCandidate(null)
         } else {
-          toast.error("Erreur lors de la mise à jour du statut")
+          toast.error(text("Erreur lors de la mise à jour du statut"))
         }
       } catch (updateError) {
         console.error("Erreur lors de la mise à jour du statut:", updateError)
-        toast.error(updateError.message || "Erreur lors de la mise à jour du statut")
+        toast.error(text(updateError.message || "Erreur lors de la mise à jour du statut"))
       }
     },
-    [candidatures, fetchCandidates],
+    [candidatures, fetchCandidates, text],
   )
 
   const deleteCandidate = useCallback(async (id) => {
     try {
       await candidatures.remove(id)
-      toast.success("Candidature supprimée, avec ses entretiens et sa place en Bootcamp.")
+      toast.success(text("Candidature supprimée, avec ses entretiens et sa place en Bootcamp."))
       setSelectedCandidate(null)
       await fetchCandidates()
     } catch (deleteError) {
-      toast.error(deleteError.message || "Impossible de supprimer la candidature")
+      toast.error(text(deleteError.message || "Impossible de supprimer la candidature"))
     }
-  }, [candidatures, fetchCandidates])
+  }, [candidatures, fetchCandidates, text])
 
   return {
     ...directory,
@@ -305,7 +329,7 @@ export default function useCompetencesAdminDashboard() {
     creatingGroups,
     showSuccessModal,
     setShowSuccessModal,
-    successMessage,
+    successMessage: { title: text(successMessage.title), message: text(successMessage.message, successMessage.values) },
     daysRange,
     setDaysRange,
     eligiblePage,

@@ -1,3 +1,6 @@
+"use client"
+
+import useStartupText from "@/app/startups/use-startup-text"
 import { ArrowLeft, ArrowRight, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -24,11 +27,13 @@ export default function OrangeFabStepTwo({
   allowedExtensionsAccept,
   maxFileSizeMb,
 }) {
+  const text = useStartupText()
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
         <Label htmlFor="companyName">
-          Nom de l'entreprise <span className="text-red-500">*</span>
+          {text("Nom de l'entreprise")}<span className="text-red-500">*</span>
         </Label>
         <Input
           id="companyName"
@@ -42,19 +47,19 @@ export default function OrangeFabStepTwo({
         {errors.companyName ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.companyName}</AlertDescription>
+            <AlertDescription>{text(errors.companyName)}</AlertDescription>
           </Alert>
         ) : null}
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="website">Site web</Label>
-          <Input id="website" name="website" value={formData.website} onChange={handleChange} placeholder="https://" />
+          <Label htmlFor="website">{text("Site web")}</Label>
+          <Input id="website" name="website" value={formData.website} onChange={handleChange} placeholder={text("https://")} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="ninea">
-            NINEA ou regie de commerce <span className="text-red-500">*</span>
+            {text("NINEA ou regie de commerce")}<span className="text-red-500">*</span>
           </Label>
           <Input
             id="ninea"
@@ -68,7 +73,7 @@ export default function OrangeFabStepTwo({
           {errors.ninea ? (
             <Alert variant="destructive" className="mt-2 py-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{errors.ninea}</AlertDescription>
+              <AlertDescription>{text(errors.ninea)}</AlertDescription>
             </Alert>
           ) : null}
         </div>
@@ -76,16 +81,16 @@ export default function OrangeFabStepTwo({
 
       <div className="space-y-2">
         <Label htmlFor="sector">
-          Secteur d'activite <span className="text-red-500">*</span>
+          {text("Secteur d'activite")}<span className="text-red-500">*</span>
         </Label>
         <Select value={formData.sector} onValueChange={(value) => handleSelectChange("sector", value)} required>
           <SelectTrigger className={errors.sector ? "border-red-500" : ""}>
-            <SelectValue placeholder="Selectionnez un secteur" />
+            <SelectValue placeholder={text("Selectionnez un secteur")} />
           </SelectTrigger>
           <SelectContent>
             {sectors.map((sector) => (
               <SelectItem key={sector.value} value={sector.value}>
-                {sector.label}
+                {text(sector.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -93,7 +98,7 @@ export default function OrangeFabStepTwo({
         {errors.sector ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.sector}</AlertDescription>
+            <AlertDescription>{text(errors.sector)}</AlertDescription>
           </Alert>
         ) : null}
 
@@ -105,14 +110,14 @@ export default function OrangeFabStepTwo({
               value={formData.otherSector}
               onChange={handleChange}
               onBlur={handleBlur}
-              placeholder="Precisez le secteur"
+              placeholder={text("Precisez le secteur")}
               required
               className={errors.otherSector ? "border-red-500" : ""}
             />
             {errors.otherSector ? (
               <Alert variant="destructive" className="mt-2 py-2">
                 <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{errors.otherSector}</AlertDescription>
+                <AlertDescription>{text(errors.otherSector)}</AlertDescription>
               </Alert>
             ) : null}
           </div>
@@ -122,7 +127,7 @@ export default function OrangeFabStepTwo({
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="businessModel">
-            Modele d'affaire <span className="text-red-500">*</span>
+            {text("Modele d'affaire")}<span className="text-red-500">*</span>
           </Label>
           <Select
             value={formData.businessModel}
@@ -130,25 +135,25 @@ export default function OrangeFabStepTwo({
             required
           >
             <SelectTrigger className={errors.businessModel ? "border-red-500" : ""}>
-              <SelectValue placeholder="Selectionnez un modele" />
+              <SelectValue placeholder={text("Selectionnez un modele")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="B2B">B2B</SelectItem>
-              <SelectItem value="B2C">B2C</SelectItem>
-              <SelectItem value="B2B2C">B2B2C</SelectItem>
+              <SelectItem value="B2B">{text("B2B")}</SelectItem>
+              <SelectItem value="B2C">{text("B2C")}</SelectItem>
+              <SelectItem value="B2B2C">{text("B2B2C")}</SelectItem>
             </SelectContent>
           </Select>
           {errors.businessModel ? (
             <Alert variant="destructive" className="mt-2 py-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{errors.businessModel}</AlertDescription>
+              <AlertDescription>{text(errors.businessModel)}</AlertDescription>
             </Alert>
           ) : null}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="creationDate">
-            Date de creation <span className="text-red-500">*</span>
+            {text("Date de creation")}<span className="text-red-500">*</span>
           </Label>
           <Input
             id="creationDate"
@@ -163,7 +168,7 @@ export default function OrangeFabStepTwo({
           {errors.creationDate ? (
             <Alert variant="destructive" className="mt-2 py-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{errors.creationDate}</AlertDescription>
+              <AlertDescription>{text(errors.creationDate)}</AlertDescription>
             </Alert>
           ) : null}
         </div>
@@ -171,16 +176,16 @@ export default function OrangeFabStepTwo({
 
       <div className="space-y-2">
         <Label htmlFor="legalForm">
-          Forme juridique <span className="text-red-500">*</span>
+          {text("Forme juridique")}<span className="text-red-500">*</span>
         </Label>
         <Select value={formData.legalForm} onValueChange={(value) => handleSelectChange("legalForm", value)} required>
           <SelectTrigger className={errors.legalForm ? "border-red-500" : ""}>
-            <SelectValue placeholder="Selectionnez une forme juridique" />
+            <SelectValue placeholder={text("Selectionnez une forme juridique")} />
           </SelectTrigger>
           <SelectContent>
             {legalForms.map((form) => (
               <SelectItem key={form.value} value={form.value}>
-                {form.label}
+                {text(form.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -188,7 +193,7 @@ export default function OrangeFabStepTwo({
         {errors.legalForm ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.legalForm}</AlertDescription>
+            <AlertDescription>{text(errors.legalForm)}</AlertDescription>
           </Alert>
         ) : null}
 
@@ -200,14 +205,14 @@ export default function OrangeFabStepTwo({
               value={formData.otherLegalForm}
               onChange={handleChange}
               onBlur={handleBlur}
-              placeholder="Precisez la forme juridique"
+              placeholder={text("Precisez la forme juridique")}
               required
               className={errors.otherLegalForm ? "border-red-500" : ""}
             />
             {errors.otherLegalForm ? (
               <Alert variant="destructive" className="mt-2 py-2">
                 <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{errors.otherLegalForm}</AlertDescription>
+                <AlertDescription>{text(errors.otherLegalForm)}</AlertDescription>
               </Alert>
             ) : null}
           </div>
@@ -216,14 +221,14 @@ export default function OrangeFabStepTwo({
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="capital">Capital</Label>
+          <Label htmlFor="capital">{text("Capital")}</Label>
           <div className="flex">
             <Input
               id="capital"
               name="capital"
               value={formData.capital}
               onChange={handleChange}
-              placeholder="Montant"
+              placeholder={text("Montant")}
               className="rounded-r-none"
             />
             <Select value={formData.capitalCurrency} onValueChange={(value) => handleSelectChange("capitalCurrency", value)}>
@@ -231,7 +236,7 @@ export default function OrangeFabStepTwo({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="F CFA">F CFA</SelectItem>
+                <SelectItem value="F CFA">{text("F CFA")}</SelectItem>
                 <SelectItem value="$">$</SelectItem>
               </SelectContent>
             </Select>
@@ -240,7 +245,7 @@ export default function OrangeFabStepTwo({
 
         <div className="space-y-2">
           <Label htmlFor="employees">
-            Nombre d'employes <span className="text-red-500">*</span>
+            {text("Nombre d'employes")}<span className="text-red-500">*</span>
           </Label>
           <Input
             id="employees"
@@ -255,27 +260,27 @@ export default function OrangeFabStepTwo({
           {errors.employees ? (
             <Alert variant="destructive" className="mt-2 py-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{errors.employees}</AlertDescription>
+              <AlertDescription>{text(errors.employees)}</AlertDescription>
             </Alert>
           ) : null}
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="address">Adresse du siege social</Label>
+        <Label htmlFor="address">{text("Adresse du siege social")}</Label>
         <Input id="address" name="address" value={formData.address} onChange={handleChange} />
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="revenue">Chiffre d'affaire</Label>
+          <Label htmlFor="revenue">{text("Chiffre d'affaire")}</Label>
           <div className="flex">
             <Input
               id="revenue"
               name="revenue"
               value={formData.revenue}
               onChange={handleChange}
-              placeholder="Montant"
+              placeholder={text("Montant")}
               className="rounded-r-none"
             />
             <Select value={formData.revenueCurrency} onValueChange={(value) => handleSelectChange("revenueCurrency", value)}>
@@ -283,7 +288,7 @@ export default function OrangeFabStepTwo({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="F CFA">F CFA</SelectItem>
+                <SelectItem value="F CFA">{text("F CFA")}</SelectItem>
                 <SelectItem value="$">$</SelectItem>
               </SelectContent>
             </Select>
@@ -293,7 +298,7 @@ export default function OrangeFabStepTwo({
 
       <div className="space-y-2">
         <Label>
-          Avez-vous leve des fonds <span className="text-red-500">*</span>
+          {text("Avez-vous leve des fonds")}<span className="text-red-500">*</span>
         </Label>
         <RadioGroup
           value={formData.raisedFunds}
@@ -302,24 +307,24 @@ export default function OrangeFabStepTwo({
         >
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="Oui" id="funds-yes" />
-            <Label htmlFor="funds-yes">Oui</Label>
+            <Label htmlFor="funds-yes">{text("Oui")}</Label>
           </div>
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="Non" id="funds-no" />
-            <Label htmlFor="funds-no">Non</Label>
+            <Label htmlFor="funds-no">{text("Non")}</Label>
           </div>
         </RadioGroup>
         {errors.raisedFunds ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.raisedFunds}</AlertDescription>
+            <AlertDescription>{text(errors.raisedFunds)}</AlertDescription>
           </Alert>
         ) : null}
 
         {formData.raisedFunds === "Oui" ? (
           <div className="mt-4 space-y-2">
             <Label htmlFor="raisedAmount">
-              Montant leve <span className="text-red-500">*</span>
+              {text("Montant leve")}<span className="text-red-500">*</span>
             </Label>
             <div className="flex">
               <Input
@@ -328,7 +333,7 @@ export default function OrangeFabStepTwo({
                 value={formData.raisedAmount}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                placeholder="Montant"
+                placeholder={text("Montant")}
                 required
                 className={`rounded-r-none ${errors.raisedAmount ? "border-red-500" : ""}`}
               />
@@ -337,7 +342,7 @@ export default function OrangeFabStepTwo({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="F CFA">F CFA</SelectItem>
+                  <SelectItem value="F CFA">{text("F CFA")}</SelectItem>
                   <SelectItem value="$">$</SelectItem>
                 </SelectContent>
               </Select>
@@ -345,7 +350,7 @@ export default function OrangeFabStepTwo({
             {errors.raisedAmount ? (
               <Alert variant="destructive" className="mt-2 py-2">
                 <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{errors.raisedAmount}</AlertDescription>
+                <AlertDescription>{text(errors.raisedAmount)}</AlertDescription>
               </Alert>
             ) : null}
           </div>
@@ -353,21 +358,21 @@ export default function OrangeFabStepTwo({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="clients">References clients</Label>
+        <Label htmlFor="clients">{text("References clients")}</Label>
         <Textarea
           id="clients"
           name="clients"
           value={formData.clients}
           onChange={handleChange}
           rows={3}
-          placeholder="Citez vos principales references clients"
+          placeholder={text("Citez vos principales references clients")}
         />
       </div>
 
       <FileUploadField
         id="pitchDeck"
         name="pitchDeck"
-        label="Document de presentation (pitch deck)"
+        label={text("Document de presentation (pitch deck)")}
         required
         file={formData.pitchDeck}
         error={errors.pitchDeck}
@@ -379,10 +384,9 @@ export default function OrangeFabStepTwo({
 
       <div className="flex justify-between">
         <Button type="button" variant="outline" onClick={onPrevious}>
-          <ArrowLeft className="mr-2 h-4 w-4" /> Precedent
-        </Button>
+          <ArrowLeft className="mr-2 h-4 w-4" /> {text("Precedent")}</Button>
         <Button type="button" onClick={onNext} className="bg-orange-500 hover:bg-orange-600 transition-colors">
-          Suivant <ArrowRight className="ml-2 h-4 w-4" />
+          {text("Suivant")}<ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </div>
     </div>

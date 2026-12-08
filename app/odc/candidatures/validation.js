@@ -25,8 +25,9 @@ export function validateEmail(value) {
 export function validatePhone(value, selectedCountry) {
   if (!value.trim()) return "Le numéro de téléphone est requis"
 
-  if (value.length !== selectedCountry.digits) {
-    return `Le numéro doit contenir exactement ${selectedCountry.digits} chiffres pour ${selectedCountry.country}`
+  const lengths = selectedCountry.allowedDigits || [selectedCountry.digits]
+  if (!lengths.includes(value.length)) {
+    return `Le numéro doit contenir exactement ${lengths.join(" ou ")} chiffres pour ${selectedCountry.country}`
   }
 
   if (!selectedCountry.pattern.test(value)) {

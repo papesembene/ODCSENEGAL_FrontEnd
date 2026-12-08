@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { downloadCandidateExport } from "../candidate-exports"
+import useAdminText from "@/components/i18n/use-admin-text"
 
 // Shared with the Entretiens and Bootcamps pages, so the three pages follow the same campaign.
 const CAMPAIGN_STORAGE_KEY = "odc.interviews.campaign"
-const readStoredCampaign = () => { try { return localStorage.getItem(CAMPAIGN_STORAGE_KEY) || "" } catch { return "" } }
 const storeCampaign = (value) => {
   try { value && value !== "all" && value !== "none" ? localStorage.setItem(CAMPAIGN_STORAGE_KEY, value) : localStorage.removeItem(CAMPAIGN_STORAGE_KEY) } catch { /* stockage indisponible */ }
 }
@@ -17,7 +17,8 @@ const EMPTY_SUMMARY = {
 }
 
 export default function useCandidateDirectory(api, days, listEnabled = true) {
-  const [query, setQuery] = useState({ page: 1, per_page: 20, search: "", desired_training: "all", status: "all", gender: "all", training_site: "all", eligibility: "all", campaign: "all" })
+  const text = useAdminText()
+  const [query, setQuery] = useState({ page: 1, per_page: 20, search: "", desired_training: "all", status: "all", gender: "all", training_site: "all", eligibility: "eligible", campaign: "all" })
   const [campaigns, setCampaigns] = useState([])
   const [searchTerm, setSearchTerm] = useState("")
   const [response, setResponse] = useState({ data: [], total: 0 })
@@ -37,10 +38,6 @@ export default function useCandidateDirectory(api, days, listEnabled = true) {
       if (!active) return
       const items = Array.isArray(result.data) ? result.data : []
       setCampaigns(items)
-      const stored = readStoredCampaign()
-      if (stored && items.some((item) => item.id === stored)) {
-        setQuery((previous) => (previous.campaign === "all" ? { ...previous, campaign: stored, page: 1 } : previous))
-      }
     }).catch(() => { if (active) setCampaigns([]) })
     return () => { active = false }
   }, [api])
@@ -109,9 +106,9 @@ export default function useCandidateDirectory(api, days, listEnabled = true) {
       const { page, per_page, ...filters } = query
       const blob = await api.export(filters, { signal: controller.signal })
       await downloadCandidateExport(blob, format)
-      toast.success("Export complet des candidats filtres telecharge")
+      toast.success(text("Export complet des candidats filtres telecharge"))
     } catch {
-      toast.error("Impossible d'exporter les candidats. Reessayez.")
+      toast.error(text("Impossible d'exporter les candidats. Reessayez."))
     } finally { clearTimeout(timeout); setExportingCandidates(false) }
   }
 
@@ -133,7 +130,7 @@ export default function useCandidateDirectory(api, days, listEnabled = true) {
     dailyApplicationsData: summary.daily, nationalityData: summary.nationalities,
     loading: summaryLoading && revision === 0 && summary === EMPTY_SUMMARY,
     refreshing: listLoading || summaryLoading || pendingSearch, candidatesLoading: listLoading || pendingSearch,
-    error: listError || summaryError, fetchCandidates, exportingCandidates,
+    error: text(listError || summaryError), fetchCandidates, exportingCandidates,
     handleExportCSV: () => exportCandidates("csv"), handleExportExcel: () => exportCandidates("xlsx"),
   }
 }

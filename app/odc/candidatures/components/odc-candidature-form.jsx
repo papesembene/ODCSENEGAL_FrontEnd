@@ -11,6 +11,7 @@ import OdcContactSection from "./sections/odc-contact-section"
 import OdcAvailabilitySection from "./sections/odc-availability-section"
 import OdcValidationSection from "./sections/odc-validation-section"
 import CandidatureNavigation from "./candidature-navigation"
+import { localizeTrainingName } from "@/lib/training-localization"
 
 const STEP_COMPONENTS = [OdcSiteChoiceSection, OdcTrainingChoiceSection, OdcIdentitySection, OdcContactSection, OdcAvailabilitySection, OdcValidationSection]
 
@@ -18,18 +19,18 @@ export default function OdcCandidatureForm() {
   const manager = useOdcCandidature()
   const ActiveStep = STEP_COMPONENTS[manager.step]
   if (manager.receipt) return <div className="container mx-auto max-w-3xl px-4 py-12">
-    <PublicFormSuccessState title="Candidature enregistrée !" descriptions={[
-      `Site : ${manager.receipt.site}`, `Formation : ${manager.receipt.formation}`, "Aucun email de confirmation ne sera envoyé.",
-    ]} actionHref="/competences" actionLabel="Retour à la page des compétences" />
+    <PublicFormSuccessState title={manager.t("Candidature enregistrée !")} descriptions={[
+      `${manager.t("Site")} : ${manager.t(manager.receipt.site)}`, `${manager.t("Formation")} : ${localizeTrainingName(manager.receipt.formation, manager.catalog, manager.locale)}`, manager.t("Aucun email de confirmation ne sera envoyé."),
+    ]} actionHref="/competences" actionLabel={manager.t("Retour à la page des compétences")} />
   </div>
 
   return <OdcCandidatureFormShell manager={manager}>
     <CatalogFeedback />
     {Object.keys(manager.stepErrors).length > 0 && <p role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-      Vérifiez les champs indiqués en rouge pour continuer.
+      {manager.t("Vérifiez les champs indiqués en rouge pour continuer.")}
     </p>}
     <fieldset disabled={manager.catalog.phase !== "ready" || manager.submitting} className="min-w-0 space-y-5 border-0 p-0">
-      <legend className="sr-only">Informations de candidature</legend>
+      <legend className="sr-only">{manager.t("Informations de candidature")}</legend>
       <ActiveStep manager={manager} />
     </fieldset>
     <CandidatureNavigation manager={manager} />

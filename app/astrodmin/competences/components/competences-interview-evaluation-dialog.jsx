@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useMemo, useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
@@ -331,6 +333,8 @@ function renderCriterionControl({
 }
 
 function TestDetailsPanel({ testDetails }) {
+  const adminText = useAdminText()
+
   const [visibleQuestionsCount, setVisibleQuestionsCount] = useState(5)
 
   useEffect(() => {
@@ -340,8 +344,7 @@ function TestDetailsPanel({ testDetails }) {
   if (!testDetails) {
     return (
       <div className="rounded-lg border p-4 text-sm text-muted-foreground">
-        Aucun détail de test en ligne trouvé pour ce candidat.
-      </div>
+        {adminText("Aucun détail de test en ligne trouvé pour ce candidat.")}</div>
     )
   }
 
@@ -353,26 +356,24 @@ function TestDetailsPanel({ testDetails }) {
   return (
     <div className="space-y-4 rounded-lg border p-4">
       <div>
-        <h3 className="font-semibold">Questions trouvées par le candidat</h3>
+        <h3 className="font-semibold">{adminText("Questions trouvées par le candidat")}</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          {testDetails.testTitle || "Test"} · {questions.length} question(s) trouvée(s)
-        </p>
+          {testDetails.testTitle || adminText("Test")} · {questions.length} {adminText("question(s) trouvée(s)")}</p>
       </div>
 
       <div className="overflow-x-auto rounded-lg border">
         <Table className="min-w-[620px]">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-16">N°</TableHead>
-              <TableHead>Question trouvée</TableHead>
+              <TableHead className="w-16">{adminText("N°")}</TableHead>
+              <TableHead>{adminText("Question trouvée")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {questions.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={2} className="text-center text-muted-foreground">
-                  Aucune question trouvée par ce candidat.
-                </TableCell>
+                  {adminText("Aucune question trouvée par ce candidat.")}</TableCell>
               </TableRow>
             ) : (
               visibleQuestions.map((question) => (
@@ -389,13 +390,12 @@ function TestDetailsPanel({ testDetails }) {
       {questions.length > 5 && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
-            {visibleQuestions.length} question(s) affichée(s) sur {questions.length}.
+            {visibleQuestions.length} {adminText("question(s) affichée(s) sur")}{" "}{questions.length}.
           </p>
           <div className="flex gap-2">
             {canReduceQuestions && (
               <Button type="button" variant="outline" size="sm" onClick={() => setVisibleQuestionsCount(5)}>
-                Réduire la liste
-              </Button>
+                {adminText("Réduire la liste")}</Button>
             )}
             {hasMoreQuestions && (
               <Button
@@ -404,8 +404,7 @@ function TestDetailsPanel({ testDetails }) {
                 size="sm"
                 onClick={() => setVisibleQuestionsCount((count) => Math.min(count + 5, questions.length))}
               >
-                Afficher 5 de plus
-              </Button>
+                {adminText("Afficher 5 de plus")}</Button>
             )}
           </div>
         </div>
@@ -426,6 +425,8 @@ export default function CompetencesInterviewEvaluationDialog({
   submitting,
   onSave,
 }) {
+  const adminText = useAdminText()
+
   const scorecardConfig = useMemo(
     () => getInterviewScorecardConfig(
       evaluation?.candidate_snapshot?.desired_training,
@@ -572,11 +573,9 @@ export default function CompetencesInterviewEvaluationDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={`max-h-[90vh] overflow-y-auto ${canManagePlanning ? "max-w-2xl" : "max-w-4xl"}`}>
         <DialogHeader>
-          <DialogTitle>{canManagePlanning ? "Synthèse décisionnelle" : "Fiche d'entretien"}</DialogTitle>
+          <DialogTitle>{(canManagePlanning ? adminText("Synthèse décisionnelle") : adminText("Fiche d'entretien"))}</DialogTitle>
 	          <DialogDescription>
-	            {canManagePlanning
-	              ? "Vérifiez l'état du dossier et enregistrez la décision finale."
-	              : "Consultez les étapes précédentes et renseignez uniquement votre partie modifiable."}
+	            {(canManagePlanning ? adminText("Vérifiez l'état du dossier et enregistrez la décision finale.") : adminText("Consultez les étapes précédentes et renseignez uniquement votre partie modifiable."))}
 	          </DialogDescription>
         </DialogHeader>
 
@@ -584,36 +583,36 @@ export default function CompetencesInterviewEvaluationDialog({
           <div className="rounded-lg border p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-lg font-semibold">{candidateName || evaluation.candidate_snapshot?.email || "Candidat"}</p>
+                <p className="text-lg font-semibold">{candidateName || evaluation.candidate_snapshot?.email || adminText("Candidat")}</p>
                 <p className="text-sm text-muted-foreground">
                   {evaluation.candidate_snapshot?.email || "-"} · {evaluation.candidate_snapshot?.phone || "-"}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Référentiel: {scorecardConfig.formationLabel || evaluation.candidate_snapshot?.desired_training || "-"}
+                  {adminText("Référentiel:")}{" "}{scorecardConfig.formationLabel || evaluation.candidate_snapshot?.desired_training || "-"}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {evaluation.requires_online_test !== false ? <div className="rounded-lg border bg-muted/30 px-3 py-2 text-right">
-                  <p className="text-xs text-muted-foreground">Score test en ligne</p>
+                  <p className="text-xs text-muted-foreground">{adminText("Score test en ligne")}</p>
                   <p className="font-semibold">{formatTestScore(evaluation.test_score)}</p>
-                  {evaluation.test_result_status ? (
+                  {(evaluation.test_result_status ? (
                     <p className="text-xs text-muted-foreground">
-                      {TEST_RESULT_STATUS_LABELS[evaluation.test_result_status] || evaluation.test_result_status}
+                      {adminText(TEST_RESULT_STATUS_LABELS[evaluation.test_result_status]) || evaluation.test_result_status}
                     </p>
-                  ) : null}
+                  ) : null)}
                 </div> : null}
-                {canManagePlanning ? (
+                {(canManagePlanning ? (
                   <Badge variant="outline">
                     {FINAL_STATUS_OPTIONS.find((option) => option.value === form.final_status)?.label || form.final_status}
                   </Badge>
-                ) : null}
+                ) : null)}
               </div>
             </div>
-            {!canManagePlanning ? (
+            {(!canManagePlanning ? (
             <div className="mt-3 rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
               {scorecardConfig.sourceLabel}
             </div>
-            ) : null}
+            ) : null)}
           </div>
 
           <div className={`grid gap-3 ${visibleStatusCards.length > 1 ? "md:grid-cols-3" : "md:grid-cols-1"}`}>
@@ -621,32 +620,32 @@ export default function CompetencesInterviewEvaluationDialog({
               <div key={sectionKey} className="rounded-lg border p-3 text-sm">
                 <p className="text-muted-foreground">{scorecard[sectionKey]?.title || sectionKey}</p>
                 <p className={`font-medium ${sectionCompletion[sectionKey] ? "text-green-600" : "text-amber-600"}`}>
-                  {sectionCompletion[sectionKey] ? "Complété" : "Incomplet"}
+                  {(sectionCompletion[sectionKey] ? adminText("Complété") : adminText("Incomplet"))}
                 </p>
               </div>
             ))}
           </div>
 
-          {!canManagePlanning && evaluation.requires_online_test !== false ? <TestDetailsPanel testDetails={evaluation.test_details} /> : null}
+          {(!canManagePlanning && evaluation.requires_online_test !== false ? <TestDetailsPanel testDetails={evaluation.test_details} /> : null)}
 
           <div className={canManagePlanning ? "space-y-4" : "grid gap-6 lg:grid-cols-2"}>
             {canManagePlanning ? (
               <div className="space-y-4 rounded-lg border p-4">
-                <h3 className="font-semibold">Décision finale</h3>
+                <h3 className="font-semibold">{adminText("Décision finale")}</h3>
 
                 <div className="rounded-lg border bg-muted/30 p-3 text-sm">
-                  <p className={`font-medium ${decisionSummary.tone}`}>{decisionSummary.label}</p>
-                  <p className="mt-1 text-muted-foreground">{decisionSummary.description}</p>
+                  <p className={`font-medium ${decisionSummary.tone}`}>{adminText(decisionSummary.label)}</p>
+                  <p className="mt-1 text-muted-foreground">{adminText(decisionSummary.description)}</p>
                 </div>
 
                 <div className="rounded-lg border p-3 text-sm text-muted-foreground">
                   <p>
-                    Créneau: <span className="font-medium text-foreground">{slots.find((slot) => slot.id === evaluation.slot_id)?.label || "Non attribué"}</span>
+                    {adminText("Créneau:")}{" "}<span className="font-medium text-foreground">{slots.find((slot) => slot.id === evaluation.slot_id)?.label || adminText("Non attribué")}</span>
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Statut final</Label>
+                  <Label>{adminText("Statut final")}</Label>
                   <Select
                     value={form.final_status}
                     onValueChange={(value) => setForm((prev) => ({ ...prev, final_status: value }))}
@@ -657,7 +656,7 @@ export default function CompetencesInterviewEvaluationDialog({
                     <SelectContent>
                       {FINAL_STATUS_OPTIONS.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
-                          {option.label}
+                          {adminText(option.label)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -666,12 +665,12 @@ export default function CompetencesInterviewEvaluationDialog({
               </div>
             ) : (
               <div className="space-y-4 rounded-lg border p-4">
-                <h3 className="font-semibold">Mon intervention</h3>
+                <h3 className="font-semibold">{adminText("Mon intervention")}</h3>
                 <div className="rounded-lg border p-3 text-sm">
-                  <p>Rôle(s): {effectiveViewerRoles.map((role) => VIEWER_ROLE_LABELS[role] || role).join(", ") || "-"}</p>
-                  <p>Créneau: {slots.find((slot) => slot.id === evaluation.slot_id)?.label || "Non attribué"}</p>
+                  <p>{adminText("Rôle(s):")}{" "}{effectiveViewerRoles.map((role) => VIEWER_ROLE_LABELS[role] || role).join(", ") || "-"}</p>
+                  <p>{adminText("Créneau:")}{" "}{slots.find((slot) => slot.id === evaluation.slot_id)?.label || adminText("Non attribué")}</p>
                   <p>
-                    Statut entretien: {getOptionLabel(INTERVIEW_PROGRESS_OPTIONS, form.interview_progress_status)}
+                    {adminText("Statut entretien:")}{" "}{adminText(getOptionLabel(INTERVIEW_PROGRESS_OPTIONS, form.interview_progress_status))}
                   </p>
                 </div>
               </div>
@@ -680,10 +679,9 @@ export default function CompetencesInterviewEvaluationDialog({
             {!canManagePlanning ? (
             <div className="space-y-4 rounded-lg border p-4">
               <div>
-                <h3 className="font-semibold">Fiche d'évaluation</h3>
+                <h3 className="font-semibold">{adminText("Fiche d'évaluation")}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Structure alignée sur la logique Excel, avec des colonnes générées selon le référentiel.
-                </p>
+                  {adminText("Structure alignée sur la logique Excel, avec des colonnes générées selon le référentiel.")}</p>
               </div>
 
               <div className="overflow-x-auto rounded-lg border">
@@ -691,12 +689,11 @@ export default function CompetencesInterviewEvaluationDialog({
                   <TableHeader>
                     <TableRow>
                       <TableHead rowSpan={2} className="sticky left-0 z-20 min-w-[180px] bg-background">
-                        Nom
-                      </TableHead>
-                      <TableHead rowSpan={2} className="min-w-[220px]">Email</TableHead>
-                      <TableHead rowSpan={2} className="min-w-[140px]">Téléphone</TableHead>
-                      <TableHead rowSpan={2} className="min-w-[110px]">Score</TableHead>
-                      <TableHead rowSpan={2} className="min-w-[90px]">Sexe</TableHead>
+                        {adminText("Nom")}</TableHead>
+                      <TableHead rowSpan={2} className="min-w-[220px]">{adminText("Email")}</TableHead>
+                      <TableHead rowSpan={2} className="min-w-[140px]">{adminText("Téléphone")}</TableHead>
+                      <TableHead rowSpan={2} className="min-w-[110px]">{adminText("Score")}</TableHead>
+                      <TableHead rowSpan={2} className="min-w-[90px]">{adminText("Sexe")}</TableHead>
                       {Object.entries(scorecard || {})
                         .filter(([sectionKey]) => visibleSections.includes(sectionKey))
                         .map(([sectionKey, section]) => (
@@ -718,7 +715,7 @@ export default function CompetencesInterviewEvaluationDialog({
                               key={`${sectionKey}-${criterion.key}`}
                               className={`border-l text-center ${criterionColumnClass(criterion.type)}`}
                             >
-                              {criterion.label}
+                              {adminText(criterion.label)}
                             </TableHead>
                           )),
                         )}
@@ -727,7 +724,7 @@ export default function CompetencesInterviewEvaluationDialog({
                   <TableBody>
                     <TableRow>
                       <TableCell className="sticky left-0 z-10 bg-background font-medium">
-                        {candidateName || evaluation.candidate_snapshot?.email || "Candidat"}
+                        {candidateName || evaluation.candidate_snapshot?.email || adminText("Candidat")}
                       </TableCell>
                       <TableCell>{evaluation.candidate_snapshot?.email || "-"}</TableCell>
                       <TableCell>{evaluation.candidate_snapshot?.phone || "-"}</TableCell>
@@ -764,10 +761,9 @@ export default function CompetencesInterviewEvaluationDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Fermer
-          </Button>
+            {adminText("Fermer")}</Button>
               <Button onClick={handleSubmit} disabled={submitting || visibleSections.length === 0}>
-            {canManagePlanning ? "Enregistrer la décision" : "Enregistrer la fiche"}
+            {(canManagePlanning ? adminText("Enregistrer la décision") : adminText("Enregistrer la fiche"))}
           </Button>
         </DialogFooter>
       </DialogContent>

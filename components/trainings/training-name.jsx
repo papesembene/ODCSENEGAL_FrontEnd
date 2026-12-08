@@ -2,8 +2,11 @@
 
 import { findTraining } from "@/lib/training-catalog"
 import { useTrainingCatalog } from "./training-catalog-provider"
+import { useLocale } from "next-intl"
+import { localizeTrainingName } from "@/lib/training-localization"
 
 export default function TrainingName({ value }) {
   const { items } = useTrainingCatalog()
-  return findTraining(value, items)?.title || value || "-"
+  const locale = useLocale()
+  return localizeTrainingName(findTraining(value, items)?.title || value, items, locale) || "-"
 }

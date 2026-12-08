@@ -1,5 +1,7 @@
 "use client"
 
+
+import useStartupText from "@/app/startups/use-startup-text"
 import Image from "next/image"
 import {
   Bell,
@@ -31,19 +33,21 @@ import {
 import { DASHBOARD_ICONS, getFileIcon, getStatusColor, getStatusIcon } from "./startup-dashboard-utils"
 
 export function StartupDashboardHeader({ startupData }) {
+  const text = useStartupText()
+
   return (
     <>
       <div className="mb-8 flex flex-col space-y-4 md:flex-row md:items-center md:justify-between md:space-y-0">
         <div className="flex items-center space-x-4">
           <div className="relative h-16 w-16 overflow-hidden rounded-full">
-            <Image src={startupData.logo || "/placeholder.svg"} alt={startupData.name} fill className="object-cover" />
+            <Image src={startupData.logo || "/placeholder.svg"} alt={text(startupData.name)} fill className="object-cover" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">{startupData.name}</h1>
+            <h1 className="text-3xl font-bold tracking-tight">{text(startupData.name)}</h1>
             <div className="flex items-center space-x-2">
-              <Badge className={getStatusColor("active")}>Programme actif</Badge>
+              <Badge className={getStatusColor("active")}>{text("Programme actif")}</Badge>
               <span className="text-sm text-gray-500 dark:text-gray-400">
-                {startupData.program} | {startupData.startDate} - {startupData.endDate}
+                {startupData.program} | {text.date(startupData.startDate)} - {text.date(startupData.endDate)}
               </span>
             </div>
           </div>
@@ -58,12 +62,10 @@ export function StartupDashboardHeader({ startupData }) {
           </Button>
           <Button variant="outline" size="sm">
             <MessageSquare className="mr-2 h-4 w-4" />
-            Messages
-          </Button>
+            {text("Messages")}</Button>
           <Button>
             <User className="mr-2 h-4 w-4" />
-            Mon profil
-          </Button>
+            {text("Mon profil")}</Button>
         </div>
       </div>
 
@@ -71,11 +73,11 @@ export function StartupDashboardHeader({ startupData }) {
         <div className="flex flex-col space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <h3 className="font-medium">Progression du programme</h3>
+              <h3 className="font-medium">{text("Progression du programme")}</h3>
               <span className="text-sm text-gray-500 dark:text-gray-400">{startupData.progress}%</span>
             </div>
             <span className="text-sm text-gray-500 dark:text-gray-400">
-              Prochaine étape: {startupData.nextMilestone.title} ({startupData.nextMilestone.date})
+              {text("Prochaine étape:")} {text(startupData.nextMilestone.title)} ({text.date(startupData.nextMilestone.date)})
             </span>
           </div>
           <Progress value={startupData.progress} className="h-2 w-full" />
@@ -86,13 +88,15 @@ export function StartupDashboardHeader({ startupData }) {
 }
 
 export function StartupDashboardTabs({ activeTab, onTabChange, startupData, stats }) {
+  const text = useStartupText()
+
   return (
     <Tabs value={activeTab} onValueChange={onTabChange}>
       <TabsList className="grid w-full grid-cols-4">
-        <TabsTrigger value="overview">Aperçu</TabsTrigger>
-        <TabsTrigger value="tasks">Tâches</TabsTrigger>
-        <TabsTrigger value="events">Événements</TabsTrigger>
-        <TabsTrigger value="resources">Ressources</TabsTrigger>
+        <TabsTrigger value="overview">{text("Aperçu")}</TabsTrigger>
+        <TabsTrigger value="tasks">{text("Tâches")}</TabsTrigger>
+        <TabsTrigger value="events">{text("Événements")}</TabsTrigger>
+        <TabsTrigger value="resources">{text("Ressources")}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="overview" className="space-y-6">
@@ -122,11 +126,13 @@ export function StartupDashboardTabs({ activeTab, onTabChange, startupData, stat
 }
 
 function NextMilestoneCard({ milestone }) {
+  const text = useStartupText()
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Prochaine étape</CardTitle>
-        <CardDescription>Votre prochain objectif dans le programme</CardDescription>
+        <CardTitle>{text("Prochaine étape")}</CardTitle>
+        <CardDescription>{text("Votre prochain objectif dans le programme")}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
@@ -135,28 +141,29 @@ function NextMilestoneCard({ milestone }) {
               <Clock className="h-5 w-5 text-orange-500" />
             </div>
             <div>
-              <h3 className="font-semibold">{milestone.title}</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Date limite: {milestone.date}</p>
+              <h3 className="font-semibold">{text(milestone.title)}</h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{text("Date limite:")} {text.date(milestone.date)}</p>
             </div>
           </div>
-          <p className="text-gray-600 dark:text-gray-300">{milestone.description}</p>
+          <p className="text-gray-600 dark:text-gray-300">{text(milestone.description)}</p>
         </div>
       </CardContent>
       <CardFooter>
         <Button variant="outline" className="w-full">
-          Voir les détails
-        </Button>
+          {text("Voir les détails")}</Button>
       </CardFooter>
     </Card>
   )
 }
 
 function RecentTasksCard({ onOpenTasks, tasks }) {
+  const text = useStartupText()
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Tâches récentes</CardTitle>
-        <CardDescription>Vos tâches en cours et à venir</CardDescription>
+        <CardTitle>{text("Tâches récentes")}</CardTitle>
+        <CardDescription>{text("Vos tâches en cours et à venir")}</CardDescription>
       </CardHeader>
       <CardContent>
         <ul className="space-y-4">
@@ -167,31 +174,32 @@ function RecentTasksCard({ onOpenTasks, tasks }) {
       </CardContent>
       <CardFooter>
         <Button variant="ghost" className="w-full" onClick={onOpenTasks}>
-          Voir toutes les tâches
-        </Button>
+          {text("Voir toutes les tâches")}</Button>
       </CardFooter>
     </Card>
   )
 }
 
 function UpcomingEventsPreviewCard({ events, onOpenEvents }) {
+  const text = useStartupText()
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Événements à venir</CardTitle>
-        <CardDescription>Vos prochains rendez-vous</CardDescription>
+        <CardTitle>{text("Événements à venir")}</CardTitle>
+        <CardDescription>{text("Vos prochains rendez-vous")}</CardDescription>
       </CardHeader>
       <CardContent>
         <ul className="space-y-4">
           {events.slice(0, 2).map((event) => (
             <li key={event.id} className="space-y-2">
               <div className="flex items-center justify-between">
-                <h4 className="font-medium">{event.title}</h4>
-                <Badge className={getStatusColor(event.status)}>À venir</Badge>
+                <h4 className="font-medium">{text(event.title)}</h4>
+                <Badge className={getStatusColor(event.status)}>{text("À venir")}</Badge>
               </div>
               <div className="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
                 <Calendar className="h-4 w-4" />
-                <span>{event.date}</span>
+                <span>{text.date(event.date)}</span>
                 <Clock className="ml-2 h-4 w-4" />
                 <span>{event.time}</span>
               </div>
@@ -201,19 +209,20 @@ function UpcomingEventsPreviewCard({ events, onOpenEvents }) {
       </CardContent>
       <CardFooter>
         <Button variant="ghost" className="w-full" onClick={onOpenEvents}>
-          Voir tous les événements
-        </Button>
+          {text("Voir tous les événements")}</Button>
       </CardFooter>
     </Card>
   )
 }
 
 function StatisticsCard({ stats }) {
+  const text = useStartupText()
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Statistiques</CardTitle>
-        <CardDescription>Votre progression en chiffres</CardDescription>
+        <CardTitle>{text("Statistiques")}</CardTitle>
+        <CardDescription>{text("Votre progression en chiffres")}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -224,7 +233,7 @@ function StatisticsCard({ stats }) {
               <div key={stat.label} className="flex flex-col items-center rounded-lg bg-gray-50 p-4 dark:bg-gray-800">
                 <Icon className={`h-8 w-8 ${stat.iconClassName}`} />
                 <div className="mt-2 text-2xl font-bold">{stat.value}</div>
-                <div className="text-sm text-gray-500 dark:text-gray-400">{stat.label}</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">{text(stat.label)}</div>
               </div>
             )
           })}
@@ -235,23 +244,24 @@ function StatisticsCard({ stats }) {
 }
 
 function TasksTab({ tasks }) {
+  const text = useStartupText()
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle>Mes tâches</CardTitle>
-          <CardDescription>Liste de toutes vos tâches dans le programme</CardDescription>
+          <CardTitle>{text("Mes tâches")}</CardTitle>
+          <CardDescription>{text("Liste de toutes vos tâches dans le programme")}</CardDescription>
         </div>
         <Button>
           <DASHBOARD_ICONS.checkCircle className="mr-2 h-4 w-4" />
-          Marquer comme terminée
-        </Button>
+          {text("Marquer comme terminée")}</Button>
       </CardHeader>
       <CardContent>
         <div className="space-y-6">
-          <TaskSection title="Tâches en cours" status="in-progress" badgeLabel="En cours" tasks={tasks} />
-          <TaskSection title="Tâches à venir" status="pending" badgeLabel="À faire" tasks={tasks} />
-          <TaskSection title="Tâches terminées" status="completed" badgeLabel="Terminée" tasks={tasks} />
+          <TaskSection title={text("Tâches en cours")} status="in-progress" badgeLabel="En cours" tasks={tasks} />
+          <TaskSection title={text("Tâches à venir")} status="pending" badgeLabel="À faire" tasks={tasks} />
+          <TaskSection title={text("Tâches terminées")} status="completed" badgeLabel="Terminée" tasks={tasks} />
         </div>
       </CardContent>
     </Card>
@@ -259,39 +269,39 @@ function TasksTab({ tasks }) {
 }
 
 function EventsTab({ events }) {
+  const text = useStartupText()
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle>Événements</CardTitle>
-          <CardDescription>Calendrier des événements à venir et passés</CardDescription>
+          <CardTitle>{text("Événements")}</CardTitle>
+          <CardDescription>{text("Calendrier des événements à venir et passés")}</CardDescription>
         </div>
         <Button variant="outline">
           <Calendar className="mr-2 h-4 w-4" />
-          Voir le calendrier
-        </Button>
+          {text("Voir le calendrier")}</Button>
       </CardHeader>
       <CardContent>
         <div className="space-y-6">
           <div>
-            <h3 className="mb-4 font-semibold">Événements à venir</h3>
+            <h3 className="mb-4 font-semibold">{text("Événements à venir")}</h3>
             <ul className="space-y-4">
               {events.map((event) => (
                 <li key={event.id} className="rounded-lg border p-4">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-medium">{event.title}</h4>
-                    <Badge className={getStatusColor(event.status)}>À venir</Badge>
+                    <h4 className="font-medium">{text(event.title)}</h4>
+                    <Badge className={getStatusColor(event.status)}>{text("À venir")}</Badge>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-                    <InlineMeta icon={Calendar}>{event.date}</InlineMeta>
+                    <InlineMeta icon={Calendar}>{text.date(event.date)}</InlineMeta>
                     <InlineMeta icon={Clock}>{event.time}</InlineMeta>
-                    <InlineMeta icon={MapPin}>{event.location}</InlineMeta>
+                    <InlineMeta icon={MapPin}>{text(event.location)}</InlineMeta>
                   </div>
                   <div className="mt-4 flex justify-end space-x-2">
                     <Button variant="outline" size="sm">
-                      Détails
-                    </Button>
-                    <Button size="sm">S'inscrire</Button>
+                      {text("Détails")}</Button>
+                    <Button size="sm">{text("S'inscrire")}</Button>
                   </div>
                 </li>
               ))}
@@ -299,8 +309,8 @@ function EventsTab({ events }) {
           </div>
 
           <div>
-            <h3 className="mb-4 font-semibold">Événements passés</h3>
-            <p className="text-center text-gray-500 dark:text-gray-400">Aucun événement passé à afficher pour le moment.</p>
+            <h3 className="mb-4 font-semibold">{text("Événements passés")}</h3>
+            <p className="text-center text-gray-500 dark:text-gray-400">{text("Aucun événement passé à afficher pour le moment.")}</p>
           </div>
         </div>
       </CardContent>
@@ -309,22 +319,23 @@ function EventsTab({ events }) {
 }
 
 function ResourcesTab({ resources }) {
+  const text = useStartupText()
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle>Ressources</CardTitle>
-          <CardDescription>Documents et ressources pour votre programme</CardDescription>
+          <CardTitle>{text("Ressources")}</CardTitle>
+          <CardDescription>{text("Documents et ressources pour votre programme")}</CardDescription>
         </div>
         <Button>
           <Upload className="mr-2 h-4 w-4" />
-          Téléverser un document
-        </Button>
+          {text("Téléverser un document")}</Button>
       </CardHeader>
       <CardContent>
         <div className="space-y-6">
           <div>
-            <h3 className="mb-4 font-semibold">Documents du programme</h3>
+            <h3 className="mb-4 font-semibold">{text("Documents du programme")}</h3>
             <ul className="grid gap-4 md:grid-cols-2">
               {resources.map((resource) => (
                 <ResourceCard key={resource.id} resource={resource} />
@@ -333,13 +344,12 @@ function ResourcesTab({ resources }) {
           </div>
 
           <div>
-            <h3 className="mb-4 font-semibold">Mes documents</h3>
+            <h3 className="mb-4 font-semibold">{text("Mes documents")}</h3>
             <div className="flex h-32 items-center justify-center rounded-lg border-2 border-dashed">
               <div className="text-center">
                 <Upload className="mx-auto h-8 w-8 text-gray-400" />
                 <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                  Glissez-déposez vos fichiers ici ou cliquez pour téléverser
-                </p>
+                  {text("Glissez-déposez vos fichiers ici ou cliquez pour téléverser")}</p>
               </div>
             </div>
           </div>
@@ -350,9 +360,11 @@ function ResourcesTab({ resources }) {
 }
 
 function TaskSection({ badgeLabel, status, tasks, title }) {
+  const text = useStartupText()
+
   return (
     <div>
-      <h3 className="mb-4 font-semibold">{title}</h3>
+      <h3 className="mb-4 font-semibold">{text(title)}</h3>
       <ul className="space-y-4">
         {tasks
           .filter((task) => task.status === status)
@@ -365,6 +377,8 @@ function TaskSection({ badgeLabel, status, tasks, title }) {
 }
 
 function TaskRow({ badgeLabel, task }) {
+  const text = useStartupText()
+
   const statusIcon = getStatusIcon(task.status)
   const StatusIcon = statusIcon.icon
 
@@ -373,16 +387,18 @@ function TaskRow({ badgeLabel, task }) {
       <StatusIcon className={`mt-0.5 h-5 w-5 ${statusIcon.className}`} />
       <div className="flex-1">
         <div className="flex items-center justify-between">
-          <h4 className="font-medium">{task.title}</h4>
-          <Badge className={getStatusColor(task.status)}>{badgeLabel}</Badge>
+          <h4 className="font-medium">{text(task.title)}</h4>
+          <Badge className={getStatusColor(task.status)}>{text(badgeLabel)}</Badge>
         </div>
-        <p className="text-sm text-gray-500 dark:text-gray-400">Date limite: {task.dueDate}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{text("Date limite:")} {text.date(task.dueDate)}</p>
       </div>
     </li>
   )
 }
 
 function TaskPreviewItem({ task }) {
+  const text = useStartupText()
+
   const statusIcon = getStatusIcon(task.status)
   const StatusIcon = statusIcon.icon
 
@@ -390,14 +406,16 @@ function TaskPreviewItem({ task }) {
     <li className="flex items-start space-x-3">
       <StatusIcon className={`h-4 w-4 ${statusIcon.className}`} />
       <div>
-        <p className="font-medium">{task.title}</p>
-        <p className="text-sm text-gray-500 dark:text-gray-400">Date limite: {task.dueDate}</p>
+        <p className="font-medium">{text(task.title)}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{text("Date limite:")} {text.date(task.dueDate)}</p>
       </div>
     </li>
   )
 }
 
 function ResourceCard({ resource }) {
+  const text = useStartupText()
+
   const fileIcon = getFileIcon(resource.type)
   const FileIcon = fileIcon.icon
 
@@ -405,9 +423,9 @@ function ResourceCard({ resource }) {
     <li className="flex items-center space-x-4 rounded-lg border p-4">
       <FileIcon className={`h-8 w-8 ${fileIcon.className}`} />
       <div className="flex-1">
-        <h4 className="font-medium">{resource.title}</h4>
+        <h4 className="font-medium">{text(resource.title)}</h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          {resource.date} • {resource.size}
+          {text.date(resource.date)} • {resource.size}
         </p>
       </div>
       <Button variant="ghost" size="icon">

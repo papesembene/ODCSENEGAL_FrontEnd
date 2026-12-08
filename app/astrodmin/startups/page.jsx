@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { RefreshCw } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
@@ -13,6 +15,8 @@ import {
 import useAdminStartupsPage from "./hooks/use-admin-startups-page"
 
 export default function AdminStartupsPage() {
+  const adminText = useAdminText()
+
   const startupsPage = useAdminStartupsPage()
 
   if (startupsPage.loading) {
@@ -31,19 +35,16 @@ export default function AdminStartupsPage() {
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8 flex flex-col items-start justify-between sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-3xl font-bold">Dashboard Startups</h1>
+          <h1 className="text-3xl font-bold">{adminText("Dashboard Startups")}</h1>
           <p className="text-muted-foreground">
-            Gérez les startups, les programmes d'accompagnement et suivez les statistiques
-          </p>
+            {adminText("Gérez les startups, les programmes d'accompagnement et suivez les statistiques")}</p>
         </div>
         <div className="mt-4 flex space-x-2 sm:mt-0">
           <Button variant="outline" onClick={startupsPage.fetchStartups} disabled={startupsPage.refreshing}>
             <RefreshCw className={`mr-2 h-4 w-4 ${startupsPage.refreshing ? "animate-spin" : ""}`} />
-            Actualiser
-          </Button>
+            {adminText("Actualiser")}</Button>
           <Button variant="outline" onClick={() => startupsPage.router.push("/astrodmin/dashboard")}>
-            Retour au Dashboard
-          </Button>
+            {adminText("Retour au Dashboard")}</Button>
         </div>
       </div>
 
@@ -51,10 +52,10 @@ export default function AdminStartupsPage() {
 
       <Tabs defaultValue="overview" className="w-full">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
-          <TabsTrigger value="startups">Startups</TabsTrigger>
-          <TabsTrigger value="programs">Programmes</TabsTrigger>
-          <TabsTrigger value="statistics">Statistiques</TabsTrigger>
+          <TabsTrigger value="overview">{adminText("Vue d'ensemble")}</TabsTrigger>
+          <TabsTrigger value="startups">{adminText("Startups")}</TabsTrigger>
+          <TabsTrigger value="programs">{adminText("Programmes")}</TabsTrigger>
+          <TabsTrigger value="statistics">{adminText("Statistiques")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">

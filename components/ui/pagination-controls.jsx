@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
+import { useLocale } from "next-intl"
 
 function getVisiblePages(totalPages, currentPage) {
   if (totalPages <= 7) return Array.from({ length: totalPages }, (_, index) => index + 1)
@@ -9,6 +10,7 @@ function getVisiblePages(totalPages, currentPage) {
 }
 
 export function PaginationControls({ page, pageSize, totalItems, itemLabel, onPageChange }) {
+  const english = useLocale() === "en"
   const totalPages = Math.max(Math.ceil(totalItems / pageSize), 1)
 
   if (!totalItems) {
@@ -18,12 +20,12 @@ export function PaginationControls({ page, pageSize, totalItems, itemLabel, onPa
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm text-muted-foreground">
-        {Math.min((page - 1) * pageSize + 1, totalItems)} à {Math.min(page * pageSize, totalItems)} sur{" "}
+        {Math.min((page - 1) * pageSize + 1, totalItems)} {english ? "to" : "à"} {Math.min(page * pageSize, totalItems)} {english ? "of" : "sur"}{" "}
         {totalItems} {itemLabel}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" onClick={() => onPageChange(page - 1)} disabled={page <= 1}>
-          Précédent
+          {english ? "Previous" : "Précédent"}
         </Button>
         {getVisiblePages(totalPages, page).map((visiblePage) => (
           <Button
@@ -42,7 +44,7 @@ export function PaginationControls({ page, pageSize, totalItems, itemLabel, onPa
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
         >
-          Suivant
+          {english ? "Next" : "Suivant"}
         </Button>
       </div>
     </div>

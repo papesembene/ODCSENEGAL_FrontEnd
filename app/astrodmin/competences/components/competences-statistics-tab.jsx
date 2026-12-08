@@ -1,3 +1,6 @@
+"use client"
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
@@ -8,12 +11,14 @@ export default function CompetencesStatisticsTab({
   dailyApplicationsData,
   dashboardColors,
 }) {
+  const adminText = useAdminText()
+
   return (
     <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Répartition par genre</CardTitle>
+            <CardTitle>{adminText("Répartition par genre")}</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -23,7 +28,7 @@ export default function CompetencesStatisticsTab({
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                  label={adminText(({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`)}
                   outerRadius={80}
                   fill="#8884d8"
                   dataKey="value"
@@ -40,7 +45,7 @@ export default function CompetencesStatisticsTab({
 
         <Card>
           <CardHeader>
-            <CardTitle>Répartition par statut</CardTitle>
+            <CardTitle>{adminText("Répartition par statut")}</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -50,7 +55,7 @@ export default function CompetencesStatisticsTab({
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                  label={adminText(({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`)}
                   outerRadius={80}
                   fill="#8884d8"
                   dataKey="value"
@@ -67,7 +72,7 @@ export default function CompetencesStatisticsTab({
 
         <Card className="col-span-2">
           <CardHeader>
-            <CardTitle>Candidatures par formation</CardTitle>
+            <CardTitle>{adminText("Candidatures par formation")}</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={400}>
@@ -95,7 +100,7 @@ export default function CompetencesStatisticsTab({
 
         <Card className="col-span-2">
           <CardHeader>
-            <CardTitle>Évolution des candidatures</CardTitle>
+            <CardTitle>{adminText("Évolution des candidatures")}</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={400}>

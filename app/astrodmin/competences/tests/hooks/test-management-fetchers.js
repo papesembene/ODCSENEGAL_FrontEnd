@@ -4,7 +4,7 @@ import { getAdminAuthHeaders } from "@/app/utils/admin-auth"
 import { API_BASE_URL } from "../constants"
 import { normalizeFormationName } from "../helpers"
 
-export async function fetchTestsData({ setLoading, setRefreshing, setTestsData }) {
+export async function fetchTestsData({ translate = (value) => value, setLoading, setRefreshing, setTestsData }) {
   try {
     setRefreshing(true)
     const result = await fetchJsonWithTimeout(`${API_BASE_URL}/api/admin/tests`, {
@@ -16,12 +16,12 @@ export async function fetchTestsData({ setLoading, setRefreshing, setTestsData }
     if (result.success) {
       setTestsData(result.data || [])
     } else {
-      toast.error(result.error || "Erreur lors du chargement des tests")
+      toast.error(translate(result.error || "Erreur lors du chargement des tests"))
       setTestsData([])
     }
   } catch (error) {
     console.error("Erreur lors du chargement des tests:", error)
-    toast.error("Impossible de charger les tests.")
+    toast.error(translate("Impossible de charger les tests."))
     setTestsData([])
   } finally {
     setLoading(false)
@@ -29,7 +29,7 @@ export async function fetchTestsData({ setLoading, setRefreshing, setTestsData }
   }
 }
 
-export async function fetchStatisticsData({ setStatistics }) {
+export async function fetchStatisticsData({ translate = (value) => value, setStatistics }) {
   try {
     const result = await fetchJsonWithTimeout(`${API_BASE_URL}/api/admin/tests/statistics`, {
       timeout: 30000,
@@ -40,17 +40,18 @@ export async function fetchStatisticsData({ setStatistics }) {
     if (result.success) {
       setStatistics(result.data)
     } else {
-      toast.error(result.error || "Erreur lors du chargement des statistiques")
+      toast.error(translate(result.error || "Erreur lors du chargement des statistiques"))
       setStatistics(null)
     }
   } catch (error) {
     console.error("Erreur lors du chargement des statistiques:", error)
-    toast.error("Impossible de charger les statistiques.")
+    toast.error(translate("Impossible de charger les statistiques."))
     setStatistics(null)
   }
 }
 
 export async function fetchTestGroupsData({
+  translate = (value) => value,
   groupFormationFilter,
   setTestGroups,
 }) {
@@ -66,7 +67,7 @@ export async function fetchTestGroupsData({
     const result = await response.json()
 
     if (!result.success) {
-      toast.error(result.error || "Erreur lors de la récupération des groupes")
+      toast.error(translate(result.error || "Erreur lors de la récupération des groupes"))
       return
     }
 
@@ -74,7 +75,7 @@ export async function fetchTestGroupsData({
     setTestGroups(groups)
   } catch (error) {
     console.error("Erreur:", error)
-    toast.error("Impossible de récupérer les groupes")
+    toast.error(translate("Impossible de récupérer les groupes"))
   }
 }
 

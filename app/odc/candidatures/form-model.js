@@ -4,6 +4,7 @@ import { validateField } from "./validation.js"
 import { eligibleTrainings, RESIDENCE_LOCATIONS } from "../../../lib/training-eligibility.js"
 import { FORM_FEEDBACK_MESSAGES } from "../../../lib/form-feedback.js"
 import { classifyCandidateAge } from "../../../lib/training-age-eligibility.js"
+import { residencesForSite, siteCountry, RESIDENCE_LOCATIONS_BY_COUNTRY } from "../../../data/residence-locations.js"
 
 export function initialCandidature() {
   return {
@@ -18,10 +19,20 @@ export function phoneCountry(values) {
   return countryCodes.find((country) => country.abbr === values.phoneCountry) || countryCodes[0]
 }
 
-export function changeCandidature(values, name, value, trainings, residenceLocations = RESIDENCE_LOCATIONS) {
+export function changeCandidature(values, name, value, trainings, residenceLocations = RESIDENCE_LOCATIONS, sites = [], byCountry = RESIDENCE_LOCATIONS_BY_COUNTRY) {
   const cleaned = typeof value === "string" ? sanitizeFieldValue({ name, value,
     selectedCountry: phoneCountry(values), idType: values.idType }) : value
   const next = buildNextFormData(values, name, cleaned)
+  if (name === "trainingSite") {
+    const selected = sites.find((site) => site.code === value) || value
+    const previous = sites.find((site) => site.code === values.trainingSite) || values.trainingSite
+    const country = siteCountry(selected)
+    if (!values.trainingSite || country !== siteCountry(previous)) {
+      if (next.phoneCountry !== country) next.phone = ""
+      next.phoneCountry = country
+    }
+    if (next.region && !residencesForSite(selected, byCountry, residenceLocations).includes(next.region)) next.region = ""
+  }
   if (name === "idType" && value !== values.idType) next.idNumber = ""
   if (name === "phoneCountry" && value !== values.phoneCountry) next.phone = ""
   if (name === "isWorking" && !value) next.contractType = ""
@@ -46,7 +57,7 @@ export function candidatureAgeError(values, trainings, today = new Date()) {
     : `${prefix} vous devez avoir plus de ${result.rule.minAge} ans à la date d'inscription.`
 }
 
-export function candidatureErrors(values, trainings, duplicates = {}, residenceLocations = RESIDENCE_LOCATIONS, sites = [], today = new Date()) {
+export function candidatureErrors(values, trainings, duplicates = {}, residenceLocations = RESIDENCE_LOCATIONS, sites = [], today = new Date(), byCountry = RESIDENCE_LOCATIONS_BY_COUNTRY) {
   const errors = {}
   for (const name of ["firstName", "lastName", "email", "phone", "birthDate", "birthPlace", "gender",
     "idNumber", "nationality", "region", "education", "formation", "isWorking"]) {
@@ -55,6 +66,9 @@ export function candidatureErrors(values, trainings, duplicates = {}, residenceL
   }
   if (!["cni", "passport"].includes(values.idType)) errors.idType = "Choisissez votre type de pièce d'identité."
   const selectedSite = sites.find((site) => site.code === values.trainingSite && site.status === "active")
+  if (values.region && selectedSite && !residencesForSite(selectedSite, byCountry, residenceLocations).includes(values.region)) {
+    errors.region = "Choisissez une région / localité de résidence du pays du site sélectionné."
+  }
   if (!selectedSite || selectedSite.applicationOpen === false
     || !eligibleTrainings(trainings, values.trainingSite, values.gender).length) {
     errors.trainingSite = selectedSite?.applicationOpen === false

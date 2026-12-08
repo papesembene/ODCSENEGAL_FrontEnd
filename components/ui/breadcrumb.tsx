@@ -1,4 +1,7 @@
+"use client"
+
 import * as React from "react"
+import useSiteText from "@/components/i18n/use-site-text"
 import { Slot } from "@radix-ui/react-slot"
 import { ChevronRight, MoreHorizontal } from "lucide-react"
 
@@ -9,7 +12,10 @@ const Breadcrumb = React.forwardRef<
   React.ComponentPropsWithoutRef<"nav"> & {
     separator?: React.ReactNode
   }
->(({ ...props }, ref) => <nav ref={ref} aria-label="breadcrumb" {...props} />)
+>(({ ...props }, ref) => {
+  const text = useSiteText()
+  return <nav ref={ref} aria-label={text("Fil d'Ariane")} {...props} />
+})
 Breadcrumb.displayName = "Breadcrumb"
 
 const BreadcrumbList = React.forwardRef<
@@ -91,7 +97,9 @@ BreadcrumbSeparator.displayName = "BreadcrumbSeparator"
 const BreadcrumbEllipsis = ({
   className,
   ...props
-}: React.ComponentProps<"span">) => (
+}: React.ComponentProps<"span">) => {
+  const text = useSiteText()
+  return (
   <span
     role="presentation"
     aria-hidden="true"
@@ -99,9 +107,10 @@ const BreadcrumbEllipsis = ({
     {...props}
   >
     <MoreHorizontal className="h-4 w-4" />
-    <span className="sr-only">More</span>
+    <span className="sr-only">{text("Plus")}</span>
   </span>
 )
+}
 BreadcrumbEllipsis.displayName = "BreadcrumbElipssis"
 
 export {

@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { Edit, KeyRound, Plus, RefreshCw, ShieldOff } from "lucide-react"
@@ -54,6 +56,8 @@ function getAdminTypeDescription(type) {
 }
 
 export default function AdminProfilesPage() {
+  const adminText = useAdminText()
+
   const { adminProfiles } = useAdminApi()
   const [profiles, setProfiles] = useState([])
   const [loading, setLoading] = useState(true)
@@ -80,7 +84,7 @@ export default function AdminProfilesPage() {
       setProfiles(response.data || [])
     } catch (fetchError) {
       setError(fetchError.message)
-      toast.error(fetchError.message)
+      toast.error(adminText(fetchError.message))
     } finally {
       setLoading(false)
     }
@@ -117,7 +121,7 @@ export default function AdminProfilesPage() {
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (!formData.first_name || !formData.last_name || !formData.email) {
-      toast.error("Prénom, nom et email sont requis")
+      toast.error(adminText("Prénom, nom et email sont requis"))
       return
     }
 
@@ -129,7 +133,7 @@ export default function AdminProfilesPage() {
           last_name: formData.last_name,
           admin_type: formData.admin_type,
         })
-        toast.success("Profil mis à jour")
+        toast.success(adminText("Profil mis à jour"))
         setDialogOpen(false)
       } else {
         const response = await adminProfiles.create(formData)
@@ -140,11 +144,11 @@ export default function AdminProfilesPage() {
           password: generatedPassword,
           title: "Compte créé avec succès",
         })
-        toast.success("Profil créé")
+        toast.success(adminText("Profil créé"))
       }
       await fetchProfiles()
     } catch (submitError) {
-      toast.error(submitError.message)
+      toast.error(adminText(submitError.message))
     } finally {
       setSaving(false)
     }
@@ -165,19 +169,19 @@ export default function AdminProfilesPage() {
         password: response.temporary_password || "",
         title: "Mot de passe réinitialisé",
       })
-      toast.success("Nouveau mot de passe généré")
+      toast.success(adminText("Nouveau mot de passe généré"))
     } catch (resetError) {
-      toast.error(resetError.message)
+      toast.error(adminText(resetError.message))
     }
   }
 
   const toggleProfile = async (profile) => {
     try {
       await adminProfiles.update(profile.id, { is_active: !profile.is_active })
-      toast.success(profile.is_active ? "Profil désactivé" : "Profil activé")
+      toast.success((profile.is_active ? adminText("Profil désactivé") : adminText("Profil activé")))
       await fetchProfiles()
     } catch (toggleError) {
-      toast.error(toggleError.message)
+      toast.error(adminText(toggleError.message))
     }
   }
 
@@ -185,54 +189,50 @@ export default function AdminProfilesPage() {
     <div className="space-y-6">
       <section className="flex flex-col justify-between gap-4 rounded-2xl border bg-card p-6 shadow-sm sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Profils administrateurs</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{adminText("Profils administrateurs")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Gérez les accès internes, dont le Community Manager responsable du portail public.
-          </p>
+            {adminText("Gérez les accès internes, dont le Community Manager responsable du portail public.")}</p>
         </div>
         <Button onClick={openCreateDialog} className="bg-orange-500 text-black hover:bg-orange-600">
           <Plus className="mr-2 h-4 w-4" />
-          Ajouter un profil
-        </Button>
+          {adminText("Ajouter un profil")}</Button>
       </section>
 
       {error && (
         <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription>{adminText(error)}</AlertDescription>
         </Alert>
       )}
 
       {passwordNotice?.password && (
         <Alert>
           <AlertDescription className="space-y-3">
-            <p className="font-medium text-foreground">{passwordNotice.title}</p>
+            <p className="font-medium text-foreground">{adminText(passwordNotice.title)}</p>
             <p>
-              Email : <span className="font-medium text-foreground">{passwordNotice.email}</span>
+              {adminText("Email :")}{" "}<span className="font-medium text-foreground">{passwordNotice.email}</span>
             </p>
             <div className="rounded-lg bg-muted px-3 py-2">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Mot de passe temporaire</p>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">{adminText("Mot de passe temporaire")}</p>
               <p className="mt-1 font-mono text-base font-semibold text-foreground">{passwordNotice.password}</p>
             </div>
             <p>
-              Copiez-le maintenant. Pour des raisons de sécurité, l'ancien mot de passe n'est jamais affichable :
-              il est uniquement possible d'en générer un nouveau.
-            </p>
+              {adminText("Copiez-le maintenant. Pour des raisons de sécurité, l'ancien mot de passe n'est jamais affichable : il est uniquement possible d'en générer un nouveau.")}</p>
           </AlertDescription>
         </Alert>
       )}
 
       <div className="grid gap-4 md:grid-cols-3">
-        <StatsCard label="Total" value={stats.total} />
-        <StatsCard label="Actifs" value={stats.active} />
-        <StatsCard label="CM" value={stats.cm} />
+        <StatsCard label={adminText("Total")} value={stats.total} />
+        <StatsCard label={adminText("Actifs")} value={stats.active} />
+        <StatsCard label={adminText("CM")} value={stats.cm} />
       </div>
 
       <Card>
         <CardHeader>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <CardTitle>Liste des profils</CardTitle>
-              <CardDescription>Les membres jury restent gérés dans la section dédiée aux rôles jury.</CardDescription>
+              <CardTitle>{adminText("Liste des profils")}</CardTitle>
+              <CardDescription>{adminText("Les membres jury restent gérés dans la section dédiée aux rôles jury.")}</CardDescription>
             </div>
             <div className="flex gap-3">
               <Select value={typeFilter} onValueChange={setTypeFilter}>
@@ -240,16 +240,15 @@ export default function AdminProfilesPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tous les profils</SelectItem>
+                  <SelectItem value="all">{adminText("Tous les profils")}</SelectItem>
                   {ADMIN_TYPES.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
+                    <SelectItem key={type.value} value={type.value}>{adminText(type.label)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <Button variant="outline" onClick={fetchProfiles} disabled={loading}>
                 <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-                Actualiser
-              </Button>
+                {adminText("Actualiser")}</Button>
             </div>
           </div>
         </CardHeader>
@@ -258,30 +257,30 @@ export default function AdminProfilesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Nom</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Profil</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{adminText("Nom")}</TableHead>
+                  <TableHead>{adminText("Email")}</TableHead>
+                  <TableHead>{adminText("Profil")}</TableHead>
+                  <TableHead>{adminText("Statut")}</TableHead>
+                  <TableHead className="text-right">{adminText("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">Chargement...</TableCell>
+                    <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">{adminText("Chargement...")}</TableCell>
                   </TableRow>
                 ) : profiles.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">Aucun profil trouvé.</TableCell>
+                    <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">{adminText("Aucun profil trouvé.")}</TableCell>
                   </TableRow>
                 ) : profiles.map((profile) => (
                   <TableRow key={profile.id}>
                     <TableCell className="font-medium">{profile.first_name} {profile.last_name}</TableCell>
                     <TableCell>{profile.email}</TableCell>
-                    <TableCell>{getAdminTypeLabel(profile.admin_type)}</TableCell>
+                    <TableCell>{adminText(getAdminTypeLabel(profile.admin_type))}</TableCell>
                     <TableCell>
                       <Badge variant={profile.is_active ? "default" : "secondary"}>
-                        {profile.is_active ? "Actif" : "Inactif"}
+                        {(profile.is_active ? adminText("Actif") : adminText("Inactif"))}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -292,7 +291,7 @@ export default function AdminProfilesPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          title="Réinitialiser le mot de passe"
+                          title={adminText("Réinitialiser le mot de passe")}
                           onClick={() => resetProfilePassword(profile)}
                         >
                           <KeyRound className="h-4 w-4" />
@@ -313,32 +312,31 @@ export default function AdminProfilesPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingProfile ? "Modifier le profil" : "Ajouter un profil"}</DialogTitle>
+            <DialogTitle>{(editingProfile ? adminText("Modifier le profil") : adminText("Ajouter un profil"))}</DialogTitle>
             <DialogDescription>
-              Le mot de passe temporaire est généré automatiquement à la création.
-            </DialogDescription>
+              {adminText("Le mot de passe temporaire est généré automatiquement à la création.")}</DialogDescription>
           </DialogHeader>
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Prénom" value={formData.first_name} onChange={(value) => updateField("first_name", value)} />
-              <Field label="Nom" value={formData.last_name} onChange={(value) => updateField("last_name", value)} />
+              <Field label={adminText("Prénom")} value={formData.first_name} onChange={(value) => updateField("first_name", value)} />
+              <Field label={adminText("Nom")} value={formData.last_name} onChange={(value) => updateField("last_name", value)} />
             </div>
             <Field
-              label="Email"
+              label={adminText("Email")}
               type="email"
               value={formData.email}
               disabled={Boolean(editingProfile)}
               onChange={(value) => updateField("email", value)}
             />
             <div className="space-y-2">
-              <Label>Profil</Label>
+              <Label>{adminText("Profil")}</Label>
               <Select value={formData.admin_type} onValueChange={(value) => updateField("admin_type", value)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {ADMIN_TYPES.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem>
+                    <SelectItem key={type.value} value={type.value}>{adminText(type.label)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -348,23 +346,21 @@ export default function AdminProfilesPage() {
             {temporaryPassword && (
               <Alert>
                 <AlertDescription className="space-y-3">
-                  <p className="font-medium text-foreground">Compte créé avec succès.</p>
+                  <p className="font-medium text-foreground">{adminText("Compte créé avec succès.")}</p>
                   <div className="rounded-lg bg-muted px-3 py-2">
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Mot de passe temporaire</p>
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">{adminText("Mot de passe temporaire")}</p>
                     <p className="mt-1 font-mono text-base font-semibold text-foreground">{temporaryPassword}</p>
                   </div>
                   <p>
-                    Copiez ce mot de passe et transmettez-le à la personne concernée. Il est affiché uniquement ici
-                    après la création du compte.
-                  </p>
+                    {adminText("Copiez ce mot de passe et transmettez-le à la personne concernée. Il est affiché uniquement ici après la création du compte.")}</p>
                 </AlertDescription>
               </Alert>
             )}
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Fermer</Button>
+              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>{adminText("Fermer")}</Button>
               <Button type="submit" disabled={saving} className="bg-orange-500 text-black hover:bg-orange-600">
-                {saving ? "Enregistrement..." : "Enregistrer"}
+                {(saving ? adminText("Enregistrement...") : adminText("Enregistrer"))}
               </Button>
             </DialogFooter>
           </form>
@@ -375,10 +371,12 @@ export default function AdminProfilesPage() {
 }
 
 function StatsCard({ label, value }) {
+  const adminText = useAdminText()
+
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardDescription>{label}</CardDescription>
+        <CardDescription>{adminText(label)}</CardDescription>
         <CardTitle>{value}</CardTitle>
       </CardHeader>
     </Card>
@@ -386,9 +384,11 @@ function StatsCard({ label, value }) {
 }
 
 function Field({ label, value, onChange, type = "text", disabled = false }) {
+  const adminText = useAdminText()
+
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
+      <Label>{adminText(label)}</Label>
       <Input
         type={type}
         value={value}

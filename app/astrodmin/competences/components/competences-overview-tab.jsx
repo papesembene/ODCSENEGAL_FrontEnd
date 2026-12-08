@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useState } from "react"
 import { BarChart as BarChartIcon, TrendingUp, UserCheck, UserPlus, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -33,6 +35,8 @@ export default function CompetencesOverviewTab({
   nationalityData,
   dashboardColors,
 }) {
+  const adminText = useAdminText()
+
   const [lastUpdatedLabel, setLastUpdatedLabel] = useState("")
 
   useEffect(() => {
@@ -44,45 +48,45 @@ export default function CompetencesOverviewTab({
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Candidatures</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("Total Candidatures")}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.total}</div>
-            <p className="text-xs text-muted-foreground">Dernière mise à jour: {lastUpdatedLabel || "--:--:--"}</p>
+            <p className="text-xs text-muted-foreground">{adminText("Dernière mise à jour:")}{" "}{lastUpdatedLabel || "--:--:--"}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Candidatures Femmes</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("Candidatures Femmes")}</CardTitle>
             <UserPlus className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.femmes}</div>
-            <p className="text-xs text-muted-foreground">{stats.total > 0 ? Math.round((stats.femmes / stats.total) * 100) : 0}% du total</p>
+            <p className="text-xs text-muted-foreground">{(stats.total > 0 ? Math.round((stats.femmes / stats.total) * 100) : 0)}{adminText("% du total")}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Candidats Acceptés</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("Candidats Acceptés")}</CardTitle>
             <UserCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.acceptes}</div>
-            <p className="text-xs text-muted-foreground">{stats.total > 0 ? Math.round((stats.acceptes / stats.total) * 100) : 0}% du total</p>
+            <p className="text-xs text-muted-foreground">{(stats.total > 0 ? Math.round((stats.acceptes / stats.total) * 100) : 0)}{adminText("% du total")}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Candidats en Attente</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("Candidats en Attente")}</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.enAttente}</div>
-            <p className="text-xs text-muted-foreground">{stats.total > 0 ? Math.round((stats.enAttente / stats.total) * 100) : 0}% du total</p>
+            <p className="text-xs text-muted-foreground">{(stats.total > 0 ? Math.round((stats.enAttente / stats.total) * 100) : 0)}{adminText("% du total")}</p>
           </CardContent>
         </Card>
       </div>
@@ -90,18 +94,15 @@ export default function CompetencesOverviewTab({
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="col-span-4">
           <CardHeader>
-            <CardTitle>Candidatures par jour</CardTitle>
-            <CardDescription>Derniers {daysRange} jour(s)</CardDescription>
+            <CardTitle>{adminText("Candidatures par jour")}</CardTitle>
+            <CardDescription>{adminText("Derniers")}{" "}{daysRange} {adminText("jour(s)")}</CardDescription>
             <div className="mt-2 flex gap-2">
               <Button variant={daysRange === 7 ? "default" : "outline"} size="sm" onClick={() => setDaysRange(7)}>
-                7j
-              </Button>
+                {adminText("7j")}</Button>
               <Button variant={daysRange === 14 ? "default" : "outline"} size="sm" onClick={() => setDaysRange(14)}>
-                14j
-              </Button>
+                {adminText("14j")}</Button>
               <Button variant={daysRange === 30 ? "default" : "outline"} size="sm" onClick={() => setDaysRange(30)}>
-                30j
-              </Button>
+                {adminText("30j")}</Button>
             </div>
           </CardHeader>
           <CardContent className="pl-2">
@@ -128,7 +129,7 @@ export default function CompetencesOverviewTab({
 
         <Card className="col-span-3">
           <CardHeader>
-            <CardTitle>Répartition par formation</CardTitle>
+            <CardTitle>{adminText("Répartition par formation")}</CardTitle>
           </CardHeader>
           <CardContent>
             {/* Only formations with applications, every label shown (shortened), full name in the tooltip:
@@ -149,7 +150,7 @@ export default function CompetencesOverviewTab({
                   <Bar dataKey="hommes" name="Hommes" fill="#36A2EB" />
                 </BarChart>
               </ResponsiveContainer>
-            ) : <p className="py-16 text-center text-sm text-muted-foreground">Aucune candidature pour cette sélection.</p>}
+            ) : <p className="py-16 text-center text-sm text-muted-foreground">{adminText("Aucune candidature pour cette sélection.")}</p>}
           </CardContent>
         </Card>
       </div>
@@ -157,7 +158,7 @@ export default function CompetencesOverviewTab({
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="col-span-3">
           <CardHeader>
-            <CardTitle>Répartition par genre</CardTitle>
+            <CardTitle>{adminText("Répartition par genre")}</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -167,7 +168,7 @@ export default function CompetencesOverviewTab({
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                  label={adminText(({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`)}
                   outerRadius={80}
                   fill="#8884d8"
                   dataKey="value"
@@ -184,8 +185,8 @@ export default function CompetencesOverviewTab({
 
         <Card className="col-span-4">
           <CardHeader>
-            <CardTitle>Répartition par nationalité</CardTitle>
-            <CardDescription>Diversité des nationalités des candidats (toutes)</CardDescription>
+            <CardTitle>{adminText("Répartition par nationalité")}</CardTitle>
+            <CardDescription>{adminText("Diversité des nationalités des candidats (toutes)")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="max-h-[380px] overflow-y-auto">

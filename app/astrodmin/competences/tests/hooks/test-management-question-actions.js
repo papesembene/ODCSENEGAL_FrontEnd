@@ -8,6 +8,7 @@ import {
 } from "../helpers"
 
 export function createQuestionHandlers({
+  translate = (value) => value,
   currentQuestion,
   editingQuestionIndex,
   newTest,
@@ -19,7 +20,7 @@ export function createQuestionHandlers({
   const handleAddQuestion = () => {
     const validationError = validateQuestionBeforeSave(currentQuestion)
     if (validationError) {
-      toast.error(validationError)
+      toast.error(translate(validationError))
       return
     }
 
@@ -35,13 +36,13 @@ export function createQuestionHandlers({
         return { ...prev, questions: updatedQuestions }
       })
       setEditingQuestionIndex(null)
-      toast.success("Question modifiée")
+      toast.success(translate("Question modifiée"))
     } else {
       setNewTest((prev) => ({
         ...prev,
         questions: [...prev.questions, questionData],
       }))
-      toast.success("Question ajoutée")
+      toast.success(translate("Question ajoutée"))
     }
 
     setCurrentQuestion(createInitialQuestion())
@@ -65,7 +66,7 @@ export function createQuestionHandlers({
       ...prev,
       questions: prev.questions.filter((_, currentIndex) => currentIndex !== index),
     }))
-    toast.success("Question supprimée")
+    toast.success(translate("Question supprimée"))
   }
 
   const handleCancelEditQuestion = () => {
@@ -77,11 +78,11 @@ export function createQuestionHandlers({
     const file = event.target.files[0]
     if (!file) return
     if (!file.type.startsWith("image/")) {
-      toast.error("Veuillez sélectionner une image valide")
+      toast.error(translate("Veuillez sélectionner une image valide"))
       return
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("L'image ne doit pas dépasser 5MB")
+      toast.error(translate("L'image ne doit pas dépasser 5MB"))
       return
     }
 
@@ -92,7 +93,7 @@ export function createQuestionHandlers({
         image: reader.result,
         imageFile: file,
       }))
-      toast.success("Image ajoutée")
+      toast.success(translate("Image ajoutée"))
     }
     reader.readAsDataURL(file)
   }
@@ -103,7 +104,7 @@ export function createQuestionHandlers({
       image: null,
       imageFile: null,
     }))
-    toast.success("Image supprimée")
+    toast.success(translate("Image supprimée"))
   }
 
   const handleImportQuestionsFromExcel = (event) => {
@@ -118,18 +119,18 @@ export function createQuestionHandlers({
           ...prev,
           questions: [...prev.questions, ...importedQuestions],
         }))
-        toast.success(`${importedQuestions.length} question(s) importée(s)`)
+        toast.success(translate("{value0} question(s) importée(s)", { value0: importedQuestions.length }))
         setShowImportQuestionsDialog(false)
       } catch (error) {
         console.error("Erreur d'import:", error)
-        toast.error("Erreur lors de l'import du fichier")
+        toast.error(translate("Erreur lors de l'import du fichier"))
       }
     }
 
     if (file.name.endsWith(".csv")) {
       reader.readAsText(file, "UTF-8")
     } else {
-      toast.error("Veuillez sélectionner un fichier CSV")
+      toast.error(translate("Veuillez sélectionner un fichier CSV"))
     }
   }
 

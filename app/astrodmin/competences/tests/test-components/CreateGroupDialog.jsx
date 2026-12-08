@@ -1,3 +1,6 @@
+"use client"
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -48,6 +51,8 @@ export function CreateGroupDialog({
   setSelectedCandidatesForGroup,
   handleCancelCreateGroup,
 }) {
+  const adminText = useAdminText()
+
   const catalog = useTrainingCatalog()
   const [candidateSearch, setCandidateSearch] = useState("")
   const [candidatePage, setCandidatePage] = useState(1)
@@ -104,23 +109,23 @@ export function CreateGroupDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Créer un groupe de test</DialogTitle>
-          <DialogDescription>Sélectionnez les candidats et définissez la date du test</DialogDescription>
+          <DialogTitle>{adminText("Créer un groupe de test")}</DialogTitle>
+          <DialogDescription>{adminText("Sélectionnez les candidats et définissez la date du test")}</DialogDescription>
         </DialogHeader>
         <CatalogFeedback />
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="groupName">Nom du groupe *</Label>
+              <Label htmlFor="groupName">{adminText("Nom du groupe *")}</Label>
               <Input
                 id="groupName"
                 value={newGroup.name}
                 onChange={(e) => setNewGroup({ ...newGroup, name: e.target.value })}
-                placeholder="Ex: Groupe Dev Web - Session 1"
+                placeholder={adminText("Ex: Groupe Dev Web - Session 1")}
               />
             </div>
             <div>
-              <Label htmlFor="groupFormation">Formation *</Label>
+              <Label htmlFor="groupFormation">{adminText("Formation *")}</Label>
               <Select
                 value={newGroup.formation}
                 onValueChange={(value) => {
@@ -130,12 +135,12 @@ export function CreateGroupDialog({
                 }}
               >
                 <SelectTrigger id="groupFormation">
-                  <SelectValue placeholder="Sélectionner une formation" />
+                  <SelectValue placeholder={adminText("Sélectionner une formation")} />
                 </SelectTrigger>
                 <SelectContent>
                   {catalog.testOptions.map((formation) => (
                     <SelectItem key={formation.value} value={formation.value}>
-                      {formation.label}
+                      {adminText(formation.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -145,7 +150,7 @@ export function CreateGroupDialog({
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label htmlFor="groupDate">Date du test *</Label>
+              <Label htmlFor="groupDate">{adminText("Date du test *")}</Label>
               <Input
                 id="groupDate"
                 type="date"
@@ -154,7 +159,7 @@ export function CreateGroupDialog({
               />
             </div>
             <div>
-              <Label htmlFor="groupTime">Heure *</Label>
+              <Label htmlFor="groupTime">{adminText("Heure *")}</Label>
               <Input
                 id="groupTime"
                 type="time"
@@ -163,7 +168,7 @@ export function CreateGroupDialog({
               />
             </div>
             <div>
-              <Label htmlFor="groupDuration">Durée (minutes)</Label>
+              <Label htmlFor="groupDuration">{adminText("Durée (minutes)")}</Label>
               <Input
                 id="groupDuration"
                 type="number"
@@ -175,60 +180,57 @@ export function CreateGroupDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="groupTest">Test associé (optionnel)</Label>
+              <Label htmlFor="groupTest">{adminText("Test associé (optionnel)")}</Label>
               {newGroup.formation ? (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {matchingTests.length > 0
-                    ? `${matchingTests.length} test(s) disponible(s) pour la formation ${newGroup.formation}`
-                    : `Aucun test ne correspond encore à la formation ${newGroup.formation}`}
+                  {(matchingTests.length > 0 ? adminText("{value0} test(s) disponible(s) pour la formation {value1}", { value0: matchingTests.length, value1: newGroup.formation }) : adminText("Aucun test ne correspond encore à la formation {value0}", { value0: newGroup.formation }))}
                 </p>
               ) : (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Choisissez d'abord une formation pour voir les tests compatibles.
-                </p>
+                  {adminText("Choisissez d'abord une formation pour voir les tests compatibles.")}</p>
               )}
               <Select
                 value={newGroup.test_id || "none"}
                 onValueChange={(value) => setNewGroup({ ...newGroup, test_id: value === "none" ? "" : value })}
               >
                 <SelectTrigger id="groupTest">
-                  <SelectValue placeholder="Sélectionner un test" />
+                  <SelectValue placeholder={adminText("Sélectionner un test")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Aucun test</SelectItem>
+                  <SelectItem value="none">{adminText("Aucun test")}</SelectItem>
                   {matchingTests.map((test) => (
                       <SelectItem key={test.id} value={test.id}>
-                        {test.title} - {test.scheduledDate || "date non définie"}
+                        {adminText(test.title)} - {test.scheduledDate || adminText("date non définie")}
                       </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label htmlFor="groupLocation">Lieu</Label>
+              <Label htmlFor="groupLocation">{adminText("Lieu")}</Label>
               <Input
                 id="groupLocation"
                 value={newGroup.location}
                 onChange={(e) => setNewGroup({ ...newGroup, location: e.target.value })}
-                placeholder="Ex: Salle A, En ligne, etc."
+                placeholder={adminText("Ex: Salle A, En ligne, etc.")}
               />
             </div>
           </div>
 
           <div>
-            <Label htmlFor="groupInstructions">Instructions</Label>
+            <Label htmlFor="groupInstructions">{adminText("Instructions")}</Label>
             <Textarea
               id="groupInstructions"
               value={newGroup.instructions}
               onChange={(e) => setNewGroup({ ...newGroup, instructions: e.target.value })}
-              placeholder="Instructions particulières pour le test..."
+              placeholder={adminText("Instructions particulières pour le test...")}
               rows={3}
             />
           </div>
 
           {newGroup.formation && (
             <div>
-              <Label>Liste des candidats de la formation</Label>
+              <Label>{adminText("Liste des candidats de la formation")}</Label>
               <div className="mt-2 space-y-3 rounded-md border p-4">
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                   <div className="relative w-full md:max-w-sm">
@@ -236,39 +238,35 @@ export function CreateGroupDialog({
                     <Input
                       value={candidateSearch}
                       type="search"
-                      aria-label="Rechercher un candidat pour le groupe"
+                      aria-label={adminText("Rechercher un candidat pour le groupe")}
                       maxLength={200}
                       onChange={(e) => { setCandidateSearch(e.target.value); setCandidatePage(1) }}
-                      placeholder="Nom, email ou téléphone"
+                      placeholder={adminText("Nom, email ou téléphone")}
                       className="pl-9"
                     />
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" variant="outline" size="sm" onClick={handleSelectVisibleCandidates} disabled={selectableCandidateIds.length === 0}>
                       <Users className="mr-2 h-4 w-4" />
-                      Sélectionner visibles
-                    </Button>
+                      {adminText("Sélectionner visibles")}</Button>
                     <Button type="button" variant="outline" size="sm" onClick={handleClearVisibleCandidates} disabled={selectedVisibleCount === 0}>
-                      Tout retirer
-                    </Button>
+                      {adminText("Tout retirer")}</Button>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                  <Badge variant="outline">{filteredCandidates.length} affiché(s)</Badge>
-                  <Badge variant="outline">{availableCandidatesTotal} disponible(s) trouvé(s)</Badge>
-                  <Badge variant="outline">{selectedCandidatesForGroup.length} sélectionné(s)</Badge>
+                  <Badge variant="outline">{filteredCandidates.length} {adminText("affiché(s)")}</Badge>
+                  <Badge variant="outline">{availableCandidatesTotal} {adminText("disponible(s) trouvé(s)")}</Badge>
+                  <Badge variant="outline">{selectedCandidatesForGroup.length} {adminText("sélectionné(s)")}</Badge>
                 </div>
               </div>
-              {candidatesError ? <div role="alert" className="mt-2 text-sm text-red-700">{candidatesError} <Button type="button" variant="outline" size="sm" onClick={() => setCandidateRevision((value) => value + 1)}>Réessayer</Button></div> : null}
+              {candidatesError ? <div role="alert" className="mt-2 text-sm text-red-700">{candidatesError} <Button type="button" variant="outline" size="sm" onClick={() => setCandidateRevision((value) => value + 1)}>{adminText("Réessayer")}</Button></div> : null}
               <div className="mt-2 border rounded-md p-4 max-h-[40vh] overflow-y-auto custom-scrollbar">
-                {candidatesLoading ? <p role="status" className="py-4 text-center text-sm text-muted-foreground">Chargement des candidats...</p> : availableCandidatesForFormation.length === 0 ? (
+                {candidatesLoading ? <p role="status" className="py-4 text-center text-sm text-muted-foreground">{adminText("Chargement des candidats...")}</p> : availableCandidatesForFormation.length === 0 ? (
                   <p className="text-sm text-muted-foreground text-center py-4">
-                    Aucun candidat trouvé pour cette formation
-                  </p>
+                    {adminText("Aucun candidat trouvé pour cette formation")}</p>
                 ) : filteredCandidates.length === 0 ? (
                   <p className="text-sm text-muted-foreground text-center py-4">
-                    Aucun candidat ne correspond à votre recherche
-                  </p>
+                    {adminText("Aucun candidat ne correspond à votre recherche")}</p>
                 ) : (
                   <div className="space-y-2">
                     {filteredCandidates.map((candidate) => {
@@ -291,11 +289,10 @@ export function CreateGroupDialog({
                             </div>
                             <div className="shrink-0 ml-2">
                               {isSelected ? (
-                                <Badge className="bg-blue-500">Sélectionné</Badge>
+                                <Badge className="bg-blue-500">{adminText("Sélectionné")}</Badge>
                               ) : (
                                 <Badge variant="outline" className="text-xs text-gray-500 whitespace-nowrap">
-                                  Non assigné
-                                </Badge>
+                                  {adminText("Non assigné")}</Badge>
                               )}
                             </div>
                           </div>
@@ -305,7 +302,7 @@ export function CreateGroupDialog({
                 )}
               </div>
               <PaginationControls page={candidatePage} itemsPerPage={50} totalItems={availableCandidatesTotal}
-                itemLabel="candidat(s)" onPageChange={setCandidatePage} disabled={candidatesLoading} />
+                itemLabel={adminText("candidat(s)")} onPageChange={setCandidatePage} disabled={candidatesLoading} />
             </div>
           )}
 
@@ -314,12 +311,10 @@ export function CreateGroupDialog({
               variant="outline"
               onClick={handleCancelCreateGroup}
             >
-              Annuler
-            </Button>
+              {adminText("Annuler")}</Button>
             <Button onClick={handleCreateGroup}>
               <Plus className="mr-2 h-4 w-4" />
-              Créer le groupe
-            </Button>
+              {adminText("Créer le groupe")}</Button>
           </div>
         </div>
       </DialogContent>

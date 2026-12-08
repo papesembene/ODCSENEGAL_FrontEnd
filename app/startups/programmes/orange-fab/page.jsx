@@ -1,5 +1,7 @@
 "use client"
 
+
+import useStartupText from "@/app/startups/use-startup-text"
 import Link from "@/components/ui/interactive-link"
 import PublicPageHero from "@/components/public-page-hero"
 import Image from "next/image"
@@ -9,6 +11,8 @@ import { ArrowRight, Building2, Users2, Target, Globe, Network, Laptop, Clock, B
 import { useEffect, useState, useRef } from "react"
 
 const Counter = ({ value, label, icon }) => {
+  const text = useStartupText()
+
   const [count, setCount] = useState(0)
   const [isVisible, setIsVisible] = useState(false)
   const counterRef = useRef(null)
@@ -64,12 +68,14 @@ const Counter = ({ value, label, icon }) => {
       <span className="text-3xl font-bold text-orange-1">
         {value.includes('%') ? `${count}%` : count}
       </span>
-      <span className="text-sm text-gray-600 dark:text-gray-300">{label}</span>
+      <span className="text-sm text-gray-600 dark:text-gray-300">{text(label)}</span>
     </div>
   )
 }
 
 export default function OrangeFabPage() {
+  const text = useStartupText()
+
   const benefits = [
     {
       title: "Environnement",
@@ -134,11 +140,11 @@ export default function OrangeFabPage() {
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-      <PublicPageHero eyebrow="Accélération et croissance" title="Orange Fab" image="/images/orangefab.webp"
-        description="L'un des premiers réseaux d'accélérateurs corporate au monde. Notre objectif est de permettre la cross acceleration et l'internationalisation des start-up que nous accompagnons, présents dans 21 pays sur 3 continents.">
+      <PublicPageHero eyebrow={text("Accélération et croissance")} title={text("Orange Fab")} image="/images/orangefab.webp"
+        description={text("L'un des premiers réseaux d'accélérateurs corporate au monde. Notre objectif est de permettre la cross acceleration et l'internationalisation des start-up que nous accompagnons, présents dans 21 pays sur 3 continents.")}>
               <Button asChild size="lg" className="bg-orange-1 hover:bg-orange-600">
                 <Link href="/candidatures/fermees">
-                  Rejoignez-nous <ArrowRight className="ml-2 h-5 w-5" />
+                  {text("Rejoignez-nous")}<ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
       </PublicPageHero>
@@ -147,28 +153,25 @@ export default function OrangeFabPage() {
     <section className="py-16 bg-white dark:bg-gray-900">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold">Détails du programme</h2>
+            <h2 className="text-3xl font-bold">{text("Détails du programme")}</h2>
             <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">
-              Six mois pour accélérer votre business avec Orange Fab
-            </p>
+              {text("Six mois pour accélérer votre business avec Orange Fab")}</p>
           </div>
 
           <div className="grid gap-8 md:grid-cols-2">
             <div className="space-y-6">
               <div>
-                <h3 className="text-xl font-semibold mb-2">Orange Fab c'est quoi ?</h3>
+                <h3 className="text-xl font-semibold mb-2">{text("Orange Fab c'est quoi ?")}</h3>
                 <p className="text-gray-600 dark:text-gray-300">
-                  Né en 2013 dans la Silicon Valley, Orange Fab est le réseau international d'accélérateurs de startup d'Orange.
-                  Notre mission est d'accélérer le business des startups dans les domaines tech et digitals pour en faire des licornes.
-                </p>
+                  {text("Né en 2013 dans la Silicon Valley, Orange Fab est le réseau international d'accélérateurs de startup d'Orange. Notre mission est d'accélérer le business des startups dans les domaines tech et digitals pour en faire des licornes.")}</p>
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-2">Secteurs d'activité</h3>
+                <h3 className="text-xl font-semibold mb-2">{text("Secteurs d'activité")}</h3>
                 <div className="flex flex-wrap gap-2">
                   {sectors.map((sector, index) => (
                     <span key={index} className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm">
-                      {sector}
+                      {text(sector)}
                     </span>
                   ))}
                 </div>
@@ -177,11 +180,11 @@ export default function OrangeFabPage() {
               <div className="flex flex-wrap items-center gap-4 sm:gap-8">
                 <div className="flex items-center space-x-2">
                   <Clock className="h-5 w-5 text-orange-1" />
-                  <span>6 mois d'accompagnement</span>
+                  <span>{text("6 mois d'accompagnement")}</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Globe className="h-5 w-5 text-orange-1" />
-                  <span>21 pays, 3 continents</span>
+                  <span>{text("21 pays, 3 continents")}</span>
                 </div>
               </div>
             </div>
@@ -189,7 +192,7 @@ export default function OrangeFabPage() {
             <div className="relative h-[300px] rounded-lg overflow-hidden">
               <Image
                 src="/images/olabcarte.jpg"
-                alt="Orange Fab Program"
+                alt={text("Orange Fab Program")}
                 fill
                 className="object-cover"
               />
@@ -207,7 +210,7 @@ export default function OrangeFabPage() {
               <Counter
                 key={index}
                 value={stat.value}
-                label={stat.label}
+                label={text(stat.label)}
                 icon={stat.icon}
               />
             ))}
@@ -219,10 +222,9 @@ export default function OrangeFabPage() {
       <section className="py-16 bg-gray-50 dark:bg-gray-800">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold">Les avantages de Orange Fab</h2>
+            <h2 className="text-3xl font-bold">{text("Les avantages de Orange Fab")}</h2>
             <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">
-              Internationalisez votre start-up grâce à notre réseau d'accélérateurs. Accédez à l'écosystème B2B et B2C d'Orange à travers le monde.
-            </p>
+              {text("Internationalisez votre start-up grâce à notre réseau d'accélérateurs. Accédez à l'écosystème B2B et B2C d'Orange à travers le monde.")}</p>
           </div>
 
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -233,11 +235,11 @@ export default function OrangeFabPage() {
                     <div className="shrink-0 p-2 bg-orange-50 dark:bg-orange-900/20 rounded-xl w-fit">
                       {benefit.icon}
                     </div>
-                    <CardTitle className="min-w-0">{benefit.title}</CardTitle>
+                    <CardTitle className="min-w-0">{text(benefit.title)}</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <CardDescription className="text-base">{benefit.description}</CardDescription>
+                  <CardDescription className="text-base">{text(benefit.description)}</CardDescription>
                 </CardContent>
               </Card>
             ))}
@@ -250,16 +252,14 @@ export default function OrangeFabPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="text-3xl font-bold sm:text-4xl">
-              Prêt à accélérer la croissance de votre start-up avec Orange Fab ?
-            </h2>
+              {text("Prêt à accélérer la croissance de votre start-up avec Orange Fab ?")}</h2>
             <p className="mt-4 text-lg">
-              Bénéficiez de notre réseau international et accédez à de nouvelles opportunités business.
-            </p>
+              {text("Bénéficiez de notre réseau international et accédez à de nouvelles opportunités business.")}</p>
             <div className="mt-8">
               <div>
                 <Button asChild size="lg" variant="secondary" className="bg-[#0F172A] text-[#F1F5F9] hover:bg-[#0F172A] hover:text-[#F1F5F9] transition-colors duration-300">
                   <Link href="/candidatures/fermees">
-                    Postuler maintenant <ArrowRight className="ml-2 h-5 w-5" />
+                    {text("Postuler maintenant")}<ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
               </div>

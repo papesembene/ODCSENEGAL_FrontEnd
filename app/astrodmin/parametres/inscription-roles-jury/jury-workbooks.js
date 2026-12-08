@@ -1,27 +1,30 @@
 const IMPORT_HEADERS = ["Prénom", "Nom", "Email", "Rôle", "Référentiels"]
+const ENGLISH_IMPORT_HEADERS = ["First name", "Last name", "Email", "Role", "Training programmes"]
 const MAX_ROWS = 200
 
 const normalize = (value) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim()
 const ROLES = { validateur: "validator", validator: "validator", coach: "coach" }
 
-export async function readJuryImport(file, catalog) {
+export async function readJuryImport(file, catalog, translate = (value) => value) {
   if (!/\.xlsx$/i.test(file.name) || file.size > 2 * 1024 * 1024) {
-    throw new Error("Choisissez un fichier Excel .xlsx de 2 Mo maximum.")
+    throw new Error(translate("Choisissez un fichier Excel .xlsx de 2 Mo maximum."))
   }
   const { read, utils } = await import("xlsx")
   const workbook = read(await file.arrayBuffer(), { sheetRows: MAX_ROWS + 2, sheets: 0 })
   const sheet = workbook.Sheets[workbook.SheetNames[0]]
-  if (!sheet?.["!ref"]) throw new Error("Le fichier ne contient aucun utilisateur.")
+  if (!sheet?.["!ref"]) throw new Error(translate("Le fichier ne contient aucun utilisateur."))
   const range = utils.decode_range(sheet["!fullref"] || sheet["!ref"])
   if (range.e.r > MAX_ROWS || range.e.c > 49) {
-    throw new Error("Le fichier doit contenir au maximum 200 lignes de données et 50 colonnes.")
+    throw new Error(translate("Le fichier doit contenir au maximum 200 lignes de données et 50 colonnes."))
   }
   const [headers = [], ...rows] = utils.sheet_to_json(sheet, {
     header: 1, defval: "", blankrows: true, range: { s: { r: 0, c: 0 }, e: range.e }, raw: false,
   })
-  const columns = IMPORT_HEADERS.map((header) => headers.findIndex((value) => normalize(String(value)) === normalize(header)))
+  const columns = IMPORT_HEADERS.map((header, index) => headers.findIndex((value) =>
+    [header, ENGLISH_IMPORT_HEADERS[index], ...(index === 1 ? ["Name", "Nom de famille"] : [])].some((alias) => normalize(String(value)) === normalize(alias)),
+  ))
   if (columns.some((column, index) => column === -1 && index !== 3)) {
-    throw new Error("Les colonnes Prénom, Nom, Email et Référentiels sont requises.")
+    throw new Error(translate("Les colonnes Prénom, Nom, Email et Référentiels sont requises."))
   }
   const formationsByName = new Map(catalog.flatMap(({ value, label }) => [
     [normalize(value), value], [normalize(label), value],
@@ -49,13 +52,13 @@ export async function readJuryImport(file, catalog) {
       error = "Adresse e-mail déjà présente dans le fichier."
     }
     if (error) {
-      issues.push({ line, email, error })
+      issues.push({ line, email, error: translate(error) })
       return
     }
     seenEmails.add(email)
     users.push({ line, payload: { first_name, last_name, email, role, formations } })
   })
-  if (!users.length && !issues.length) throw new Error("Le fichier ne contient aucun utilisateur.")
+  if (!users.length && !issues.length) throw new Error(translate("Le fichier ne contient aucun utilisateur."))
   return { users, issues }
 }
 
@@ -69,16 +72,25 @@ async function downloadWorkbook(name, sheetName, rows, widths, filter = false) {
   writeFile(workbook, name)
 }
 
-export function downloadJuryTemplate() {
-  return downloadWorkbook("modele-utilisateurs.xlsx", "Utilisateurs", [IMPORT_HEADERS], [22, 22, 40, 18, 44])
+export function downloadJuryTemplate(translate = (value) => value) {
+  const headers = IMPORT_HEADERS.map((header, index) => {
+    if (index !== 1) return translate(header)
+    const lastName = translate("Nom de famille")
+    return lastName === "Nom de famille" ? header : lastName
+  })
+  return downloadWorkbook("modele-utilisateurs.xlsx", translate("Utilisateurs"), [headers], [22, 22, 40, 18, 44])
 }
 
-export function downloadJuryCredentials(credentials, name) {
+export function downloadJuryCredentials(credentials, name, translate = (value) => value) {
   const rows = credentials.map(({ firstName, lastName, email, roleLabel, password, emailSent }) => [
-    firstName, lastName, email, password, roleLabel, emailSent ? "Oui" : "Non",
+    firstName, lastName, email, password, translate(roleLabel), translate(emailSent ? "Oui" : "Non"),
   ])
-  return downloadWorkbook(name, "Identifiants", [
-    ["Prénom", "Nom", "Identifiant (email)", "Mot de passe temporaire", "Rôle", "Email envoyé"], ...rows,
+  return downloadWorkbook(name, translate("Identifiants"), [
+    ["Prénom", "Nom", "Identifiant (email)", "Mot de passe temporaire", "Rôle", "Email envoyé"].map((header, index) => {
+      const source = index === 1 ? "Nom de famille" : header
+      const translated = translate(source)
+      return index === 1 && translated === source ? header : translated
+    }), ...rows,
   ], [22, 22, 42, 29, 18, 15], true)
 }
 

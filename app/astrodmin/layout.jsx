@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useState, useEffect } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "@/components/ui/interactive-link"
@@ -25,10 +27,13 @@ import {
 } from "lucide-react"
 import { useTheme } from "next-themes"
 import ChangePasswordDialog from "./components/change-password-dialog"
+import LanguageSwitcher from "@/components/i18n/language-switcher"
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "")
 
 export default function AdminLayout({ children }) {
+  const text = useAdminText()
+
   const pathname = usePathname()
   const router = useRouter()
   const { theme, setTheme } = useTheme()
@@ -114,7 +119,7 @@ export default function AdminLayout({ children }) {
 
   // Ne pas afficher la barre de navigation sur la page de connexion
   if (pathname === "/astrodmin" || isLoading) {
-    return <>{children}</>
+    return <><div className="fixed right-4 top-4 z-40 rounded-xl bg-slate-950 p-1"><LanguageSwitcher /></div>{children}</>
   }
 
   // Si l'utilisateur n'est pas authentifié, ne rien afficher pendant la redirection
@@ -240,11 +245,11 @@ export default function AdminLayout({ children }) {
               ODC Admin
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
-              {adminType === "competences" ? "Compétences" : adminType === "super_admin" ? "Super Admin" : adminType === "startups" ? "Startups" : adminType === "cm" ? "Community Manager" : "Dashboard"}
+              {text(adminType === "competences" ? "Compétences" : adminType === "super_admin" ? "Super Admin" : adminType === "startups" ? "Startups" : adminType === "cm" ? "Community Manager" : "Dashboard")}
             </p>
           </div>
-          <Button variant="ghost" size="icon" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} aria-label="Basculer la taille du menu">
-            {sidebarCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+          <Button variant="ghost" size="icon" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} aria-label={text("Basculer la taille du menu")}>
+            {text(sidebarCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />)}
           </Button>
         </div>
 
@@ -263,7 +268,7 @@ export default function AdminLayout({ children }) {
                   }`}
                 >
                   <item.icon className={`h-5 w-5 ${isActive ? item.color : ""}`} />
-                  {!sidebarCollapsed && <span>{item.label}</span>}
+                  {!sidebarCollapsed && <span>{text(item.label)}</span>}
                 </Link>
               )
             })}
@@ -291,9 +296,9 @@ export default function AdminLayout({ children }) {
               size="sm"
               className={`${sidebarCollapsed ? "" : "flex-1"}`}
               onClick={() => setTheme(isDarkTheme ? "light" : "dark")}
-              aria-label="Basculer thème"
+              aria-label={text("Basculer thème")}
             >
-              {isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {text(isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />)}
             </Button>
             {!sidebarCollapsed && (
               <Button variant="outline" size="sm" className="flex-1" onClick={handleLogout}>
@@ -315,7 +320,7 @@ export default function AdminLayout({ children }) {
                   ODC Admin
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {adminType === "competences" ? "Compétences" : adminType === "super_admin" ? "Super Admin" : adminType === "startups" ? "Startups" : adminType === "cm" ? "Community Manager" : "Dashboard"}
+                  {text(adminType === "competences" ? "Compétences" : adminType === "super_admin" ? "Super Admin" : adminType === "startups" ? "Startups" : adminType === "cm" ? "Community Manager" : "Dashboard")}
                 </p>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)}>
@@ -339,7 +344,7 @@ export default function AdminLayout({ children }) {
                       }`}
                     >
                       <item.icon className={`h-5 w-5 ${isActive ? item.color : ""}`} />
-                      <span>{item.label}</span>
+                      <span>{text(item.label)}</span>
                     </Link>
                   )
                 })}
@@ -366,7 +371,7 @@ export default function AdminLayout({ children }) {
                   className="flex-1"
                   onClick={() => setTheme(isDarkTheme ? "light" : "dark")}
                 >
-                  {isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                  {text(isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />)}
                 </Button>
                 <Button variant="outline" size="sm" className="flex-1" onClick={handleLogout}>
                   <LogOut className="h-4 w-4" />
@@ -379,6 +384,7 @@ export default function AdminLayout({ children }) {
 
       {/* Main Content */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="hidden shrink-0 justify-end border-b bg-white px-4 py-1.5 dark:bg-gray-950 lg:flex"><div className="rounded-lg bg-slate-950 p-0.5"><LanguageSwitcher /></div></div>
         {/* Header Mobile */}
         <header className="z-40 flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-950 lg:hidden">
           <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)}>
@@ -387,6 +393,7 @@ export default function AdminLayout({ children }) {
           <h1 className="text-lg font-bold bg-linear-to-r/srgb from-orange-500 to-purple-600 bg-clip-text text-transparent">
             ODC Admin
           </h1>
+          <div className="rounded-lg bg-slate-950 p-0.5"><LanguageSwitcher /></div>
           <Button variant="ghost" size="icon" onClick={handleLogout}>
             <LogOut className="h-5 w-5" />
           </Button>

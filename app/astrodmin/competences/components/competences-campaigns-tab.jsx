@@ -1,5 +1,8 @@
 "use client"
 
+
+import { useLocale } from "next-intl"
+import useAdminText from "@/components/i18n/use-admin-text"
 import TrainingName from "@/components/trainings/training-name"
 
 import { useEffect, useRef, useState } from "react"
@@ -45,10 +48,10 @@ function toDatetimeLocal(value) {
   return timestamp === null ? "" : new Date(timestamp).toISOString().slice(0, 16)
 }
 
-function formatDateTime(value) {
+function formatDateTime(value, locale = "fr") {
   const timestamp = parseCampaignDate(value)
   if (timestamp === null) return "-"
-  return new Date(timestamp).toLocaleString("fr-FR", {
+  return new Date(timestamp).toLocaleString(locale === "en" ? "en-GB" : "fr-FR", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Africa/Dakar",
@@ -56,6 +59,10 @@ function formatDateTime(value) {
 }
 
 export default function CompetencesCampaignsTab() {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   const catalog = useTrainingCatalog()
   const { candidatures } = useAdminApi()
   const [campaigns, setCampaigns] = useState([])
@@ -81,7 +88,7 @@ export default function CompetencesCampaignsTab() {
       const response = await candidatures.getCampaigns()
       setCampaigns(response.data || [])
     } catch (error) {
-      toast.error(error.message || "Impossible de charger les campagnes")
+      toast.error(adminText(error.message || "Impossible de charger les campagnes"))
     } finally {
       setLoading(false)
     }
@@ -133,10 +140,10 @@ export default function CompetencesCampaignsTab() {
       setSaving(true)
       if (editingId) {
         await candidatures.updateCampaign(editingId, formData)
-        toast.success("Campagne mise à jour")
+        toast.success(adminText("Campagne mise à jour"))
       } else {
         await candidatures.createCampaign(formData)
-        toast.success("Campagne créée")
+        toast.success(adminText("Campagne créée"))
       }
       resetForm()
       await fetchCampaigns()
@@ -151,18 +158,17 @@ export default function CompetencesCampaignsTab() {
     <div className="grid gap-6 xl:grid-cols-[minmax(320px,420px)_1fr]">
       <Card>
         <CardHeader>
-          <CardTitle>{editingId ? "Modifier la campagne" : "Créer une campagne"}</CardTitle>
+          <CardTitle>{(editingId ? adminText("Modifier la campagne") : adminText("Créer une campagne"))}</CardTitle>
           <CardDescription>
-            Les dates d’ouverture et de fermeture sont en heure de Dakar.
-          </CardDescription>
+            {adminText("Les dates d’ouverture et de fermeture sont en heure de Dakar.")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="space-y-4" onSubmit={handleSubmit}>
-            <Field id="campaign-title" inputRef={titleRef} label="Titre" value={formData.title} onChange={(value) => updateField("title", value)} />
-            <Field id="campaign-promotion" label="Promotion" value={formData.promotion} placeholder="Ex: Promotion 2026" onChange={(value) => updateField("promotion", value)} />
+            <Field id="campaign-title" inputRef={titleRef} label={adminText("Titre")} value={formData.title} onChange={(value) => updateField("title", value)} />
+            <Field id="campaign-promotion" label={adminText("Promotion")} value={formData.promotion} placeholder={adminText("Ex: Promotion 2026")} onChange={(value) => updateField("promotion", value)} />
 
             <div className="space-y-2">
-              <Label htmlFor="campaign-formation">Formation concernée</Label>
+              <Label htmlFor="campaign-formation">{adminText("Formation concernée")}</Label>
               <Select value={formData.formation} onValueChange={(value) => {
                 if (value) updateField("formation", value)
               }}>
@@ -171,48 +177,48 @@ export default function CompetencesCampaignsTab() {
                 </SelectTrigger>
                 <SelectContent>
                   {formationOptions.map((formation) => (
-                    <SelectItem key={formation.value} value={formation.value}>{formation.label}</SelectItem>
+                    <SelectItem key={formation.value} value={formation.value}>{adminText(formation.label)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id="campaign-opening" label="Ouverture" type="datetime-local" value={formData.startAt} onChange={(value) => updateField("startAt", value)} />
-              <Field id="campaign-closing" label="Fermeture" type="datetime-local" value={formData.endAt} onChange={(value) => updateField("endAt", value)} />
+              <Field id="campaign-opening" label={adminText("Ouverture")} type="datetime-local" value={formData.startAt} onChange={(value) => updateField("startAt", value)} />
+              <Field id="campaign-closing" label={adminText("Fermeture")} type="datetime-local" value={formData.endAt} onChange={(value) => updateField("endAt", value)} />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="campaign-status">Statut</Label>
+              <Label htmlFor="campaign-status">{adminText("Statut")}</Label>
               <Select value={formData.status} onValueChange={(value) => updateField("status", value)}>
                 <SelectTrigger id="campaign-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="draft">Brouillon</SelectItem>
-                  <SelectItem value="published">Publiée</SelectItem>
-                  <SelectItem value="archived">Archivée</SelectItem>
+                  <SelectItem value="draft">{adminText("Brouillon")}</SelectItem>
+                  <SelectItem value="published">{adminText("Publiée")}</SelectItem>
+                  <SelectItem value="archived">{adminText("Archivée")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="campaign-description">Message interne</Label>
+              <Label htmlFor="campaign-description">{adminText("Message interne")}</Label>
               <Textarea
                 id="campaign-description"
                 value={formData.description}
-                placeholder="Optionnel"
+                placeholder={adminText("Optionnel")}
                 onChange={(event) => updateField("description", event.target.value)}
               />
             </div>
 
             <div className="sticky bottom-0 z-10 space-y-2 border-t bg-card py-3">
-              {formError ? <p role="alert" className="text-sm text-destructive">{formError}</p> : null}
+              {(formError ? <p role="alert" className="text-sm text-destructive">{formError}</p> : null)}
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" disabled={saving}>
-                  {saving ? "Enregistrement…" : editingId ? "Enregistrer les modifications" : "Créer"}
+                  {(saving ? adminText("Enregistrement…") : editingId ? adminText("Enregistrer les modifications") : adminText("Créer"))}
                 </Button>
-                {editingId ? <Button type="button" variant="outline" disabled={saving} onClick={resetForm}>Annuler</Button> : null}
+                {editingId ? <Button type="button" variant="outline" disabled={saving} onClick={resetForm}>{adminText("Annuler")}</Button> : null}
               </div>
             </div>
           </form>
@@ -222,19 +228,17 @@ export default function CompetencesCampaignsTab() {
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle>Campagnes de candidature</CardTitle>
-            <CardDescription>Une campagne publiée et dans ses dates ouvre automatiquement les candidatures.</CardDescription>
+            <CardTitle>{adminText("Campagnes de candidature")}</CardTitle>
+            <CardDescription>{adminText("Une campagne publiée et dans ses dates ouvre automatiquement les candidatures.")}</CardDescription>
           </div>
           <Button variant="outline" onClick={fetchCampaigns} disabled={loading}>
             <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-            Actualiser
-          </Button>
+            {adminText("Actualiser")}</Button>
         </CardHeader>
         <CardContent className="space-y-3">
           {campaigns.length === 0 && !loading ? (
             <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
-              Aucune campagne créée pour le moment.
-            </div>
+              {adminText("Aucune campagne créée pour le moment.")}</div>
           ) : null}
 
           {campaigns.map((campaign) => (
@@ -242,23 +246,22 @@ export default function CompetencesCampaignsTab() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold">{campaign.title}</h3>
+                    <h3 className="font-semibold">{adminText(campaign.title)}</h3>
                     <Badge variant={campaign.isOpen ? "default" : "secondary"}>
-                      {LIFECYCLE_LABELS[campaign.lifecycleStatus] || campaign.lifecycleStatus}
+                      {adminText(LIFECYCLE_LABELS[campaign.lifecycleStatus]) || campaign.lifecycleStatus}
                     </Badge>
-                    <Badge variant="outline">{STATUS_LABELS[campaign.status] || campaign.status}</Badge>
+                    <Badge variant="outline">{adminText(STATUS_LABELS[campaign.status]) || campaign.status}</Badge>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    {campaign.promotion || "Promotion non renseignée"} · {campaign.formation === "all" ? "Toutes les formations" : <TrainingName value={campaign.formation} />}
+                    {campaign.promotion || adminText("Promotion non renseignée")} · {(campaign.formation === "all" ? adminText("Toutes les formations") : <TrainingName value={campaign.formation} />)}
                   </p>
                   <p className="flex items-center gap-2 text-sm text-muted-foreground">
                     <CalendarClock className="h-4 w-4" />
-                    {formatDateTime(campaign.startAt)} - {formatDateTime(campaign.endAt)}
+                    {formatDateTime(campaign.startAt, locale)} - {formatDateTime(campaign.endAt, locale)}
                   </p>
                 </div>
                 <Button variant="outline" size="sm" disabled={saving} onClick={() => editCampaign(campaign)}>
-                  Modifier
-                </Button>
+                  {adminText("Modifier")}</Button>
               </div>
             </div>
           ))}
@@ -269,15 +272,17 @@ export default function CompetencesCampaignsTab() {
 }
 
 function Field({ id, inputRef, label, value, onChange, type = "text", placeholder = "" }) {
+  const adminText = useAdminText()
+
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id}>{adminText(label)}</Label>
       <Input
         id={id}
         ref={inputRef}
         type={type}
         value={value}
-        placeholder={placeholder}
+        placeholder={adminText(placeholder)}
         onChange={(event) => onChange(event.target.value)}
       />
     </div>

@@ -1,4 +1,6 @@
 'use client';
+import useStartupText from "@/app/startups/use-startup-text"
+
 
 import React, { useState } from 'react';
 import Link from "@/components/ui/interactive-link"
@@ -81,16 +83,18 @@ const sonatelAdvantages = [
 ];
 
 export default function StartupLabPage() {
+  const text = useStartupText()
+
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
 
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-      <PublicPageHero eyebrow="De l'idée au projet" title="Startup Lab" image="/images/startupLabhome.jpeg"
-        description="Diriger une startup peut être l'une des expériences les plus enrichissantes de votre carrière personnelle et professionnelle. Ce n'est bien sûr pas facile, mais nous vous fournissons les outils, les ressources, les connaissances et le réseau de soutien nécessaires pour vous aider à bâtir une startup réussie.">
+      <PublicPageHero eyebrow={text("De l'idée au projet")} title={text("Startup Lab")} image="/images/startupLabhome.jpeg"
+        description={text("Diriger une startup peut être l'une des expériences les plus enrichissantes de votre carrière personnelle et professionnelle. Ce n'est bien sûr pas facile, mais nous vous fournissons les outils, les ressources, les connaissances et le réseau de soutien nécessaires pour vous aider à bâtir une startup réussie.")}>
               <Button asChild size="lg" className="bg-orange-1 hover:bg-orange-600 transition-colors duration-300">
                 <Link href="/candidatures/fermees">
-                   Rejoignez-nous <ArrowRight className="ml-2 h-5 w-5" />
+                   {text("Rejoignez-nous")}<ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
       </PublicPageHero>
@@ -101,30 +105,28 @@ export default function StartupLabPage() {
           <div className="grid gap-12 md:grid-cols-2 items-center">
             <div className="flex flex-col justify-center space-y-6">
               <h2 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
-                À propos du programme
-              </h2>
+                {text("À propos du programme")}</h2>
               <p className="text-xl text-gray-600 dark:text-gray-300">
-                L'objectif du Startup Lab est de créer un environnement où les entrepreneurs ont les outils nécessaires et le temps pour se concentrer sur leur idée, développer un prototype, un MVP, un business model et trouver un Produit Market Fit.
-              </p>
+                {text("L'objectif du Startup Lab est de créer un environnement où les entrepreneurs ont les outils nécessaires et le temps pour se concentrer sur leur idée, développer un prototype, un MVP, un business model et trouver un Produit Market Fit.")}</p>
               <div className="flex flex-wrap gap-6">
                 <div className="flex items-center space-x-3 bg-orange-50 dark:bg-orange-900/20 p-3 rounded-lg">
                   <Clock className="h-6 w-6 text-orange-1" />
-                  <span className="font-medium">9 mois</span>
+                  <span className="font-medium">{text("9 mois")}</span>
                 </div>
                 <div className="flex items-center space-x-3 bg-orange-50 dark:bg-orange-900/20 p-3 rounded-lg">
                   <Calendar className="h-6 w-6 text-orange-1" />
-                  <span className="font-medium">À Définir</span>
+                  <span className="font-medium">{text("À Définir")}</span>
                 </div>
                 <div className="flex items-center space-x-3 bg-orange-50 dark:bg-orange-900/20 p-3 rounded-lg">
                   <Users className="h-6 w-6 text-orange-1" />
-                  <span className="font-medium">À Définir</span>
+                  <span className="font-medium">{text("À Définir")}</span>
                 </div>
               </div>
             </div>
             <div className="relative h-[400px] w-full">
               <Image 
                 src="/images/startuplab.png" 
-                alt="Cycle de formation" 
+                alt={text("Cycle de formation")}
                 fill 
                 className="object-contain transform hover:scale-105 transition-transform duration-500"
                 priority
@@ -139,8 +141,7 @@ export default function StartupLabPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white mb-6">
-              Les avantages du Startup Lab
-            </h2>
+              {text("Les avantages du Startup Lab")}</h2>
           </div>
 
           <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto px-4">
@@ -155,13 +156,13 @@ export default function StartupLabPage() {
                       {benefit.icon}
                     </div>
                     <CardTitle className="text-xl group-hover:text-orange-1 transition-colors duration-300">
-                      {benefit.title}
+                      {text(benefit.title)}
                     </CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent>
                   <CardDescription className="text-base">
-                    {benefit.description}
+                    {text(benefit.description)}
                   </CardDescription>
                 </CardContent>
               </Card>
@@ -175,8 +176,7 @@ export default function StartupLabPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white mb-6">
-              Cadre de synergie
-            </h2>
+              {text("Cadre de synergie")}</h2>
           </div>
 
           <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto px-4">
@@ -190,11 +190,11 @@ export default function StartupLabPage() {
                     {advantage.icon}
                   </div>
                   <h3 className="text-xl font-semibold group-hover:text-orange-1 transition-colors duration-300">
-                    {advantage.title}
+                    {text(advantage.title)}
                   </h3>
                 </div>
                 <p className="text-gray-600 dark:text-gray-300">
-                  {advantage.description}
+                  {text(advantage.description)}
                 </p>
               </div>
             ))}
@@ -207,13 +207,13 @@ export default function StartupLabPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-              Cycle de formation
+              {text("Cycle de formation")}
             </h2>
           </div>
           <div className="mt-12 relative h-[400px] w-full max-w-4xl mx-auto">
             <Image 
               src="/images/startuplab.png" 
-              alt="Cycle de formation montrant l'accord de valeur de l'accompagnement, le prototypage et le product market fit" 
+              alt={text("Cycle de formation montrant l'accord de valeur de l'accompagnement, le prototypage et le product market fit")}
               fill 
               className="object-contain"
               priority
@@ -227,11 +227,10 @@ export default function StartupLabPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center mb-8">
             <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-              Porte Feuille startup Lab
-            </h2>
+              {text("Porte Feuille startup Lab")}</h2>
           </div>
 
-          <div className="max-w-3xl mx-auto" role="region" aria-label="Startups accompagnées" aria-roledescription="carrousel">
+          <div className="max-w-3xl mx-auto" role="region" aria-label={text("Startups accompagnées")} aria-roledescription="carrousel">
             <div className="overflow-hidden rounded-xl shadow-lg">
               <div className="flex transition-transform duration-500 ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${currentStoryIndex * 100}%)` }}>
                 {successStories.map((story, index) => (
@@ -240,16 +239,16 @@ export default function StartupLabPage() {
                       <div className="relative h-60">
                         <Image
                           src={story.image}
-                          alt={story.name}
+                          alt={text(story.name)}
                           fill
                           className="object-cover"
                         />
                       </div>
                       <div className="p-6 bg-white dark:bg-gray-900 flex flex-col justify-center">
-                        <h3 className="text-xl font-bold mb-2">{story.name}</h3>
-                        <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">{story.description}</p>
+                        <h3 className="text-xl font-bold mb-2">{text(story.name)}</h3>
+                        <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">{text(story.description)}</p>
                         <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded-lg">
-                          <p className="text-green-800 dark:text-green-200 text-sm">{story.achievement}</p>
+                          <p className="text-green-800 dark:text-green-200 text-sm">{text(story.achievement)}</p>
                         </div>
                       </div>
                     </div>
@@ -282,14 +281,13 @@ export default function StartupLabPage() {
       <section className="bg-linear-to-r/srgb from-orange-1 to-orange-600 py-20">
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center text-white">
-            <h2 className="text-4xl font-bold mb-6">Prêt à lancer votre startup ?</h2>
+            <h2 className="text-4xl font-bold mb-6">{text("Prêt à lancer votre startup ?")}</h2>
             <p className="text-xl mb-8">
-              Rejoignez le Startup Lab et bénéficiez de tous les avantages pour faire décoller votre projet
-            </p>
+              {text("Rejoignez le Startup Lab et bénéficiez de tous les avantages pour faire décoller votre projet")}</p>
             <div>
               <Button asChild size="lg" variant="secondary" className="bg-[#0F172A] text-[#F1F5F9] hover:bg-[#0F172A] hover:text-[#F1F5F9] transition-colors duration-300">
                 <Link href="/candidatures/fermees">
-                  Postuler maintenant <ArrowRight className="ml-2 h-5 w-5" />
+                  {text("Postuler maintenant")}<ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
             </div>

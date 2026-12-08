@@ -1,5 +1,9 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
+import { useLocale } from "next-intl"
+import { localizeInterviewQuestion } from "@/lib/interview-question-language"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { BookOpen, Building2, CalendarCheck, Check, ClipboardList, Clock, GraduationCap, Laptop, Mail, MapPin, Phone, Save, Shuffle, UserX, X } from "lucide-react"
 import { toast } from "sonner"
@@ -46,19 +50,21 @@ const CONFIRMATIONS = {
 }
 
 const yesNo = (value) => typeof value === "boolean" ? (value ? "Oui" : "Non") : null
-const formatDakarDateTime = (value) => {
+const formatDakarDateTime = (value, locale = "fr") => {
   if (!value) return null
   const date = new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ? value : `${value}Z`)
   if (Number.isNaN(date.getTime())) return null
-  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Dakar" }).format(date)
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Dakar" }).format(date)
 }
 
 function InfoRow({ icon: Icon, label, value }) {
+  const adminText = useAdminText()
+
   return (
     <div className="flex items-start gap-3 py-2">
       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <dt className="text-xs text-muted-foreground">{label}</dt>
+        <dt className="text-xs text-muted-foreground">{adminText(label)}</dt>
         <dd className="break-words text-sm font-medium">{value}</dd>
       </div>
     </div>
@@ -66,53 +72,59 @@ function InfoRow({ icon: Icon, label, value }) {
 }
 
 function InfoGroup({ title, rows }) {
+  const adminText = useAdminText()
+
   const visible = rows.filter((row) => row.value)
   if (!visible.length) return null
   return (
     <section className="space-y-1">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{adminText(title)}</h3>
       <dl className="divide-y">{visible.map((row) => <InfoRow key={row.label} {...row} />)}</dl>
     </section>
   )
 }
 
 function CandidateCard({ candidate, score, technicalScore, followUp, startsAt, minutes, appreciation, status }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   const nameParts = [candidate.first_name, candidate.last_name].filter(Boolean)
   const initials = nameParts.map((part) => Array.from(part)[0]).join("").toUpperCase() || "—"
   return (
-    <aside className="overflow-hidden rounded-xl border bg-card shadow-sm" aria-label="Fiche apprenant">
+    <aside className="overflow-hidden rounded-xl border bg-card shadow-sm" aria-label={adminText("Fiche apprenant")}>
       <div className="border-b bg-gradient-to-b from-orange-50 to-card px-5 pb-5 pt-6 text-center dark:from-orange-400/10">
         <Avatar className="mx-auto size-16 ring-4 ring-background">
           <AvatarFallback className="bg-orange-500 text-lg font-semibold text-white">{initials}</AvatarFallback>
         </Avatar>
-        <p className="mt-3 break-words text-lg font-semibold leading-tight">{nameParts.join(" ") || "Candidat"}</p>
-        {candidate.id ? <p className="mt-0.5 break-all font-mono text-[11px] text-muted-foreground">{candidate.id}</p> : null}
+        <p className="mt-3 break-words text-lg font-semibold leading-tight">{nameParts.join(" ") || adminText("Candidat")}</p>
+        {(candidate.id ? <p className="mt-0.5 break-all font-mono text-[11px] text-muted-foreground">{candidate.id}</p> : null)}
         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-          {candidate.desired_training ? <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-medium shadow-sm ring-1 ring-border"><TrainingName value={candidate.desired_training} /></span> : null}
-          {status ? <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_TONE[status] || "bg-muted text-muted-foreground"}`}>{QUESTIONNAIRE_STATUS[status] || status}</span> : null}
+          {(candidate.desired_training ? <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-medium shadow-sm ring-1 ring-border"><TrainingName value={candidate.desired_training} /></span> : null)}
+          {(status ? <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_TONE[status] || "bg-muted text-muted-foreground"}`}>{adminText(QUESTIONNAIRE_STATUS[status]) || status}</span> : null)}
         </div>
       </div>
 
       {technicalScore || score ? (
         <div className="grid grid-cols-2 divide-x border-b text-center">
           <div className="p-3">
-            <p className="text-xs text-muted-foreground">Technique{technicalScore?.provisional ? " (provisoire)" : ""}</p>
-            <p className="text-xl font-semibold tabular-nums">{technicalScore ? `${technicalScore.earned} / ${technicalScore.possible}` : "—"}</p>
+            <p className="text-xs text-muted-foreground">{adminText("Technique")}{(technicalScore?.provisional ? adminText(" (provisoire)") : adminText(""))}</p>
+            <p className="text-xl font-semibold tabular-nums">{(technicalScore ? `${technicalScore.earned} / ${technicalScore.possible}` : adminText("—"))}</p>
           </div>
           <div className="p-3">
-            <p className="text-xs text-muted-foreground">Score global</p>
-            <p className="text-xl font-semibold tabular-nums text-orange-600 dark:text-orange-400">{score ? `${score.global} / 100` : "—"}</p>
+            <p className="text-xs text-muted-foreground">{adminText("Score global")}</p>
+            <p className="text-xl font-semibold tabular-nums text-orange-600 dark:text-orange-400">{(score ? `${score.global} / 100` : adminText("—"))}</p>
           </div>
         </div>
       ) : null}
 
       <div className="space-y-5 p-5">
-        <InfoGroup title="Contact" rows={[
+        <InfoGroup title={adminText("Contact")} rows={[
           { icon: Mail, label: "E-mail", value: candidate.email },
           { icon: Phone, label: "Téléphone", value: candidate.phone },
           { icon: MapPin, label: "Région", value: candidate.region_of_residence },
         ]} />
-        <InfoGroup title="Parcours" rows={[
+        <InfoGroup title={adminText("Parcours")} rows={[
           { icon: GraduationCap, label: "Niveau d’études", value: educationLabel(candidate.education_level) },
           { icon: BookOpen, label: "Parcours / spécialité", value: candidate.speciality },
           { icon: Building2, label: "Structure actuelle", value: candidate.current_structure },
@@ -120,15 +132,15 @@ function CandidateCard({ candidate, score, technicalScore, followUp, startsAt, m
           { icon: CalendarCheck, label: "Disponible pour la formation", value: yesNo(candidate.available_for_10_months) },
           { icon: MapPin, label: "Site de formation", value: candidate.training_site_name },
         ]} />
-        <InfoGroup title="Entretien" rows={[
-          { icon: Clock, label: "Rendez-vous Teams", value: formatDakarDateTime(startsAt) && `${formatDakarDateTime(startsAt)}${minutes ? ` · ${minutes} min` : ""}` },
+        <InfoGroup title={adminText("Entretien")} rows={[
+          { icon: Clock, label: "Rendez-vous Teams", value: formatDakarDateTime(startsAt, locale) && `${formatDakarDateTime(startsAt, locale)}${minutes ? ` · ${minutes} min` : ""}` },
           ...(followUp ? followUp.fields.map(([label, value]) => ({ icon: ClipboardList, label, value })) : []),
         ]} />
         {followUp?.total > 0 ? (
           <div className="space-y-2 rounded-lg bg-muted/50 p-3">
-            <div className="flex justify-between text-sm"><span>Réponses enregistrées</span><span className="font-medium tabular-nums">{followUp.answered} / {followUp.total}</span></div>
-            <Progress aria-label="Réponses enregistrées" className="h-1.5" indicatorClassName="bg-orange-500" value={followUp.answered / followUp.total * 100} />
-            {followUp.qcm ? <p className="text-xs text-muted-foreground">{followUp.qcm.correct} correcte(s) · {followUp.qcm.incorrect} incorrecte(s) · {followUp.qcm.no_answer} « ne sait pas »</p> : null}
+            <div className="flex justify-between text-sm"><span>{adminText("Réponses enregistrées")}</span><span className="font-medium tabular-nums">{followUp.answered} / {followUp.total}</span></div>
+            <Progress aria-label={adminText("Réponses enregistrées")} className="h-1.5" indicatorClassName="bg-orange-500" value={followUp.answered / followUp.total * 100} />
+            {followUp.qcm ? <p className="text-xs text-muted-foreground">{followUp.qcm.correct} {adminText("correcte(s) ·")}{" "}{followUp.qcm.incorrect} {adminText("incorrecte(s) ·")}{" "}{followUp.qcm.no_answer} {adminText("« ne sait pas »")}</p> : null}
           </div>
         ) : null}
         {appreciation}
@@ -138,12 +150,15 @@ function CandidateCard({ candidate, score, technicalScore, followUp, startsAt, m
 }
 
 function Question({ question, answer, disabled, review, checking, checkFailed, onRetry, onChange, onCheck }) {
+  const adminText = useAdminText()
+  const displayedQuestion = localizeInterviewQuestion(question, useLocale())
+
   const id = `interview-question-${question.id}`
   const multiple = Boolean(question.multiple)
   const chosen = multiple && Array.isArray(answer) ? answer : []
   const isChecked = (value) => (multiple && value !== "aucune" ? chosen.includes(value) : answer === value)
   const expectedLetters = review?.expected_option ? review.expected_option.split("") : []
-  const expected = expectedLetters.map((letter) => `${letter}. ${question.options["ABCD".indexOf(letter)]}`).join(" · ")
+  const expected = expectedLetters.map((letter) => `${letter}. ${displayedQuestion.options["ABCD".indexOf(letter)]}`).join(" · ")
   const answeredClass = question.options.length ? (Array.isArray(answer) ? answer.length > 0 : Boolean(answer)) : answer?.points != null
   const toggle = (value) => {
     if (!multiple || value === "aucune") return onChange(value)
@@ -155,17 +170,18 @@ function Question({ question, answer, disabled, review, checking, checkFailed, o
       className={cn("scroll-mt-3 rounded-xl border bg-card p-4 shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 sm:p-5",
         answeredClass && !review && "border-orange-200 dark:border-orange-900")}>
       <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
-        <span className="rounded-md bg-muted px-2 py-0.5 font-semibold">Question {question.id}</span>
-        <span className="text-muted-foreground">{question.topic}</span>
-        {multiple ? <span className="rounded-md bg-sky-100 px-2 py-0.5 font-medium text-sky-800 dark:bg-sky-400/15 dark:text-sky-300">Plusieurs réponses possibles</span> : null}
-        <span className="ml-auto rounded-md bg-orange-100 px-2 py-0.5 font-medium text-orange-800 dark:bg-orange-400/15 dark:text-orange-300">{question.points} pt{question.points > 1 ? "s" : ""}</span>
+        <span className="rounded-md bg-muted px-2 py-0.5 font-semibold">{adminText("Question")}{" "}{question.id}</span>
+        <span className="text-muted-foreground">{displayedQuestion.topic}</span>
+        {multiple ? <span className="rounded-md bg-sky-100 px-2 py-0.5 font-medium text-sky-800 dark:bg-sky-400/15 dark:text-sky-300">{adminText("Plusieurs réponses possibles")}</span> : null}
+        <span className="ml-auto rounded-md bg-orange-100 px-2 py-0.5 font-medium text-orange-800 dark:bg-orange-400/15 dark:text-orange-300">{question.points} {adminText("pt")}{(question.points > 1 ? adminText("s") : adminText(""))}</span>
       </div>
-      <legend className="sr-only">Question {question.id}</legend>
-      <p className="mb-4 text-base font-semibold leading-snug">{question.prompt}</p>
+      <legend className="sr-only">{adminText("Question")}{" "}{question.id}</legend>
+      <p className="mb-4 text-base font-semibold leading-snug">{displayedQuestion.prompt}</p>
+      {displayedQuestion.translationUnavailable ? <p className="mb-3 text-xs text-muted-foreground" role="status">{adminText("Traduction anglaise indisponible : cette question est affichée en français.")}</p> : null}
       {question.options.length ? (
         <div className="space-y-3">
           <div className="grid gap-2 sm:grid-cols-2">
-            {[...question.options, "Ne sait pas / Aucune réponse"].map((label, index) => {
+            {[...displayedQuestion.options, "Ne sait pas / Aucune réponse"].map((label, index) => {
               const isNone = index === question.options.length
               const value = isNone ? "aucune" : "ABCD"[index]
               const checked = isChecked(value)
@@ -193,28 +209,28 @@ function Question({ question, answer, disabled, review, checking, checkFailed, o
                     correct && "border-emerald-500 bg-emerald-500 text-white",
                     wrong && "border-red-500 bg-red-500 text-white",
                   )}>
-                    {correct ? <Check className="size-3.5" /> : wrong ? <X className="size-3.5" /> : isNone ? "?" : value}
+                    {(correct ? <Check className="size-3.5" /> : wrong ? <X className="size-3.5" /> : isNone ? adminText("?") : value)}
                   </span>
-                  <span className="min-w-0 flex-1 break-words">{label}</span>
+                  <span className="min-w-0 flex-1 break-words">{isNone ? adminText(label) : label}</span>
                 </label>
               )
             })}
           </div>
           {multiple && !review && !disabled && chosen.length && onCheck ? (
             <div className="flex justify-end">
-              <Button type="button" size="sm" variant="outline" onClick={onCheck} disabled={checking}><Check aria-hidden="true" />Corriger cette réponse</Button>
+              <Button type="button" size="sm" variant="outline" onClick={onCheck} disabled={checking}><Check aria-hidden="true" />{adminText("Corriger cette réponse")}</Button>
             </div>
           ) : null}
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
           <div className="space-y-1.5">
-            <Label htmlFor={`${id}-points`}>Note / {question.points}</Label>
+            <Label htmlFor={`${id}-points`}>{adminText("Note /")}{" "}{question.points}</Label>
             <Input id={`${id}-points`} type="number" min={0} max={question.points} step={0.01} value={answer?.points ?? ""}
               onChange={(event) => onChange({ ...answer, points: event.target.value === "" ? null : Number(event.target.value) })} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor={`${id}-comment`}>Réponse ou appréciation</Label>
+            <Label htmlFor={`${id}-comment`}>{adminText("Réponse ou appréciation")}</Label>
             <Textarea id={`${id}-comment`} rows={2} maxLength={3000} value={answer?.comment || ""}
               onChange={(event) => onChange({ points: null, ...answer, comment: event.target.value })} />
           </div>
@@ -226,18 +242,22 @@ function Question({ question, answer, disabled, review, checking, checkFailed, o
             review.outcome === "correct" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300"
               : review.outcome === "incorrect" ? "bg-red-100 text-red-800 dark:bg-red-400/15 dark:text-red-300"
                 : "bg-muted text-muted-foreground")}>
-            {REVIEW_STATUS[review.outcome]}{review.points != null ? ` · ${review.points} / ${question.points} pt(s)` : ""}
+            {adminText(REVIEW_STATUS[review.outcome])}{(review.points != null ? adminText(" · {value0} / {value1} pt(s)", { value0: review.points, value1: question.points }) : adminText(""))}
           </span>
-          {expected && review.outcome !== "correct" ? <span className="break-words text-muted-foreground">{expectedLetters.length > 1 ? "Bonnes réponses" : "Bonne réponse"} : <strong className="font-medium text-foreground">{expected}</strong></span> : null}
+          {expected && review.outcome !== "correct" ? <span className="break-words text-muted-foreground">{(expectedLetters.length > 1 ? adminText("Bonnes réponses") : adminText("Bonne réponse"))} : <strong className="font-medium text-foreground">{expected}</strong></span> : null}
         </div>
       ) : null}
-      {checking ? <p role="status" className="mt-2 text-xs text-muted-foreground">Vérification de la réponse…</p> : null}
-      {checkFailed ? <Button type="button" size="sm" variant="outline" className="mt-2" onClick={onRetry}>Réessayer la correction</Button> : null}
+      {checking ? <p role="status" className="mt-2 text-xs text-muted-foreground">{adminText("Vérification de la réponse…")}</p> : null}
+      {checkFailed ? <Button type="button" size="sm" variant="outline" className="mt-2" onClick={onRetry}>{adminText("Réessayer la correction")}</Button> : null}
     </fieldset>
   )
 }
 
 export default function InterviewQuestionnaire({ evaluation, readOnly = false, adminMode = false, allowReopen = false, onSaved }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   const { interviews } = useAdminApi()
   const [questionnaire, setQuestionnaire] = useState(null)
   const [profile, setProfile] = useState("")
@@ -306,7 +326,7 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
     }).catch((failure) => {
       if (draftRef.current === draft && sequence === draft.sequence && draft.saved < sequence) {
         if (mounted.current) setDraftStatus(`Brouillon non enregistré. ${failure.message}`)
-        else toast.error("Les dernières modifications du brouillon n’ont pas été enregistrées.")
+        else toast.error(adminText("Les dernières modifications du brouillon n’ont pas été enregistrées."))
       }
       return false
     }).finally(() => {
@@ -316,7 +336,7 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
     draft.inFlight = { sequence, promise }
     pendingDrafts.set(evaluationId, promise)
     return promise
-  }, [evaluationId, interviews])
+  }, [evaluationId, interviews, adminText])
 
   function stageDraft(changes) {
     const draft = draftRef.current
@@ -439,7 +459,7 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
       ["Statut", QUESTIONNAIRE_STATUS[questionnaire?.status] || evaluation.interview_status],
       ["Validateur", review?.reviewer || evaluation.validator],
       ["Convocation", evaluation.invitation_status],
-      ["Dernière saisie", formatDakarDateTime(review?.saved_at)],
+      ["Dernière saisie", formatDakarDateTime(review?.saved_at, locale)],
     ],
     answered, total: questions.length, qcm,
   } : null
@@ -449,15 +469,15 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
       <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto p-4 sm:p-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
         <div className="min-w-0 space-y-4 lg:overflow-y-auto lg:pr-1">
           {error ? <div role="alert" className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-            <span className="mr-auto">{error}</span><Button type="button" size="sm" variant="outline" onClick={() => setReload(reload + 1)}>Recharger la fiche</Button>
+            <span className="mr-auto">{adminText(error)}</span><Button type="button" size="sm" variant="outline" onClick={() => setReload(reload + 1)}>{adminText("Recharger la fiche")}</Button>
           </div> : null}
-          {notice ? <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-800 dark:text-emerald-300">{notice}</p> : null}
-          {locked ? <p role="status" className="rounded-lg border bg-muted/50 p-3 text-sm text-muted-foreground">La campagne est archivée : cette fiche est consultable en lecture seule.</p> : null}
-          {adminMode && questionnaire && !closed ? <p className="rounded-lg border border-sky-300/50 bg-sky-50 p-3 text-sm text-sky-900 dark:border-sky-800 dark:bg-sky-400/10 dark:text-sky-200">Vous modifiez cette fiche en tant qu’administrateur. Votre nom sera enregistré comme auteur de la saisie.</p> : null}
-          {!evaluationId ? <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">Aucun questionnaire n’est disponible pour ce candidat.</p> : null}
+          {(notice ? <p role="status" className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-800 dark:text-emerald-300">{notice}</p> : null)}
+          {locked ? <p role="status" className="rounded-lg border bg-muted/50 p-3 text-sm text-muted-foreground">{adminText("La campagne est archivée : cette fiche est consultable en lecture seule.")}</p> : null}
+          {adminMode && questionnaire && !closed ? <p className="rounded-lg border border-sky-300/50 bg-sky-50 p-3 text-sm text-sky-900 dark:border-sky-800 dark:bg-sky-400/10 dark:text-sky-200">{adminText("Vous modifiez cette fiche en tant qu’administrateur. Votre nom sera enregistré comme auteur de la saisie.")}</p> : null}
+          {!evaluationId ? <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">{adminText("Aucun questionnaire n’est disponible pour ce candidat.")}</p> : null}
           {evaluationId && !questionnaire && !error ? (
             <div role="status" className="space-y-3">
-              <span className="sr-only">Chargement du questionnaire…</span>
+              <span className="sr-only">{adminText("Chargement du questionnaire…")}</span>
               <Skeleton className="h-24 w-full rounded-xl" /><Skeleton className="h-40 w-full rounded-xl" /><Skeleton className="h-40 w-full rounded-xl" />
             </div>
           ) : null}
@@ -469,15 +489,15 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted"><Laptop className="size-4 text-muted-foreground" aria-hidden="true" /></span>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold">
-                      {(questionnaire.profile || questionnaire.declared_profile) === "avec" ? "A déjà fait de l’informatique" : "N’a jamais fait d’informatique"}
+                      {((questionnaire.profile || questionnaire.declared_profile) === "avec" ? adminText("A déjà fait de l’informatique") : adminText("N’a jamais fait d’informatique"))}
                     </p>
-                    <p className="text-xs text-muted-foreground">Réponse donnée à l’inscription : elle détermine les questions techniques.</p>
+                    <p className="text-xs text-muted-foreground">{adminText("Réponse donnée à l’inscription : elle détermine les questions techniques.")}</p>
                   </div>
                 </div>
               ) : (
               <fieldset disabled={Boolean(questionnaire.profile) || readOnly || busy}>
-                <legend className="text-sm font-semibold">Le candidat a-t-il déjà fait de l’informatique ?</legend>
-                <p className="mt-0.5 text-xs text-muted-foreground">Ce choix détermine la banque de questions techniques.</p>
+                <legend className="text-sm font-semibold">{adminText("Le candidat a-t-il déjà fait de l’informatique ?")}</legend>
+                <p className="mt-0.5 text-xs text-muted-foreground">{adminText("Ce choix détermine la banque de questions techniques.")}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {PROFILES.map(({ value, label }) => {
                     const checked = (questionnaire.profile || profile) === value
@@ -487,7 +507,7 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
                         checked ? "border-orange-500 bg-orange-50 text-orange-800 dark:bg-orange-400/10 dark:text-orange-200" : "hover:bg-muted/50",
                       )}>
                         <input className="sr-only" type="radio" name="interview-computer-profile" value={value} checked={checked} onChange={() => setProfile(value)} />
-                        {checked ? <Check className="size-4" aria-hidden="true" /> : null}{label}
+                        {(checked ? <Check className="size-4" aria-hidden="true" /> : null)}{adminText(label)}
                       </label>
                     )
                   })}
@@ -496,27 +516,26 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
               )}
               {!readOnly && !questions.length && !closed ? (
                 <Button type="button" className="mt-4 w-full" onClick={() => submit("generate")} disabled={!(profile || questionnaire.declared_profile) || busy}>
-                  <Shuffle aria-hidden="true" />Générer le questionnaire
-                </Button>
+                  <Shuffle aria-hidden="true" />{adminText("Générer le questionnaire")}</Button>
               ) : null}
             </section>
           ) : null}
-          {questionnaire && readOnly && !questions.length && !closed ? <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">Le questionnaire n’a pas encore été généré.</p> : null}
+          {questionnaire && readOnly && !questions.length && !closed ? <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">{adminText("Le questionnaire n’a pas encore été généré.")}</p> : null}
 
           {questions.length ? (
             <Tabs value={sectionKey} onValueChange={setSectionKey} className="space-y-4">
               <div className="sticky top-0 z-10 space-y-3 rounded-xl border bg-card p-3 shadow-sm">
                 <div className="flex items-center gap-3 text-sm">
-                  <span className="font-medium">Progression</span>
-                  <Progress aria-label="Progression du questionnaire" className="h-2 flex-1" indicatorClassName="bg-orange-500" value={progressValue} />
+                  <span className="font-medium">{adminText("Progression")}</span>
+                  <Progress aria-label={adminText("Progression du questionnaire")} className="h-2 flex-1" indicatorClassName="bg-orange-500" value={progressValue} />
                   <span className="font-semibold tabular-nums" aria-live="polite">{answered}/{questions.length}</span>
                 </div>
-                <TabsList className="grid h-auto w-full grid-cols-3 gap-1 bg-muted/60 p-1" aria-label="Parties du questionnaire">
+                <TabsList className="grid h-auto w-full grid-cols-3 gap-1 bg-muted/60 p-1" aria-label={adminText("Parties du questionnaire")}>
                   {sections.map((section) => {
                     const complete = section.items.length > 0 && section.answered === section.items.length
                     return (
                       <TabsTrigger key={section.key} value={section.key} className="flex h-auto items-center justify-center gap-1.5 whitespace-normal px-2 py-2 text-xs data-[state=active]:text-orange-700 sm:text-sm dark:data-[state=active]:text-orange-300">
-                        <span>{section.key === "social" ? "Situation sociale" : section.label}</span>
+                        <span>{(section.key === "social" ? adminText("Situation sociale") : section.label)}</span>
                         <span className={cn("rounded-full px-1.5 text-[11px] tabular-nums", complete ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300" : "bg-background text-muted-foreground")}>
                           {section.answered}/{section.items.length}
                         </span>
@@ -526,8 +545,8 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
                 </TabsList>
               </div>
               {sections.map((section) => <TabsContent key={section.key} value={section.key} className="mt-0 space-y-3">
-                {score ? <p className="text-right text-sm text-muted-foreground">Note de la partie : <strong className="text-foreground">{score[section.key]} / {sectionMaximum(questionnaire, section.key)}</strong></p> : null}
-                {!section.items.length ? <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">Aucune question dans cette partie.</p> : null}
+                {score ? <p className="text-right text-sm text-muted-foreground">{adminText("Note de la partie :")}{" "}<strong className="text-foreground">{score[section.key]} / {sectionMaximum(questionnaire, section.key)}</strong></p> : null}
+                {!section.items.length ? <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">{adminText("Aucune question dans cette partie.")}</p> : null}
                 {section.items.map((question) => {
                   const answer = answers[question.id]
                   const mark = visibleFeedback[question.id]
@@ -553,11 +572,11 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
           <CandidateCard candidate={evaluation.candidate_snapshot || {}} score={score} technicalScore={technicalScore} followUp={followUp}
             status={questionnaire?.status} startsAt={evaluation.scheduled_at || evaluation.slot_start_at} minutes={evaluation.scheduled_minutes} appreciation={questions.length ? <div className="space-y-2 border-t pt-4">
               {closed || readOnly ? <>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Appréciation générale</h3>
-                <p className="whitespace-pre-wrap break-words text-sm">{comment || <span className="text-muted-foreground">Aucune appréciation enregistrée.</span>}</p>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{adminText("Appréciation générale")}</h3>
+                <p className="whitespace-pre-wrap break-words text-sm">{comment || <span className="text-muted-foreground">{adminText("Aucune appréciation enregistrée.")}</span>}</p>
               </> : <>
-                <Label htmlFor="interview-overall-comment" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Appréciation générale</Label>
-                <Textarea id="interview-overall-comment" rows={4} maxLength={3000} value={comment} disabled={busy} placeholder="Points forts, points d’attention, impression générale…" onChange={(event) => {
+                <Label htmlFor="interview-overall-comment" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{adminText("Appréciation générale")}</Label>
+                <Textarea id="interview-overall-comment" rows={4} maxLength={3000} value={comment} disabled={busy} placeholder={adminText("Points forts, points d’attention, impression générale…")} onChange={(event) => {
                   const value = event.target.value
                   setComment(value)
                   stageDraft({ comment: value })
@@ -569,25 +588,25 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
       {questionnaire && !closed && !readOnly ? <div className="flex shrink-0 flex-wrap items-center gap-3 border-t bg-background px-4 py-3 sm:px-5">
         <div className="mr-auto min-w-0 space-y-0.5 text-sm" role="status">
           {questions.length ? (nextQuestion ? <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
-            <span><strong className="text-foreground">{missingQuestions.length}</strong> question(s) à compléter</span>
+            <span><strong className="text-foreground">{missingQuestions.length}</strong> {adminText("question(s) à compléter")}</span>
             <Button type="button" variant="link" size="sm" className="h-auto p-0 text-orange-700 dark:text-orange-300" onClick={() => {
               setSectionKey(nextQuestion.section)
               setFocusQuestion(nextQuestion.id)
-            }}>Aller à la question {nextQuestion.id} →</Button>
-          </p> : <p className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300"><Check className="size-4" aria-hidden="true" />Prêt à être validé</p>) : null}
-          {draftStatus ? <p className={cn("text-xs", draftStatus.startsWith("Brouillon non enregistré") ? "text-destructive" : "text-muted-foreground")}>{draftStatus}</p> : null}
+            }}>{adminText("Aller à la question")}{" "}{nextQuestion.id} →</Button>
+          </p> : <p className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300"><Check className="size-4" aria-hidden="true" />{adminText("Prêt à être validé")}</p>) : null}
+          {(draftStatus ? <p className={cn("text-xs", draftStatus.startsWith("Brouillon non enregistré") ? "text-destructive" : "text-muted-foreground")}>{draftStatus}</p> : null)}
         </div>
         <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="ghost" className="text-muted-foreground" disabled={busy} onClick={() => setConfirmation("absent")}><UserX aria-hidden="true" />Absent</Button>
+          <Button type="button" variant="ghost" className="text-muted-foreground" disabled={busy} onClick={() => setConfirmation("absent")}><UserX aria-hidden="true" />{adminText("Absent")}</Button>
           {questions.length ? <>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => submit("draft")}><Save aria-hidden="true" />Enregistrer</Button>
-            <Button type="button" disabled={busy || answered !== questions.length} onClick={() => setConfirmation("validate")}><Check aria-hidden="true" />Valider l’entretien</Button>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => submit("draft")}><Save aria-hidden="true" />{adminText("Enregistrer")}</Button>
+            <Button type="button" disabled={busy || answered !== questions.length} onClick={() => setConfirmation("validate")}><Check aria-hidden="true" />{adminText("Valider l’entretien")}</Button>
           </> : null}
         </div>
       </div> : null}
       {(readOnly || adminMode) && allowReopen && closed && !locked && evaluation.final_status === "en_attente" ? (
         <div className="flex shrink-0 justify-end border-t bg-background px-4 py-3 sm:px-5">
-          <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmation("reopen")}>Rouvrir l’évaluation</Button>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmation("reopen")}>{adminText("Rouvrir l’évaluation")}</Button>
         </div>
       ) : null}
       <AlertDialog open={Boolean(confirmation)} onOpenChange={(open) => { if (!open) setConfirmation("") }}>
@@ -599,14 +618,14 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
           {confirmation === "validate" ? (
             <dl className="grid grid-cols-3 gap-2 rounded-lg bg-muted/50 p-3 text-center text-sm">
               {sections.map((section) => <div key={section.key}>
-                <dt className="text-xs text-muted-foreground">{section.key === "social" ? "Social" : section.label}</dt>
+                <dt className="text-xs text-muted-foreground">{(section.key === "social" ? adminText("Social") : section.label)}</dt>
                 <dd className="font-semibold tabular-nums">{section.answered}/{section.items.length}</dd>
               </div>)}
             </dl>
           ) : null}
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={() => submit(confirmation)}>Confirmer</AlertDialogAction>
+            <AlertDialogCancel>{adminText("Annuler")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => submit(confirmation)}>{adminText("Confirmer")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

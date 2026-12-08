@@ -1,3 +1,6 @@
+"use client"
+
+import useSecondaryText from "@/components/i18n/use-secondary-text"
 // app/faq/page.tsx
 import { ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -27,6 +30,8 @@ const faqs = [
 ]
 
 export default function FAQPage() {
+  const text = useSecondaryText()
+
   return (
     <div className="container mx-auto px-4 py-16">
       <div className="max-w-4xl mx-auto">
@@ -36,8 +41,7 @@ export default function FAQPage() {
             FAQ
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300">
-            Trouvez rapidement les réponses à vos questions les plus fréquentes
-          </p>
+            {text("Trouvez rapidement les réponses à vos questions les plus fréquentes")}</p>
         </div>
 
         {/* Liste des FAQ */}
@@ -50,14 +54,14 @@ export default function FAQPage() {
               <details className="group">
                 <summary className="flex items-center justify-between p-6 cursor-pointer">
                   <h2 className="text-lg font-medium text-gray-900 dark:text-white">
-                    {faq.question}
+                    {text(faq.question)}
                   </h2>
                   <div className="ml-4 shrink-0 text-orange-500 group-open:rotate-90 transition-transform">
                     <ChevronRight className="h-5 w-5" />
                   </div>
                 </summary>
                 <div className="px-6 pb-6 pt-0 text-gray-600 dark:text-gray-300">
-                  {faq.answer}
+                  {text(faq.answer)}
                 </div>
               </details>
             </div>
@@ -67,12 +71,10 @@ export default function FAQPage() {
         {/* CTA */}
         <div className="mt-16 text-center">
           <p className="text-lg mb-6">
-            Vous ne trouvez pas la réponse à votre question ?
-          </p>
+            {text("Vous ne trouvez pas la réponse à votre question ?")}</p>
           <Button asChild size="lg">
             <Link href="/contact">
-              Contactez notre équipe
-            </Link>
+              {text("Contactez notre équipe")}</Link>
           </Button>
         </div>
       </div>

@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useState } from "react"
 import { Download, UserPlus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -55,6 +57,8 @@ async function readValidators(file) {
 }
 
 export function ValidatorImport({ formation, importValidators, disabled, onImported, defaultRole = "validator", label = "Importer des validateurs" }) {
+  const adminText = useAdminText()
+
   const [rows, setRows] = useState(null)
   const [plan, setPlan] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -100,20 +104,19 @@ export function ValidatorImport({ formation, importValidators, disabled, onImpor
       <div className="flex flex-wrap items-center gap-2">
         <Button asChild variant="outline" size="sm" disabled={disabled || busy}>
           <label htmlFor="validators-excel" className={cn("cursor-pointer", (disabled || busy) && "pointer-events-none opacity-60")}>
-            <UserPlus aria-hidden="true" />{busy && !plan ? "Lecture…" : label}
+            <UserPlus aria-hidden="true" />{(busy && !plan ? adminText("Lecture…") : label)}
             <input id="validators-excel" type="file" accept=".xlsx" className="sr-only" onChange={selectFile} disabled={disabled || busy} />
           </label>
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={() => downloadValidatorTemplate().catch((failure) => setError(failure.message))}>
-          <Download aria-hidden="true" />Modèle
-        </Button>
+          <Download aria-hidden="true" />{adminText("Modèle")}</Button>
       </div>
-      {error && !plan ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+      {error && !plan ? <p role="alert" className="text-sm text-destructive">{adminText(error)}</p> : null}
       <Dialog open={Boolean(plan)} onOpenChange={(open) => { if (!open && !busy) setPlan(null) }}>
         <DialogContent className="flex max-h-[85dvh] flex-col gap-0 p-0 sm:max-w-2xl">
           <DialogHeader className="border-b px-5 py-4 pr-12">
-            <DialogTitle>{label}</DialogTitle>
-            <DialogDescription>Colonne « Rôle » : validateur, coach ou « validateur et coach » (vide = {ROLE_LABELS[defaultRole].toLowerCase()}). Les nouveaux comptes reçoivent leurs identifiants par e-mail. Rien n’est créé avant votre confirmation.</DialogDescription>
+            <DialogTitle>{adminText(label)}</DialogTitle>
+            <DialogDescription>{adminText("Colonne « Rôle » : validateur, coach ou « validateur et coach » (vide =")}{" "}{ROLE_LABELS[defaultRole].toLowerCase()}{adminText("). Les nouveaux comptes reçoivent leurs identifiants par e-mail. Rien n’est créé avant votre confirmation.")}</DialogDescription>
           </DialogHeader>
           <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
             {plan?.map((row) => {
@@ -122,19 +125,19 @@ export function ValidatorImport({ formation, importValidators, disabled, onImpor
                 <li key={row.index} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 text-sm">
                   <span className="min-w-0 flex-1">
                     <span className="font-medium">{[row.first_name, row.last_name].filter(Boolean).join(" ") || "—"}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{row.email || "Adresse manquante"} · {row.message}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{row.email || adminText("Adresse manquante")} · {adminText(row.message)}</span>
                   </span>
-                  {row.roles?.length ? <span className="text-xs text-muted-foreground">{row.roles.map((role) => ROLE_LABELS[role] || role).join(" + ")}</span> : null}
+                  {(row.roles?.length ? <span className="text-xs text-muted-foreground">{row.roles.map((role) => ROLE_LABELS[role] || role).join(" + ")}</span> : null)}
                   <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", tone)}>{actionLabel}</span>
                 </li>
               )
             })}
           </ul>
-          {error ? <p role="alert" className="border-t px-5 py-2 text-sm text-destructive">{error}</p> : null}
+          {error ? <p role="alert" className="border-t px-5 py-2 text-sm text-destructive">{adminText(error)}</p> : null}
           <DialogFooter className="border-t px-5 py-3">
-            <Button type="button" variant="outline" onClick={() => setPlan(null)} disabled={busy}>Annuler</Button>
+            <Button type="button" variant="outline" onClick={() => setPlan(null)} disabled={busy}>{adminText("Annuler")}</Button>
             <Button type="button" onClick={confirm} disabled={busy || !useful}>
-              {busy ? "Import…" : `Importer ${useful} membre(s)`}
+              {(busy ? adminText("Import…") : adminText("Importer {value0} membre(s)", { value0: useful }))}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -144,6 +147,8 @@ export function ValidatorImport({ formation, importValidators, disabled, onImpor
 }
 
 export function TeamsLinkDialog({ validator, onClose, onSave }) {
+  const adminText = useAdminText()
+
   const [url, setUrl] = useState("")
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
@@ -171,18 +176,18 @@ export function TeamsLinkDialog({ validator, onClose, onSave }) {
       <DialogContent className="sm:max-w-lg">
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Lien Teams · {validator?.name}</DialogTitle>
-            <DialogDescription>Modifiable tant qu’aucune convocation de ce validateur n’est partie.</DialogDescription>
+            <DialogTitle>{adminText("Lien Teams ·")}{" "}{validator?.name}</DialogTitle>
+            <DialogDescription>{adminText("Modifiable tant qu’aucune convocation de ce validateur n’est partie.")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="validator-teams-url">Lien de réunion Microsoft Teams</Label>
-            <Input id="validator-teams-url" type="url" required value={url} placeholder="https://teams.microsoft.com/l/meetup-join/…"
+            <Label htmlFor="validator-teams-url">{adminText("Lien de réunion Microsoft Teams")}</Label>
+            <Input id="validator-teams-url" type="url" required value={url} placeholder={adminText("https://teams.microsoft.com/l/meetup-join/…")}
               onChange={(event) => setUrl(event.target.value)} disabled={saving} />
           </div>
-          {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p> : null}
+          {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{adminText(error)}</p> : null}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Annuler</Button>
-            <Button type="submit" disabled={saving || !url.trim() || url.trim() === validator?.teams_url}>{saving ? "Enregistrement…" : "Enregistrer"}</Button>
+            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>{adminText("Annuler")}</Button>
+            <Button type="submit" disabled={saving || !url.trim() || url.trim() === validator?.teams_url}>{(saving ? adminText("Enregistrement…") : adminText("Enregistrer"))}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

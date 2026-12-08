@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -32,17 +34,34 @@ export default function PortalSimpleContentDialog({
   onFieldChange,
   onSubmit,
 }) {
+  const adminText = useAdminText()
+  const changeEnglish = (field, value) => onFieldChange("translations", {
+    ...formData.translations, en: { ...formData.translations?.en, [field]: value },
+  })
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{adminText(title)}</DialogTitle>
+          <DialogDescription>{adminText(description)}</DialogDescription>
         </DialogHeader>
 
         <form className="space-y-4" onSubmit={onSubmit}>
+          <fieldset className="space-y-3 rounded-lg border p-4">
+            <legend className="px-2 text-sm font-medium">{adminText("Version anglaise (facultative)")}</legend>
+            <div className="space-y-2"><Label htmlFor="portal-content-title-en">{adminText("Titre en anglais")}</Label>
+              <Input id="portal-content-title-en" lang="en" maxLength={180} value={formData.translations?.en?.title || ""} onChange={(event) => changeEnglish("title", event.target.value)} />
+            </div>
+            <div className="space-y-2"><Label htmlFor="portal-content-summary-en">{adminText("Texte en anglais")}</Label>
+              <Textarea id="portal-content-summary-en" lang="en" maxLength={280} value={formData.translations?.en?.summary || ""} onChange={(event) => changeEnglish("summary", event.target.value)} />
+            </div>
+            {showButtonFields ? <div className="space-y-2"><Label htmlFor="portal-content-button-en">{adminText("Texte du bouton en anglais")}</Label>
+              <Input id="portal-content-button-en" lang="en" maxLength={180} value={formData.translations?.en?.linkLabel || ""} onChange={(event) => changeEnglish("linkLabel", event.target.value)} />
+            </div> : null}
+          </fieldset>
           <div className="space-y-2">
-            <Label>Titre</Label>
+            <Label>{adminText("Titre")}</Label>
             <Input
               value={formData.title}
               onChange={(event) => onFieldChange("title", event.target.value)}
@@ -50,18 +69,18 @@ export default function PortalSimpleContentDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Texte</Label>
+            <Label>{adminText("Texte")}</Label>
             <Textarea
               className="min-h-28"
               value={formData.summary}
               onChange={(event) => onFieldChange("summary", event.target.value)}
-              placeholder="Écrivez le message visible par les visiteurs."
+              placeholder={adminText("Écrivez le message visible par les visiteurs.")}
             />
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label>Afficher à partir du</Label>
+              <Label>{adminText("Afficher à partir du")}</Label>
               <Input
                 type="datetime-local"
                 value={formData.startsAt}
@@ -69,7 +88,7 @@ export default function PortalSimpleContentDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label>Afficher jusqu'au</Label>
+              <Label>{adminText("Afficher jusqu'au")}</Label>
               <Input
                 type="datetime-local"
                 value={formData.endsAt}
@@ -81,22 +100,22 @@ export default function PortalSimpleContentDialog({
           {showButtonFields && (
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>Texte du bouton</Label>
+                <Label>{adminText("Texte du bouton")}</Label>
                 <Input
                   value={formData.linkLabel}
-                  placeholder="Lire, Découvrir, Postuler..."
+                  placeholder={adminText("Lire, Découvrir, Postuler...")}
                   onChange={(event) => onFieldChange("linkLabel", event.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Destination du bouton</Label>
+                <Label>{adminText("Destination du bouton")}</Label>
                 <Select value={formData.linkUrl} onValueChange={(value) => onFieldChange("linkUrl", value)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Choisir une page" />
+                    <SelectValue placeholder={adminText("Choisir une page")} />
                   </SelectTrigger>
                   <SelectContent>
                     {HOME_LINK_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      <SelectItem key={option.value} value={option.value}>{adminText(option.label)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -105,25 +124,24 @@ export default function PortalSimpleContentDialog({
           )}
 
           <div className="space-y-2">
-            <Label>Statut</Label>
+            <Label>{adminText("Statut")}</Label>
             <Select value={formData.status} onValueChange={(value) => onFieldChange("status", value)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="draft">Brouillon</SelectItem>
-                <SelectItem value="published">Publié</SelectItem>
-                <SelectItem value="archived">Archivé</SelectItem>
+                <SelectItem value="draft">{adminText("Brouillon")}</SelectItem>
+                <SelectItem value="published">{adminText("Publié")}</SelectItem>
+                <SelectItem value="archived">{adminText("Archivé")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Annuler
-            </Button>
+              {adminText("Annuler")}</Button>
             <Button type="submit" disabled={saving} className="bg-orange-500 text-black hover:bg-orange-600">
-              {saving ? "Enregistrement..." : "Enregistrer"}
+              {(saving ? adminText("Enregistrement...") : adminText("Enregistrer"))}
             </Button>
           </DialogFooter>
         </form>

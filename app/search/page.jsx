@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 import { useState } from "react"
 import Link from "@/components/ui/interactive-link"
 import Image from "next/image"
@@ -10,6 +12,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { SearchIcon, ArrowRight, BookOpen, Rocket, Users, Lightbulb } from "lucide-react"
 
 export default function SearchPage() {
+  const text = usePlatformText()
+
   const [searchQuery, setSearchQuery] = useState("")
   const [activeTab, setActiveTab] = useState("all")
 
@@ -70,7 +74,9 @@ export default function SearchPage() {
     const matchesQuery =
       searchQuery === "" ||
       result.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      result.description.toLowerCase().includes(searchQuery.toLowerCase())
+      result.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      text(result.title).toLowerCase().includes(searchQuery.toLowerCase()) ||
+      text(result.description).toLowerCase().includes(searchQuery.toLowerCase())
 
     const matchesTab = activeTab === "all" || result.type === activeTab
 
@@ -85,10 +91,9 @@ export default function SearchPage() {
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">Recherche</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">{text("Recherche")}</h1>
         <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">
-          Trouvez des formations, des programmes d'accompagnement, des événements et plus encore.
-        </p>
+          {text("Trouvez des formations, des programmes d'accompagnement, des événements et plus encore.")}</p>
 
         <form onSubmit={handleSearch} className="mt-8">
           <div className="flex items-center space-x-2">
@@ -96,22 +101,22 @@ export default function SearchPage() {
               <SearchIcon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
               <Input
                 type="text"
-                placeholder="Rechercher..."
+              placeholder={text("Rechercher...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
               />
             </div>
-            <Button type="submit">Rechercher</Button>
+            <Button type="submit">{text("Rechercher")}</Button>
           </div>
         </form>
 
         <Tabs defaultValue="all" className="mt-8" onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="all">Tout</TabsTrigger>
-            <TabsTrigger value="formation">Formations</TabsTrigger>
+            <TabsTrigger value="all">{text("Tout")}</TabsTrigger>
+            <TabsTrigger value="formation">{text("Formations")}</TabsTrigger>
             <TabsTrigger value="startup">Startups</TabsTrigger>
-            <TabsTrigger value="school">École</TabsTrigger>
+            <TabsTrigger value="school">{text("École")}</TabsTrigger>
             <TabsTrigger value="connect">Connect</TabsTrigger>
           </TabsList>
           <TabsContent value="all" className="mt-6">
@@ -136,12 +141,13 @@ export default function SearchPage() {
 }
 
 const ResultsList = ({ results }) => {
+  const text = usePlatformText()
+
   if (results.length === 0) {
     return (
       <div className="mt-8 text-center">
         <p className="text-lg text-gray-600 dark:text-gray-300">
-          Aucun résultat trouvé. Essayez avec d'autres termes de recherche.
-        </p>
+          {text("Aucun résultat trouvé. Essayez avec d'autres termes de recherche.")}</p>
       </div>
     )
   }
@@ -152,20 +158,20 @@ const ResultsList = ({ results }) => {
         <Card key={index} className="overflow-hidden">
           <div className="flex flex-col md:flex-row">
             <div className="relative h-48 w-full md:h-auto md:w-1/3">
-              <Image src={result.image || "/placeholder.svg"} alt={result.title} fill className="object-cover" />
+              <Image src={result.image || "/placeholder.svg"} alt={text(result.title)} fill className="object-cover" />
             </div>
             <div className="flex-1">
               <CardHeader>
                 <div className="flex items-center space-x-2">
                   {result.icon}
-                  <CardTitle>{result.title}</CardTitle>
+                  <CardTitle>{text(result.title)}</CardTitle>
                 </div>
-                <CardDescription className="text-base">{result.description}</CardDescription>
+                <CardDescription className="text-base">{text(result.description)}</CardDescription>
               </CardHeader>
               <CardFooter>
                 <Button asChild variant="outline">
                   <Link href={result.link}>
-                    En savoir plus <ArrowRight className="ml-2 h-4 w-4" />
+                    {text("En savoir plus")}{" "}<ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </CardFooter>

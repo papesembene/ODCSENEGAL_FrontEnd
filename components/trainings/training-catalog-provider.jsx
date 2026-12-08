@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { fetchJsonWithTimeout } from "@/app/utils/fetchWithTimeout"
 import { setKnownTrainings, trainingOptions, validateCatalogResponse } from "@/lib/training-catalog"
 import { validateTrainingSites, RESIDENCE_LOCATIONS } from "@/lib/training-eligibility"
+import { RESIDENCE_LOCATIONS_BY_COUNTRY } from "@/data/residence-locations"
 
 const Context = createContext(null)
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "")
@@ -15,7 +16,8 @@ export default function TrainingCatalogProvider({ children }) {
   const pathname = usePathname()
   const admin = ADMIN_PATHS.some((path) => pathname.startsWith(path))
   const enabled = admin || PUBLIC_PATHS.has(pathname)
-  const [state, setState] = useState({ items: [], sites: [], residenceLocations: RESIDENCE_LOCATIONS, phase: "idle", error: "" })
+  const [state, setState] = useState({ items: [], sites: [], residenceLocations: RESIDENCE_LOCATIONS,
+    residenceLocationsByCountry: RESIDENCE_LOCATIONS_BY_COUNTRY, phase: "idle", error: "" })
   const refreshRef = useRef(async () => null)
   const refreshSnapshot = useCallback(() => refreshRef.current(true), [])
   const refresh = useCallback(async () => (await refreshRef.current(true))?.items || [], [])
@@ -35,7 +37,8 @@ export default function TrainingCatalogProvider({ children }) {
       pending = fetchJsonWithTimeout(`${API}/api/${admin ? "admin/" : ""}trainings`, {
         timeout: 10000, retries: 0, cache: "no-store",
       }).then((payload) => ({ items: validateCatalogResponse(payload), sites: validateTrainingSites(payload.trainingSites),
-        residenceLocations: payload.residenceLocations || RESIDENCE_LOCATIONS })).then((snapshot) => {
+        residenceLocations: payload.residenceLocations || RESIDENCE_LOCATIONS,
+        residenceLocationsByCountry: payload.residenceLocationsByCountry || RESIDENCE_LOCATIONS_BY_COUNTRY })).then((snapshot) => {
         if (active) {
           setKnownTrainings(snapshot.items)
           setState({ ...snapshot, phase: "ready", error: "" })

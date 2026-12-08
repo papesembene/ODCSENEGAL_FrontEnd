@@ -10,8 +10,11 @@ import { mainNavigationLinks, siteMetadata } from "@/lib/site-config"
 import { cn } from "@/lib/utils"
 import useCompactHeader from "@/components/navigation/use-compact-header"
 import styles from "./header.module.css"
+import LanguageSwitcher from "@/components/i18n/language-switcher"
+import usePublicText from "@/components/i18n/use-public-text"
 
 function NavigationLinks({ pathname, dropdown = false }) {
+  const text = usePublicText()
   return mainNavigationLinks.map((link) => {
     const isActive = pathname === link.href
     return (
@@ -25,13 +28,14 @@ function NavigationLinks({ pathname, dropdown = false }) {
             : "text-white hover:text-orange-500",
           dropdown && (isActive ? "bg-orange-500/10" : "hover:bg-gray-800")
         )}>
-        {link.title}
+        {text(link.title)}
       </Link>
     )
   })
 }
 
 const Header = () => {
+  const text = usePublicText()
   const [isOpen, setIsOpen] = useState(false)
   const isCompact = useCompactHeader()
   const menuButtonRef = useRef(null)
@@ -67,7 +71,7 @@ const Header = () => {
         }}>
         <div className={styles.container}>
           <div className={styles.bar}>
-            <Link href="/" className={styles.logo} aria-label={`${siteMetadata.title} - Accueil`}>
+            <Link href="/" className={styles.logo} aria-label={`${siteMetadata.title} - ${text("Accueil")}`}>
               <Image src="/logoffodc.png" alt={siteMetadata.title} width={120} height={40}
                 className="rounded object-contain" priority />
               <span className={styles.brandName} data-navigation-name="" aria-hidden="true">
@@ -75,10 +79,11 @@ const Header = () => {
               </span>
             </Link>
 
-            <nav aria-label="Navigation principale" className={styles.desktopNav}>
+            <nav aria-label={text("Navigation principale")} className={styles.desktopNav}>
               <NavigationLinks pathname={pathname} />
             </nav>
 
+            <div className={styles.controls}><LanguageSwitcher />
             <Button
               ref={menuButtonRef}
               type="button"
@@ -92,10 +97,11 @@ const Header = () => {
               {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               <span className="sr-only">Menu</span>
             </Button>
+            </div>
           </div>
         </div>
 
-        <nav id="portal-navigation" aria-label="Navigation du portail" hidden={!isOpen} className={styles.dropdown}>
+        <nav id="portal-navigation" aria-label={text("Navigation du portail")} hidden={!isOpen} className={styles.dropdown}>
           <div className="flex flex-col gap-2 p-4">
             <NavigationLinks pathname={pathname} dropdown />
           </div>

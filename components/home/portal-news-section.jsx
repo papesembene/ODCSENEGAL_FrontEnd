@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePublicText from "@/components/i18n/use-public-text"
 import Image from "next/image"
 import Link from "@/components/ui/interactive-link"
 import { useState } from "react"
@@ -12,6 +14,8 @@ import CandidatureButton from "@/components/candidatures/candidature-button"
 import { isFormationApplicationLink } from "@/lib/candidature-availability"
 
 export default function PortalNewsSection() {
+  const text = usePublicText()
+
   const news = useHomeContent("news")
   const [showAll, setShowAll] = useState(false)
   if (!news.length) return null
@@ -22,10 +26,10 @@ export default function PortalNewsSection() {
         <SectionHeading
           id="home-news-title"
           eyebrow="La vie du centre"
-          title="En ce moment à l'ODC."
+          title={text("En ce moment à l'ODC.")}
           aside={news.length > 3 && (
             <button type="button" className={styles.textLink} aria-expanded={showAll} aria-controls="home-news-items" onClick={() => setShowAll((value) => !value)}>
-              {showAll ? "Réduire les actualités" : "Voir toutes les actualités"}<ArrowDown size={18} aria-hidden="true" />
+              {text(showAll ? "Réduire les actualités" : "Voir toutes les actualités")}<ArrowDown size={18} aria-hidden="true" />
             </button>
           )}
         />
@@ -43,8 +47,8 @@ export default function PortalNewsSection() {
                   </div>
                 )}
                 <div className={styles.newsBody}>
-                  <span>{item.category || "Actualité"}</span>
-                  <h3>{item.title}</h3>
+                  <span>{text(item.category || "Actualité")}</span>
+                  <h3>{text(item.title)}</h3>
                   {item.summary && <p>{item.summary}</p>}
                   {application && <CandidatureButton label={item.linkLabel || "Postuler"} className={styles.textLink} />}
                   {linked && <ArrowUpRight size={20} aria-hidden="true" />}

@@ -1,5 +1,8 @@
 "use client"
 
+
+import { useLocale } from "next-intl"
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useState } from "react"
 import { ChevronsDown, ChevronsUp, Users } from "lucide-react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
@@ -19,16 +22,18 @@ const STATUS_TONE = {
   validated: "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300",
   absent: "bg-red-100 text-red-800 dark:bg-red-400/15 dark:text-red-300",
 }
-const scheduleFormat = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
-export const formatSchedule = (value) => (value ? scheduleFormat.format(new Date(/(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : `${value}Z`)) : "—")
+const scheduleFormat = (locale = "fr") => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
+export const formatSchedule = (value, locale = "fr") => (value ? scheduleFormat(locale).format(new Date(/(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : `${value}Z`)) : "—")
 export const EMAIL_STATUS = { pending: "En attente", sending: "En cours", sent: "Envoyée", failed: "Échec", cancelled: "Annulée" }
 export const nameOf = (row) => [row.candidate_snapshot.first_name, row.candidate_snapshot.last_name].filter(Boolean).join(" ") || row.candidate_snapshot.email
 
 export default function ReferentialCandidateGroups({ groups, formation, campaignId, search, reload, onSelect, onReassign, loading }) {
+  const adminText = useAdminText()
+
   const [expandedGroups, setExpandedGroups] = useState([])
 
   if (!groups.length) {
-    return <p role="status" className="text-sm text-muted-foreground">{loading ? "Recherche des candidats…" : "Aucun candidat trouvé."}</p>
+    return <p role="status" className="text-sm text-muted-foreground">{(loading ? adminText("Recherche des candidats…") : adminText("Aucun candidat trouvé."))}</p>
   }
 
   const sortedGroups = [...groups].sort((a, b) => {
@@ -45,7 +50,7 @@ export default function ReferentialCandidateGroups({ groups, formation, campaign
       <Button type="button" variant="outline" size="sm" disabled={loading}
         onClick={() => setExpandedGroups(allExpanded ? [] : groupIds)}>
         <ToggleIcon aria-hidden="true" />
-        {allExpanded ? "Replier tout" : "Déplier tout"}
+        {(allExpanded ? adminText("Replier tout") : adminText("Déplier tout"))}
       </Button>
     </div>
     <Accordion type="multiple" value={expandedGroups} onValueChange={setExpandedGroups} className="min-w-0 overflow-hidden rounded-xl border">
@@ -54,16 +59,16 @@ export default function ReferentialCandidateGroups({ groups, formation, campaign
           <AccordionTrigger className="min-w-0 gap-3 px-3 py-3.5 text-left hover:bg-muted/70 hover:no-underline data-[state=open]:bg-muted/50 sm:px-5">
             <span className="flex min-w-0 flex-1 items-center gap-3">
               <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-foreground">
-                {group.id === "unassigned" ? <Users className="size-4" /> : group.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
+                {(group.id === "unassigned" ? <Users className="size-4" /> : group.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase())}
               </span>
               <span className="min-w-0 flex-1 break-words font-semibold">{group.name}</span>
-              <Badge variant="secondary" className="shrink-0 tabular-nums">{group.count} candidat{group.count === 1 ? "" : "s"}</Badge>
+              <Badge variant="secondary" className="shrink-0 tabular-nums">{group.count} {adminText("candidat")}{(group.count === 1 ? adminText("") : adminText("s"))}</Badge>
             </span>
           </AccordionTrigger>
           <AccordionContent className="border-t pb-0">
             {group.count ? (
               <CandidateGroupPage key={search} group={group} formation={formation} campaignId={campaignId} search={search} reload={reload} onSelect={onSelect} onReassign={onReassign} />
-            ) : <p className="px-4 py-4 text-muted-foreground">Aucun candidat affecté.</p>}
+            ) : <p className="px-4 py-4 text-muted-foreground">{adminText("Aucun candidat affecté.")}</p>}
           </AccordionContent>
         </AccordionItem>
       ))}
@@ -72,6 +77,10 @@ export default function ReferentialCandidateGroups({ groups, formation, campaign
 }
 
 function CandidateGroupPage({ group, formation, campaignId, search, reload, onSelect, onReassign }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   const { interviews } = useAdminApi()
   const [page, setPage] = useState(1)
   const [data, setData] = useState(null)
@@ -94,14 +103,14 @@ function CandidateGroupPage({ group, formation, campaignId, search, reload, onSe
   return (
     <div className="min-w-0" aria-busy={loading}>
       {error ? <div className="flex flex-wrap items-center gap-3 p-4">
-        <p role="alert" className="text-destructive">{error}</p>
-        <Button variant="outline" size="sm" onClick={() => setRetry((current) => current + 1)}>Réessayer</Button>
+        <p role="alert" className="text-destructive">{adminText(error)}</p>
+        <Button variant="outline" size="sm" onClick={() => setRetry((current) => current + 1)}>{adminText("Réessayer")}</Button>
       </div> : data?.candidates.length ? <>
-        <Table aria-label={`Candidats — ${group.name}`} containerClassName="max-w-full" className="min-w-[800px]">
+        <Table aria-label={adminText("Candidats — {value0}", {value0: group.name})} containerClassName="max-w-full" className="min-w-[800px]">
           <TableHeader>
             <TableRow>
-              <TableHead>Candidat</TableHead><TableHead>Validateur</TableHead><TableHead>Rendez-vous</TableHead><TableHead>Statut</TableHead>
-              <TableHead>Convocation</TableHead><TableHead>Note</TableHead><TableHead className="text-right">Fiche</TableHead>
+              <TableHead>{adminText("Candidat")}</TableHead><TableHead>{adminText("Validateur")}</TableHead><TableHead>{adminText("Rendez-vous")}</TableHead><TableHead>{adminText("Statut")}</TableHead>
+              <TableHead>{adminText("Convocation")}</TableHead><TableHead>{adminText("Note")}</TableHead><TableHead className="text-right">{adminText("Fiche")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -111,27 +120,27 @@ function CandidateGroupPage({ group, formation, campaignId, search, reload, onSe
                 <span className="block break-all text-xs text-muted-foreground">{row.candidate_snapshot.email}</span>
               </TableCell>
               <TableCell>{row.validator || "—"}</TableCell>
-              <TableCell className="whitespace-nowrap tabular-nums">{formatSchedule(row.scheduled_at)}</TableCell>
-              <TableCell><span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_TONE[row.status] || STATUS_TONE.unassigned}`}>{STATUS[row.status] || row.status}</span></TableCell>
-              <TableCell>{EMAIL_STATUS[row.email_status] || "Non envoyée"}</TableCell>
-              <TableCell className="whitespace-nowrap tabular-nums">{row.score == null ? "—" : `${row.score} / 100`}</TableCell>
+              <TableCell className="whitespace-nowrap tabular-nums">{formatSchedule(row.scheduled_at, locale)}</TableCell>
+              <TableCell><span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_TONE[row.status] || STATUS_TONE.unassigned}`}>{adminText(STATUS[row.status]) || row.status}</span></TableCell>
+              <TableCell>{adminText(EMAIL_STATUS[row.email_status]) || adminText("Non envoyée")}</TableCell>
+              <TableCell className="whitespace-nowrap tabular-nums">{(row.score == null ? adminText("—") : `${row.score} / 100`)}</TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
                   {onReassign && ["unassigned", "assigned", "convened"].includes(row.status) ? (
-                    <Button variant="ghost" size="sm" onClick={() => onReassign(row)}>{row.validator ? "Déplacer" : "Affecter"}</Button>
+                    <Button variant="ghost" size="sm" onClick={() => onReassign(row)}>{(row.validator ? adminText("Déplacer") : adminText("Affecter"))}</Button>
                   ) : null}
-                  <Button variant="outline" size="sm" onClick={() => onSelect(row)}>Ouvrir la fiche</Button>
+                  <Button variant="outline" size="sm" onClick={() => onSelect(row)}>{adminText("Ouvrir la fiche")}</Button>
                 </div>
               </TableCell>
             </TableRow>)}
           </TableBody>
         </Table>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-sm">
-          <Button variant="outline" size="sm" disabled={loading || data.page <= 1} onClick={() => setPage(data.page - 1)}>Précédent</Button>
-          <span>Page {data.page} sur {totalPages}</span>
-          <Button variant="outline" size="sm" disabled={loading || data.page >= totalPages} onClick={() => setPage(data.page + 1)}>Suivant</Button>
+          <Button variant="outline" size="sm" disabled={loading || data.page <= 1} onClick={() => setPage(data.page - 1)}>{adminText("Précédent")}</Button>
+          <span>{adminText("Page")}{" "}{data.page} {adminText("sur")}{" "}{totalPages}</span>
+          <Button variant="outline" size="sm" disabled={loading || data.page >= totalPages} onClick={() => setPage(data.page + 1)}>{adminText("Suivant")}</Button>
         </div>
-      </> : <p role="status" className="px-4 py-4 text-muted-foreground">{loading ? "Chargement des candidats…" : "Aucun candidat trouvé."}</p>}
+      </> : <p role="status" className="px-4 py-4 text-muted-foreground">{(loading ? adminText("Chargement des candidats…") : adminText("Aucun candidat trouvé."))}</p>}
     </div>
   )
 }

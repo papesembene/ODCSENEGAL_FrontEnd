@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import dynamic from "next/dynamic"
 import { AlertCircle, ChevronDown, Download, FileSpreadsheet, FileText, RefreshCw } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -34,23 +36,25 @@ const AGE_EXPORT_LABELS = {
 }
 
 export default function CompetencesAdminDashboard() {
+  const text = useAdminText()
+
   const dashboard = useCompetencesAdminDashboard()
 
   return (
     <div className="flex min-h-screen flex-col">
       <div className="flex-1 space-y-4 p-4 pt-4 sm:p-6 sm:pt-6 md:p-8">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Dashboard Compétences</h2>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{text("Dashboard Compétences")}</h2>
           <div className="flex flex-wrap items-center gap-2">
             {/* One campaign for the whole page: overview, candidates, formations and statistics follow it. */}
-            <label htmlFor="competences-campaign" className="sr-only">Campagne de candidature</label>
+            <label htmlFor="competences-campaign" className="sr-only">{text("Campagne de candidature")}</label>
             <select id="competences-campaign" className="h-9 max-w-[16rem] rounded-md border bg-background px-3 text-xs sm:text-sm"
               value={dashboard.selectedCampaign} onChange={(event) => dashboard.setSelectedCampaign(event.target.value)}>
-              <option value="all">Toutes les campagnes</option>
+              <option value="all">{text("Toutes les campagnes")}</option>
               {dashboard.campaigns.map((campaign) => (
-                <option key={campaign.id} value={campaign.id}>{campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""}</option>
+                <option key={campaign.id} value={campaign.id}>{campaign.title}{text(campaign.promotion ? ` · ${campaign.promotion}` : "")}</option>
               ))}
-              <option value="none">Sans campagne (anciennes candidatures)</option>
+              <option value="none">{text("Non rattachées à une campagne")}</option>
             </select>
             <Button
               variant="outline"
@@ -60,26 +64,24 @@ export default function CompetencesAdminDashboard() {
               className="text-xs sm:text-sm"
             >
               <RefreshCw className={`mr-2 h-4 w-4 ${dashboard.refreshing ? "animate-spin" : ""}`} />
-              <span className="hidden sm:inline">Actualiser</span>
+              <span className="hidden sm:inline">{text("Actualiser")}</span>
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="text-xs sm:text-sm" disabled={dashboard.exportingCandidates || dashboard.candidatesLoading || Boolean(dashboard.error)}>
                   <Download className="mr-2 h-4 w-4" />
-                  <span className="hidden sm:inline">Exporter</span>
+                  <span className="hidden sm:inline">{text("Exporter")}</span>
                   <ChevronDown className="ml-2 h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{AGE_EXPORT_LABELS[dashboard.selectedEligibility] || AGE_EXPORT_LABELS.all}</DropdownMenuLabel>
+                <DropdownMenuLabel>{text(AGE_EXPORT_LABELS[dashboard.selectedEligibility] || AGE_EXPORT_LABELS.all)}</DropdownMenuLabel>
                 <DropdownMenuItem onClick={dashboard.handleExportCSV}>
                   <FileText className="mr-2 h-4 w-4" />
-                  Exporter en CSV
-                </DropdownMenuItem>
+                  {text("Exporter en CSV")}</DropdownMenuItem>
                 <DropdownMenuItem onClick={dashboard.handleExportExcel}>
                   <FileSpreadsheet className="mr-2 h-4 w-4" />
-                  Exporter en Excel
-                </DropdownMenuItem>
+                  {text("Exporter en Excel")}</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -88,17 +90,17 @@ export default function CompetencesAdminDashboard() {
         {dashboard.error ? (
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>Impossible de charger les données pour le moment. Veuillez réessayer.</AlertDescription>
+            <AlertDescription>{text("Impossible de charger les données pour le moment. Veuillez réessayer.")}</AlertDescription>
           </Alert>
         ) : null}
 
         <Tabs value={dashboard.activeTab} onValueChange={dashboard.setActiveTab} className="space-y-4">
           <TabsList>
-            <TabsTrigger value="overview">Vue d&apos;ensemble</TabsTrigger>
-            <TabsTrigger value="candidates">Candidats</TabsTrigger>
-            <TabsTrigger value="formations">Formations</TabsTrigger>
-            <TabsTrigger value="campaigns">Campagnes</TabsTrigger>
-            <TabsTrigger value="statistics">Statistiques</TabsTrigger>
+            <TabsTrigger value="overview">{text("Vue d&apos;ensemble")}</TabsTrigger>
+            <TabsTrigger value="candidates">{text("Candidats")}</TabsTrigger>
+            <TabsTrigger value="formations">{text("Formations")}</TabsTrigger>
+            <TabsTrigger value="campaigns">{text("Campagnes")}</TabsTrigger>
+            <TabsTrigger value="statistics">{text("Statistiques")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-4">

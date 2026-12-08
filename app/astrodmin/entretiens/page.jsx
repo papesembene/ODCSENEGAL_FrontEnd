@@ -1,5 +1,8 @@
 "use client"
 
+
+import { useLocale } from "next-intl"
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useState } from "react"
 import { AlertTriangle, Archive, ArrowRight, BrainCircuit, CalendarCheck2, Code2, GraduationCap, Monitor, RefreshCw, ShieldCheck, UserCheck, Users } from "lucide-react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
@@ -9,8 +12,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
 const FORMATION_ICONS = { "dev-web-mobile": Code2, "dev-data": BrainCircuit, "referent-digital": Monitor, "cyber-security": ShieldCheck }
-const number = new Intl.NumberFormat("fr-FR")
-const format = (value) => (value == null ? "—" : number.format(value))
+const number = (locale = "fr") => new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR")
+const format = (value, locale = "fr") => (value == null ? "—" : number(locale).format(value))
 
 const CAMPAIGN_STORAGE_KEY = "odc.interviews.campaign"
 const readStoredCampaign = () => {
@@ -41,6 +44,10 @@ function percent(done, total) {
 }
 
 function SummaryBar({ rows }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   const totals = rows.reduce((sum, row) => ({
     eligible: sum.eligible + (row.eligible || 0),
     assigned: sum.assigned + (row.assigned || 0),
@@ -48,10 +55,10 @@ function SummaryBar({ rows }) {
     completed: sum.completed + (row.completed || 0),
   }), { eligible: 0, assigned: 0, validators: 0, completed: 0 })
   const items = [
-    { label: "Candidats éligibles", value: format(totals.eligible), icon: Users },
-    { label: "Candidats affectés", value: format(totals.assigned), icon: UserCheck },
-    { label: "Validateurs mobilisés", value: format(totals.validators), icon: GraduationCap },
-    { label: "Entretiens réalisés", value: `${format(totals.completed)}`, hint: `${percent(totals.completed, totals.eligible)} %`, icon: CalendarCheck2 },
+    { label: "Candidats éligibles", value: format(totals.eligible, locale), icon: Users },
+    { label: "Candidats affectés", value: format(totals.assigned, locale), icon: UserCheck },
+    { label: "Validateurs mobilisés", value: format(totals.validators, locale), icon: GraduationCap },
+    { label: "Entretiens réalisés", value: `${format(totals.completed, locale)}`, hint: `${percent(totals.completed, totals.eligible)} %`, icon: CalendarCheck2 },
   ]
   return (
     <dl className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card lg:grid-cols-4">
@@ -61,10 +68,10 @@ function SummaryBar({ rows }) {
             <Icon className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <dt className="truncate text-xs text-muted-foreground">{label}</dt>
+            <dt className="truncate text-xs text-muted-foreground">{adminText(label)}</dt>
             <dd className="flex items-baseline gap-2">
               <span className="text-xl font-semibold tabular-nums sm:text-2xl">{value}</span>
-              {hint ? <span className="text-xs font-medium text-orange-700 dark:text-orange-300">{hint}</span> : null}
+              {hint ? <span className="text-xs font-medium text-orange-700 dark:text-orange-300">{adminText(hint)}</span> : null}
             </dd>
           </div>
         </div>
@@ -74,6 +81,10 @@ function SummaryBar({ rows }) {
 }
 
 function FormationCard({ row, campaignId }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   const Icon = FORMATION_ICONS[row.formation] || GraduationCap
   const total = row.eligible ?? row.assigned ?? 0
   const progress = percent(row.completed, total)
@@ -81,12 +92,12 @@ function FormationCard({ row, campaignId }) {
   const campaign = row.candidature_campaign
   const warning = row.eligible > 0 && !row.validators
     ? "Aucun validateur configuré"
-    : row.eligible > row.assigned ? `${format(row.eligible - row.assigned)} candidat(s) à affecter` : null
+    : row.eligible > row.assigned ? `${format(row.eligible - row.assigned, locale)} candidat(s) à affecter` : null
 
   return (
     <Link
       href={`/astrodmin/entretiens/referentiels/${encodeURIComponent(row.formation)}${campaignId ? `?campaign_id=${encodeURIComponent(campaignId)}` : ""}`}
-      aria-label={`Consulter le référentiel ${row.title}`}
+      aria-label={adminText("Consulter le référentiel {value0}", {value0: row.title})}
       className="group relative flex flex-col rounded-xl border bg-card p-5 shadow-sm transition hover:border-orange-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:hover:border-orange-700"
     >
       <div className="flex items-start gap-3">
@@ -94,23 +105,23 @@ function FormationCard({ row, campaignId }) {
           <Icon className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold leading-snug">{row.title}</h2>
+          <h2 className="font-semibold leading-snug">{adminText(row.title)}</h2>
           {campaign ? (
             <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
               <span className={cn("size-1.5 shrink-0 rounded-full", campaign.is_open ? "bg-emerald-500" : "bg-muted-foreground/50")} aria-hidden="true" />
-              <span className="truncate">{campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""}</span>
+              <span className="truncate">{adminText(campaign.title)}{(campaign.promotion ? ` · ${campaign.promotion}` : adminText(""))}</span>
             </p>
-          ) : <p className="mt-0.5 text-xs text-muted-foreground">Aucune campagne</p>}
+          ) : <p className="mt-0.5 text-xs text-muted-foreground">{adminText("Aucune campagne")}</p>}
         </div>
-        <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium", state.className)}>{state.label}</span>
+        <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium", state.className)}>{adminText(state.label)}</span>
       </div>
 
       <div className="mt-5 space-y-2">
         <div className="flex items-end justify-between gap-2">
           <span className="text-3xl font-semibold tabular-nums tracking-tight">{progress}<span className="text-lg text-muted-foreground"> %</span></span>
-          <span className="pb-1 text-xs text-muted-foreground tabular-nums">{format(row.completed)} / {format(total)} entretiens</span>
+          <span className="pb-1 text-xs text-muted-foreground tabular-nums">{format(row.completed, locale)} / {format(total, locale)} {adminText("entretiens")}</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={`Entretiens réalisés pour ${row.title}`}>
+        <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={adminText("Entretiens réalisés pour {value0}", {value0: row.title})}>
           <div className="h-full rounded-full bg-orange-500 transition-all" style={{ width: `${progress}%` }} />
         </div>
       </div>
@@ -118,8 +129,8 @@ function FormationCard({ row, campaignId }) {
       <dl className="mt-5 grid grid-cols-4 divide-x rounded-lg border text-center">
         {[["Éligibles", row.eligible], ["Affectés", row.assigned], ["Validateurs", row.validators], ["Restants", row.remaining]].map(([label, value]) => (
           <div key={label} className="px-1 py-2.5">
-            <dd className="text-base font-semibold tabular-nums">{format(value)}</dd>
-            <dt className="truncate text-[11px] text-muted-foreground">{label}</dt>
+            <dd className="text-base font-semibold tabular-nums">{format(value, locale)}</dd>
+            <dt className="truncate text-[11px] text-muted-foreground">{adminText(label)}</dt>
           </div>
         ))}
       </dl>
@@ -129,9 +140,9 @@ function FormationCard({ row, campaignId }) {
           <span className="flex min-w-0 items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300">
             <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{warning}</span>
           </span>
-        ) : <span className="text-xs text-muted-foreground">{row.eligible ? "Tous les candidats sont affectés" : "En attente de candidats éligibles"}</span>}
+        ) : <span className="text-xs text-muted-foreground">{(row.eligible ? adminText("Tous les candidats sont affectés") : adminText("En attente de candidats éligibles"))}</span>}
         <span className="flex shrink-0 items-center gap-1 font-medium text-orange-700 dark:text-orange-300">
-          Consulter <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          {adminText("Consulter")}{" "}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </span>
       </div>
     </Link>
@@ -150,6 +161,8 @@ function CardSkeleton() {
 }
 
 export default function AdminInterviewsPage() {
+  const adminText = useAdminText()
+
   const { interviews } = useAdminApi()
   const [rows, setRows] = useState([])
   const [error, setError] = useState("")
@@ -191,36 +204,35 @@ export default function AdminInterviewsPage() {
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 md:p-8" aria-busy={loading}>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Entretiens</h1>
-          <p className="text-sm text-muted-foreground">Suivez l’avancement des entretiens et ouvrez un référentiel pour l’organiser.</p>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{adminText("Entretiens")}</h1>
+          <p className="text-sm text-muted-foreground">{adminText("Suivez l’avancement des entretiens et ouvrez un référentiel pour l’organiser.")}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <label htmlFor="interviews-campaign" className="sr-only">Campagne de candidature</label>
+          <label htmlFor="interviews-campaign" className="sr-only">{adminText("Campagne de candidature")}</label>
           <select id="interviews-campaign" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm sm:max-w-sm"
             value={campaignId || ""} disabled={campaignId === null} onChange={(event) => chooseCampaign(event.target.value)}>
-            <option value="">Campagne en cours de chaque référentiel</option>
+            <option value="">{adminText("Campagne en cours de chaque référentiel")}</option>
             {campaigns.map((campaign) => (
               <option key={campaign.id} value={campaign.id}>
-                {campaign.title}{campaign.promotion ? ` · ${campaign.promotion}` : ""} — {campaign.scope}{campaign.is_open ? " (ouverte)" : ""}
+                {adminText(campaign.title)}{(campaign.promotion ? ` · ${campaign.promotion}` : adminText(""))} — {campaign.scope}{(campaign.is_open ? adminText(" (ouverte)") : adminText(""))}
               </option>
             ))}
           </select>
           <Button variant="outline" size="sm" onClick={() => setRevision((current) => current + 1)} disabled={loading}>
-            <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />Actualiser
-          </Button>
+            <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />{adminText("Actualiser")}</Button>
           <Button asChild variant="ghost" size="sm">
-            <Link href="/astrodmin/entretiens/historique"><Archive aria-hidden="true" />Historique (ancien système)</Link>
+            <Link href="/astrodmin/entretiens/historique"><Archive aria-hidden="true" />{adminText("Historique (ancien système)")}</Link>
           </Button>
         </div>
       </header>
 
-      {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{adminText(error)}</p> : null}
 
-      {rows.length ? <SummaryBar rows={rows} /> : null}
+      {(rows.length ? <SummaryBar rows={rows} /> : null)}
 
       {loading && !rows.length ? (
         <div role="status" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <span className="sr-only">Chargement des référentiels…</span>
+          <span className="sr-only">{adminText("Chargement des référentiels…")}</span>
           {[0, 1, 2].map((key) => <CardSkeleton key={key} />)}
         </div>
       ) : null}
@@ -228,14 +240,14 @@ export default function AdminInterviewsPage() {
       {!loading && !error && !rows.length ? (
         <div className="rounded-xl border border-dashed p-10 text-center">
           <GraduationCap className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
-          <p className="mt-3 font-medium">Aucun référentiel disponible</p>
-          <p className="text-sm text-muted-foreground">{campaignId ? "Aucun référentiel publié n’est concerné par cette campagne." : "Publiez un référentiel pour organiser ses entretiens."}</p>
+          <p className="mt-3 font-medium">{adminText("Aucun référentiel disponible")}</p>
+          <p className="text-sm text-muted-foreground">{(campaignId ? adminText("Aucun référentiel publié n’est concerné par cette campagne.") : adminText("Publiez un référentiel pour organiser ses entretiens."))}</p>
         </div>
       ) : null}
 
       {rows.length ? (
-        <section aria-label="Référentiels" className="space-y-3">
-          <h2 className="text-sm font-medium text-muted-foreground">Référentiels · {rows.length}</h2>
+        <section aria-label={adminText("Référentiels")} className="space-y-3">
+          <h2 className="text-sm font-medium text-muted-foreground">{adminText("Référentiels ·")}{" "}{rows.length}</h2>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {rows.map((row) => <FormationCard key={row.formation} row={row} campaignId={campaignId} />)}
           </div>

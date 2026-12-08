@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import useSiteText from "@/components/i18n/use-site-text"
 import { Button } from "@/components/ui/button"
 import { Bold, Italic, Underline, List, ListOrdered } from "lucide-react"
 
@@ -17,6 +18,7 @@ export function RichTextEditor({
   placeholder = "Saisissez votre texte...",
   rows = 4,
 }: RichTextEditorProps) {
+  const text = useSiteText()
   const editorRef = useRef<HTMLDivElement>(null)
   const [isEditing, setIsEditing] = useState(false)
   const [isInitialized, setIsInitialized] = useState(false)
@@ -284,7 +286,7 @@ export function RichTextEditor({
           size="sm"
           variant={activeFormats.bold ? "default" : "outline"}
           onClick={() => applyFormat("bold")}
-          title="Gras (Ctrl+B)"
+          title={text("Gras (Ctrl+B)")}
           className="h-8 w-8 p-0"
           type="button"
         >
@@ -294,7 +296,7 @@ export function RichTextEditor({
           size="sm"
           variant={activeFormats.italic ? "default" : "outline"}
           onClick={() => applyFormat("italic")}
-          title="Italique (Ctrl+I)"
+          title={text("Italique (Ctrl+I)")}
           className="h-8 w-8 p-0"
           type="button"
         >
@@ -304,7 +306,7 @@ export function RichTextEditor({
           size="sm"
           variant={activeFormats.underline ? "default" : "outline"}
           onClick={() => applyFormat("underline")}
-          title="Souligné (Ctrl+U)"
+          title={text("Souligné (Ctrl+U)")}
           className="h-8 w-8 p-0"
           type="button"
         >
@@ -315,7 +317,7 @@ export function RichTextEditor({
           size="sm"
           variant="outline"
           onClick={insertBulletList}
-          title="Puces"
+          title={text("Puces")}
           className="h-8 w-8 p-0 bg-transparent"
           type="button"
         >
@@ -325,7 +327,7 @@ export function RichTextEditor({
           size="sm"
           variant="outline"
           onClick={insertNumberedList}
-          title="Liste numérotée"
+          title={text("Liste numérotée")}
           className="h-8 w-8 p-0 bg-transparent"
           type="button"
         >
@@ -337,6 +339,9 @@ export function RichTextEditor({
       <div
         ref={editorRef}
         contentEditable
+        role="textbox"
+        aria-multiline="true"
+        aria-label={text(placeholder)}
         suppressContentEditableWarning
         onInput={handleInput}
         onFocus={() => {

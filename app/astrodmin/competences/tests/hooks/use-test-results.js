@@ -1,3 +1,6 @@
+"use client"
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { getAdminAuthHeaders } from "@/app/utils/admin-auth"
@@ -7,6 +10,8 @@ import { useAdminPage } from "@/app/hooks/use-admin-page"
 import { useDebouncedValue } from "@/app/hooks/use-debounced-value"
 
 export function useTestResults(enabled) {
+  const adminText = useAdminText()
+
   const [query, setQuery] = useState({ page: 1, per_page: 20, referentiel: "all", status: "all", search: "" })
   const [resultsSearchTerm, setResultsSearchTerm] = useState("")
   const search = useDebouncedValue(resultsSearchTerm.trim())
@@ -30,7 +35,7 @@ export function useTestResults(enabled) {
   }))
 
   const handleExportResults = async (format) => {
-    if (format !== "csv") { toast.info("Utilisez l'export CSV, compatible avec Excel"); return }
+    if (format !== "csv") { toast.info(adminText("Utilisez l'export CSV, compatible avec Excel")); return }
     if (exportingResults || resultsLoading || resultsError) return
     setExportingResults(true)
     const controller = new AbortController()
@@ -51,9 +56,9 @@ export function useTestResults(enabled) {
       link.click()
       link.remove()
       setTimeout(() => URL.revokeObjectURL(url), 60000)
-      toast.success("Export complet des résultats filtrés téléchargé")
+      toast.success(adminText("Export complet des résultats filtrés téléchargé"))
     } catch {
-      toast.error("Impossible d'exporter les résultats. Réessayez.")
+      toast.error(adminText("Impossible d'exporter les résultats. Réessayez."))
     } finally { clearTimeout(timeout); setExportingResults(false) }
   }
 

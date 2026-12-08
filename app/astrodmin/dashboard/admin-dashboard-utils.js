@@ -53,11 +53,11 @@ export function getActivityStyles(type) {
   }
 }
 
-export function buildGlobalStatCards(globalStats, moduleStats) {
+export function buildGlobalStatCards(globalStats, moduleStats, translate = (value, values) => value.replace(/\{(\w+)\}/g, (match, key) => values?.[key] ?? match)) {
   const applicationVariation = Number(globalStats.variationCandidatures) || 0
   return [
     {
-      title: globalStats.campaignYear ? `Candidatures ${globalStats.campaignYear}` : "Candidatures aux formations",
+      title: globalStats.campaignYear ? translate("Candidatures {value0}", { value0: globalStats.campaignYear }) : translate("Candidatures aux formations"),
       value: globalStats.candidaturesCompetences,
       icon: Users,
       iconClassName: "text-muted-foreground",
@@ -80,7 +80,7 @@ export function buildGlobalStatCards(globalStats, moduleStats) {
       icon: FileText,
       iconClassName: "text-muted-foreground",
       footer: {
-        text: `${moduleStats.tests.actifs} actif${moduleStats.tests.actifs > 1 ? "s" : ""}`,
+        text: translate(moduleStats.tests.actifs > 1 ? "{value0} actifs" : "{value0} actif", { value0: moduleStats.tests.actifs }),
       },
     },
     {

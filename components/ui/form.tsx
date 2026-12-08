@@ -14,6 +14,7 @@ import {
 
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
+import useSiteText from "@/components/i18n/use-site-text"
 
 const Form = FormProvider
 
@@ -146,6 +147,7 @@ const FormMessage = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
+  const text = useSiteText()
   const { error, formMessageId } = useFormField()
   const body = error ? String(error?.message) : children
 
@@ -160,7 +162,7 @@ const FormMessage = React.forwardRef<
       className={cn("text-sm font-medium text-destructive", className)}
       {...props}
     >
-      {body}
+      {text(body)}
     </p>
   )
 })

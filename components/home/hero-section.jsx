@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePublicText from "@/components/i18n/use-public-text"
 import Image from "next/image"
 import Link from "@/components/ui/interactive-link"
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react"
@@ -13,6 +15,8 @@ import CandidatureOpeningNotice from "@/components/candidatures/candidature-open
 import styles from "./hero-section.module.css"
 
 export default function HeroSection() {
+  const text = usePublicText()
+
   const slides = useHomeSlides()
   const { current, requested, leaving, move, select } = useSoftCarousel(slides.length)
   const slide = slides[current]
@@ -53,20 +57,20 @@ export default function HeroSection() {
             onClickCapture={(event) => {
               if (leaving) { event.preventDefault(); event.stopPropagation() }
             }}>
-            <p className={styles.category}><span aria-hidden="true" />{slide.category}</p>
-            <HeroTitle>{slide.title}</HeroTitle>
-            <p className={styles.description}>{slide.description}</p>
+            <p className={styles.category}><span aria-hidden="true" />{text(slide.category)}</p>
+            <HeroTitle>{text(slide.title)}</HeroTitle>
+            <p className={styles.description}>{text(slide.description)}</p>
             {slide.application && <CandidatureOpeningNotice variant="hero" />}
             <div className={styles.actions}>
               {slide.application ? (
-                <CandidatureButton label={slide.cta.text} className={styles.primaryAction} />
+                <CandidatureButton label={text(slide.cta.text)} className={styles.primaryAction} />
               ) : (
                 <Link href={slide.cta.link} className={styles.primaryAction}>
-                  {slide.cta.text}<ArrowRight size={20} aria-hidden="true" />
+                  {text(slide.cta.text)}<ArrowRight size={20} aria-hidden="true" />
                 </Link>
               )}
               <Link href="#programmes" className={styles.secondaryAction}>
-                Nos programmes<ArrowDown size={18} aria-hidden="true" />
+                {text("Nos programmes")}<ArrowDown size={18} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -76,11 +80,11 @@ export default function HeroSection() {
 
       <div className={styles.footer}>
         <div className={styles.footerInner}>
-          <Link href="#programmes" className={styles.scrollLink} aria-label="La suite commence ici">
+          <Link href="#programmes" className={styles.scrollLink} aria-label={text("La suite commence ici")}>
             <span className={styles.scrollIcon}><ArrowDown size={18} aria-hidden="true" /></span>
-            <span>La suite commence ici</span>
+            <span>{text("La suite commence ici")}</span>
           </Link>
-          <div className={styles.navigation} role="group" aria-label="Navigation des slides" onKeyDown={handleNavigationKey}>
+          <div className={styles.navigation} role="group" aria-label={text("Navigation des slides")} onKeyDown={handleNavigationKey}>
             <div className={styles.slideSelectors}>
               {slides.map((item, index) => (
                 <button
@@ -96,10 +100,10 @@ export default function HeroSection() {
               <strong>{String(requested + 1).padStart(2, "0")}</strong>
               <span>/ {String(slides.length).padStart(2, "0")}</span>
             </span>
-            <button type="button" onClick={() => move(-1)} className={styles.arrowButton} aria-label="Slide précédent">
+            <button type="button" onClick={() => move(-1)} className={styles.arrowButton} aria-label={text("Slide précédent")}>
               <ChevronLeft size={22} aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => move(1)} className={styles.arrowButton} aria-label="Slide suivant">
+            <button type="button" onClick={() => move(1)} className={styles.arrowButton} aria-label={text("Slide suivant")}>
               <ChevronRight size={22} aria-hidden="true" />
             </button>
           </div>

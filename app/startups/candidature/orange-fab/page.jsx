@@ -201,7 +201,7 @@ export default function OrangeFabCandidaturePage() {
   // Vérification de téléphone avec l'API (avec indicatif pays)
   useEffect(() => {
     const checkPhoneExists = async () => {
-      if (!formData.phone || formData.phone.length < 8) return
+      if (!formData.phone || formData.phone.length < (formData.phoneCountry === "+220" ? 7 : 8)) return
 
       setPhoneCheckLoading(true)
       try {

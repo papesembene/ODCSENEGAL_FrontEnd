@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 import Link from "@/components/ui/interactive-link"
 import useRegisterForm from "./hooks/use-register-form"
 import {
@@ -12,6 +14,8 @@ import {
 } from "./register-steps"
 
 export default function RegisterPage() {
+  const text = usePlatformText()
+
   const registerForm = useRegisterForm()
 
   return (
@@ -32,11 +36,10 @@ export default function RegisterPage() {
         <div className="absolute inset-0 z-20 flex items-center justify-center">
           <div className="p-8 text-center">
             <h1 className="mb-4 text-4xl font-bold text-white">
-              Rejoignez notre <span className="text-[#ff7900]">écosystème</span>
+              {text("Rejoignez notre")}{" "}<span className="text-[#ff7900]">{text("écosystème")}</span>
             </h1>
             <p className="max-w-md text-xl text-white">
-              Créez votre compte pour accéder à toutes les opportunités d&apos;accompagnement, de formation et de collaboration.
-            </p>
+              {text("Créez votre compte pour accéder à toutes les opportunités d&apos;accompagnement, de formation et de collaboration.")}</p>
           </div>
         </div>
       </div>
@@ -44,8 +47,8 @@ export default function RegisterPage() {
       <div className="flex min-h-screen w-full items-center justify-center bg-white p-6 lg:w-1/2">
         <div className="w-full max-w-2xl animate-fadeIn">
           <div className="mb-8 text-center lg:hidden">
-            <h1 className="text-3xl font-bold text-gray-900">Créer un compte</h1>
-            <p className="mt-2 text-gray-600">Rejoignez notre écosystème d&apos;innovation</p>
+            <h1 className="text-3xl font-bold text-gray-900">{text("Créer un compte")}</h1>
+            <p className="mt-2 text-gray-600">{text("Rejoignez notre écosystème d&apos;innovation")}</p>
           </div>
 
           <div className="rounded-xl border border-gray-200 bg-white p-8 shadow-xl">
@@ -87,10 +90,9 @@ export default function RegisterPage() {
 
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">
-              Vous avez déjà un compte?{" "}
+              {text("Vous avez déjà un compte?")}{text(" ")}
               <Link href="/login" className="font-medium text-[#ff7900] hover:text-[#ff9a40] hover:underline">
-                Se connecter
-              </Link>
+                {text("Se connecter")}</Link>
             </p>
           </div>
         </div>

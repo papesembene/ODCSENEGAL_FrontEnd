@@ -59,6 +59,16 @@ export const getQuestionValidationRequirements = (question) => {
     },
   ]
 
+  const english = question.translations?.en
+  const hasEnglish = Boolean(english?.question?.trim() || english?.options?.some((option) => option.trim()))
+  if (hasEnglish) {
+    requirements.push({ key: "english-question", valid: Boolean(english.question?.trim()),
+      message: "Complétez la question anglaise ou laissez toute la version anglaise vide." })
+    if (question.type !== "texte_libre") requirements.push({ key: "english-options",
+      valid: question.options.every((option, index) => !option.trim() || Boolean(english.options?.[index]?.trim())),
+      message: "Complétez chaque option anglaise dans le même ordre que les options françaises." })
+  }
+
   if (question.type === "texte_libre") {
     return requirements
   }
@@ -90,11 +100,15 @@ export const getQuestionValidationRequirements = (question) => {
   return requirements
 }
 
-export const buildQuestionPayload = (question, questionIndex) => ({
-  id: `q${questionIndex + 1}`,
-  ...question,
-  options: question.type === "texte_libre" ? [] : question.options.filter((option) => option.trim() !== ""),
-})
+export const buildQuestionPayload = (question, questionIndex) => {
+  const hasEnglish = Boolean(question.translations?.en?.question?.trim())
+  const translations = hasEnglish ? { en: { question: question.translations.en.question.trim(),
+    ...(question.type === "texte_libre" ? {} : { options: question.options.flatMap((option, index) =>
+      option.trim() ? [question.translations.en.options?.[index]?.trim() || ""] : []) }) } } : {}
+  return { id: `q${questionIndex + 1}`, ...question,
+    options: question.type === "texte_libre" ? [] : question.options.filter((option) => option.trim() !== ""),
+    ...(hasEnglish || question.translations ? { translations } : {}) }
+}
 
 export const buildQuestionEditorState = (question) => ({
   question: question.question || "",
@@ -105,6 +119,7 @@ export const buildQuestionEditorState = (question) => ({
   score: question.score || 5,
   image: question.image || null,
   imageFile: question.imageFile || null,
+  ...(question.translations ? { translations: structuredClone(question.translations) } : {}),
 })
 
 export const parseQuestionsCsv = (content, existingQuestionCount) => {

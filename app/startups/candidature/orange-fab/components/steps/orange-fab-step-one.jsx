@@ -1,3 +1,6 @@
+"use client"
+
+import useStartupText from "@/app/startups/use-startup-text"
 import { ArrowRight, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -29,12 +32,14 @@ export default function OrangeFabStepOne({
   allowedExtensionsAccept,
   maxFileSizeMb,
 }) {
+  const text = useStartupText()
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="firstName">
-            Prenom <span className="text-red-500">*</span>
+            {text("Prenom")}<span className="text-red-500">*</span>
           </Label>
           <Input
             id="firstName"
@@ -48,14 +53,14 @@ export default function OrangeFabStepOne({
           {errors.firstName ? (
             <Alert variant="destructive" className="mt-2 py-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{errors.firstName}</AlertDescription>
+              <AlertDescription>{text(errors.firstName)}</AlertDescription>
             </Alert>
           ) : null}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="lastName">
-            Nom <span className="text-red-500">*</span>
+            {text("Nom")}<span className="text-red-500">*</span>
           </Label>
           <Input
             id="lastName"
@@ -69,7 +74,7 @@ export default function OrangeFabStepOne({
           {errors.lastName ? (
             <Alert variant="destructive" className="mt-2 py-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{errors.lastName}</AlertDescription>
+              <AlertDescription>{text(errors.lastName)}</AlertDescription>
             </Alert>
           ) : null}
         </div>
@@ -77,16 +82,16 @@ export default function OrangeFabStepOne({
 
       <div className="space-y-2">
         <Label htmlFor="role">
-          Role dans le Startup <span className="text-red-500">*</span>
+          {text("Role dans le Startup")}<span className="text-red-500">*</span>
         </Label>
         <Select value={formData.role} onValueChange={(value) => handleSelectChange("role", value)} required>
           <SelectTrigger className={errors.role ? "border-red-500" : ""}>
-            <SelectValue placeholder="Selectionnez votre role" />
+            <SelectValue placeholder={text("Selectionnez votre role")} />
           </SelectTrigger>
           <SelectContent>
             {roles.map((role) => (
               <SelectItem key={role.value} value={role.value}>
-                {role.label}
+                {text(role.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -94,7 +99,7 @@ export default function OrangeFabStepOne({
         {errors.role ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.role}</AlertDescription>
+            <AlertDescription>{text(errors.role)}</AlertDescription>
           </Alert>
         ) : null}
 
@@ -106,14 +111,14 @@ export default function OrangeFabStepOne({
               value={formData.otherRole}
               onChange={handleChange}
               onBlur={handleBlur}
-              placeholder="Precisez votre role"
+              placeholder={text("Precisez votre role")}
               required
               className={errors.otherRole ? "border-red-500" : ""}
             />
             {errors.otherRole ? (
               <Alert variant="destructive" className="mt-2 py-2">
                 <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{errors.otherRole}</AlertDescription>
+                <AlertDescription>{text(errors.otherRole)}</AlertDescription>
               </Alert>
             ) : null}
           </div>
@@ -123,7 +128,7 @@ export default function OrangeFabStepOne({
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="email">
-            Email <span className="text-red-500">*</span>
+            {text("Email")}<span className="text-red-500">*</span>
           </Label>
           <Input
             id="email"
@@ -139,14 +144,14 @@ export default function OrangeFabStepOne({
           {errors.email && !emailExists ? (
             <Alert variant="destructive" className="mt-2 py-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{errors.email}</AlertDescription>
+              <AlertDescription>{text(errors.email)}</AlertDescription>
             </Alert>
           ) : null}
           {emailCheckLoading ? <FormCheckingMessage /> : null}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="emailAlternate">Email autre contact</Label>
+          <Label htmlFor="emailAlternate">{text("Email autre contact")}</Label>
           <Input
             id="emailAlternate"
             name="emailAlternate"
@@ -159,7 +164,7 @@ export default function OrangeFabStepOne({
           {errors.emailAlternate ? (
             <Alert variant="destructive" className="mt-2 py-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{errors.emailAlternate}</AlertDescription>
+              <AlertDescription>{text(errors.emailAlternate)}</AlertDescription>
             </Alert>
           ) : null}
         </div>
@@ -167,7 +172,7 @@ export default function OrangeFabStepOne({
 
       <div className="space-y-2">
         <Label htmlFor="phone">
-          Telephone <span className="text-red-500">*</span>
+          {text("Telephone")}<span className="text-red-500">*</span>
         </Label>
         <div className="flex">
           <Select value={formData.phoneCountry} onValueChange={(value) => handleSelectChange("phoneCountry", value)}>
@@ -202,21 +207,21 @@ export default function OrangeFabStepOne({
         {errors.phone && !phoneExists ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.phone}</AlertDescription>
+            <AlertDescription>{text(errors.phone)}</AlertDescription>
           </Alert>
         ) : null}
         {phoneCheckLoading ? <FormCheckingMessage /> : null}
-        <p className="text-xs text-gray-500">Saisissez uniquement des chiffres</p>
+        <p className="text-xs text-gray-500">{text("Saisissez uniquement des chiffres")}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="region">
-            Region <span className="text-red-500">*</span>
+            {text("Region")}<span className="text-red-500">*</span>
           </Label>
           <Select value={formData.region} onValueChange={(value) => handleSelectChange("region", value)} required>
             <SelectTrigger className={errors.region ? "border-red-500" : ""}>
-              <SelectValue placeholder="Selectionnez votre region" />
+              <SelectValue placeholder={text("Selectionnez votre region")} />
             </SelectTrigger>
             <SelectContent>
               {Object.keys(regionsData).map((region) => (
@@ -229,14 +234,14 @@ export default function OrangeFabStepOne({
           {errors.region ? (
             <Alert variant="destructive" className="mt-2 py-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{errors.region}</AlertDescription>
+              <AlertDescription>{text(errors.region)}</AlertDescription>
             </Alert>
           ) : null}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="department">
-            Departement <span className="text-red-500">*</span>
+            {text("Departement")}<span className="text-red-500">*</span>
           </Label>
           <Select
             value={formData.department}
@@ -245,7 +250,7 @@ export default function OrangeFabStepOne({
             disabled={!formData.region}
           >
             <SelectTrigger className={errors.department ? "border-red-500" : ""}>
-              <SelectValue placeholder="Selectionnez votre departement" />
+              <SelectValue placeholder={text("Selectionnez votre departement")} />
             </SelectTrigger>
             <SelectContent>
               {formData.region
@@ -260,7 +265,7 @@ export default function OrangeFabStepOne({
           {errors.department ? (
             <Alert variant="destructive" className="mt-2 py-2">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{errors.department}</AlertDescription>
+              <AlertDescription>{text(errors.department)}</AlertDescription>
             </Alert>
           ) : null}
         </div>
@@ -268,16 +273,16 @@ export default function OrangeFabStepOne({
 
       <div className="space-y-2">
         <Label htmlFor="diploma">
-          Diplome <span className="text-red-500">*</span>
+          {text("Diplome")}<span className="text-red-500">*</span>
         </Label>
         <Select value={formData.diploma} onValueChange={(value) => handleSelectChange("diploma", value)} required>
           <SelectTrigger className={errors.diploma ? "border-red-500" : ""}>
-            <SelectValue placeholder="Selectionnez votre diplome" />
+            <SelectValue placeholder={text("Selectionnez votre diplome")} />
           </SelectTrigger>
           <SelectContent>
             {diplomas.map((diploma) => (
               <SelectItem key={diploma.value} value={diploma.value}>
-                {diploma.label}
+                {text(diploma.label)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -285,7 +290,7 @@ export default function OrangeFabStepOne({
         {errors.diploma ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.diploma}</AlertDescription>
+            <AlertDescription>{text(errors.diploma)}</AlertDescription>
           </Alert>
         ) : null}
 
@@ -297,14 +302,14 @@ export default function OrangeFabStepOne({
               value={formData.otherDiploma}
               onChange={handleChange}
               onBlur={handleBlur}
-              placeholder="Precisez votre diplome"
+              placeholder={text("Precisez votre diplome")}
               required
               className={errors.otherDiploma ? "border-red-500" : ""}
             />
             {errors.otherDiploma ? (
               <Alert variant="destructive" className="mt-2 py-2">
                 <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{errors.otherDiploma}</AlertDescription>
+                <AlertDescription>{text(errors.otherDiploma)}</AlertDescription>
               </Alert>
             ) : null}
           </div>
@@ -312,7 +317,7 @@ export default function OrangeFabStepOne({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="institution">Etablissement</Label>
+        <Label htmlFor="institution">{text("Etablissement")}</Label>
         <Input
           id="institution"
           name="institution"
@@ -324,7 +329,7 @@ export default function OrangeFabStepOne({
         {errors.institution ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.institution}</AlertDescription>
+            <AlertDescription>{text(errors.institution)}</AlertDescription>
           </Alert>
         ) : null}
       </div>
@@ -332,7 +337,7 @@ export default function OrangeFabStepOne({
       <FileUploadField
         id="cv"
         name="cv"
-        label="CV"
+        label={text("CV")}
         required
         file={formData.cv}
         error={errors.cv}
@@ -344,7 +349,7 @@ export default function OrangeFabStepOne({
 
       <div className="flex justify-end">
         <Button type="button" onClick={onNext} className="bg-orange-500 hover:bg-orange-600 transition-colors">
-          Suivant <ArrowRight className="ml-2 h-4 w-4" />
+          {text("Suivant")}<ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </div>
     </div>

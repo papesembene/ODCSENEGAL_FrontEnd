@@ -4,6 +4,7 @@ import { fetchJsonWithTimeout } from "@/app/utils/fetchWithTimeout"
 import { API_BASE_URL } from "../constants"
 
 export function createResultHandlers({
+  translate = (value) => value,
   resultRequestRef,
   manualGrades,
   selectedResult,
@@ -21,7 +22,7 @@ export function createResultHandlers({
 }) {
   const handleViewDetails = async (result) => {
     const id = ++resultRequestRef.current
-    toast.loading("Chargement des réponses...", { id: "result-details" })
+    toast.loading(translate("Chargement des réponses..."), { id: "result-details" })
     try {
       const response = await fetchJsonWithTimeout(`${API_BASE_URL}/api/admin/tests/results/${result.id}`, { retries: 0 })
       if (id !== resultRequestRef.current) return
@@ -30,7 +31,7 @@ export function createResultHandlers({
       setManualGrades(response.data.manualGrades || {})
       setShowDetailsDialog(true)
     } catch {
-      if (id === resultRequestRef.current) toast.error("Impossible de charger les réponses")
+      if (id === resultRequestRef.current) toast.error(translate("Impossible de charger les réponses"))
     } finally { if (id === resultRequestRef.current) toast.dismiss("result-details") }
   }
 
@@ -51,19 +52,19 @@ export function createResultHandlers({
 
       const result = await response.json()
       if (response.ok && result.success) {
-        toast.success("Note sauvegardée")
+        toast.success(translate("Note sauvegardée"))
         setSelectedResult({ ...selectedResult, manualGrades: updatedGrades })
       } else {
         throw new Error(result.error || "Erreur sauvegarde note")
       }
     } catch {
-      toast.error("Erreur sauvegarde note")
+      toast.error(translate("Erreur sauvegarde note"))
     }
   }
 
   const handleViewViolations = async (result) => {
     const id = ++resultRequestRef.current
-    toast.loading("Chargement des infractions...", { id: "result-details" })
+    toast.loading(translate("Chargement des infractions..."), { id: "result-details" })
     try {
       const email = encodeURIComponent(result.candidate?.email || result.candidateEmail)
       const response = await fetchJsonWithTimeout(`${API_BASE_URL}/api/admin/tests/${result.testId}/violations/${email}`, { retries: 0 })
@@ -72,7 +73,7 @@ export function createResultHandlers({
       setSelectedResultViolations({ result, violations: response.data })
       setShowViolationsDialog(true)
     } catch {
-      if (id === resultRequestRef.current) toast.error("Impossible de charger les infractions")
+      if (id === resultRequestRef.current) toast.error(translate("Impossible de charger les infractions"))
     } finally { if (id === resultRequestRef.current) toast.dismiss("result-details") }
   }
 
@@ -84,7 +85,7 @@ export function createResultHandlers({
 
   const handleSendResultsEmails = async () => {
     if (selectedResults.length === 0 || selectedResults.length > 500) {
-      toast.error("Sélectionnez entre 1 et 500 résultats par envoi")
+      toast.error(translate("Sélectionnez entre 1 et 500 résultats par envoi"))
       return
     }
 
@@ -100,9 +101,9 @@ export function createResultHandlers({
         throw new Error(result.error || "Impossible de programmer les emails")
       }
       setResultEmailBatchId(result.data.batchId)
-      toast.info("Emails placés en file d'attente. Consultez le suivi des envois.")
+      toast.info(translate("Emails placés en file d'attente. Consultez le suivi des envois."))
     } catch (error) {
-      toast.error(error.message || "Impossible de programmer les emails")
+      toast.error(translate(error.message || "Impossible de programmer les emails"))
     } finally {
       setSendingResultsEmails(false)
     }

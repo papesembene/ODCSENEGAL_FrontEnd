@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 import { useState, useRef, useEffect } from "react"
 import Link from "@/components/ui/interactive-link"
 import Image from "next/image"
@@ -126,6 +128,8 @@ interface OffreEmploiCardProps {
 
 // Composant pour les cartes d'offres d'emploi avec animation
 const OffreEmploiCard = ({ offre, index }: OffreEmploiCardProps) => {
+  const text = usePlatformText()
+
   const ref = useRef<HTMLDivElement>(null)
   const isInView = useInView(ref, { once: true, amount: 0.1 })
 
@@ -164,21 +168,21 @@ const OffreEmploiCard = ({ offre, index }: OffreEmploiCardProps) => {
               />
             </div>
             <div className="flex-1">
-              <h3 className="mb-1 text-xl font-bold">{offre.titre}</h3>
-              <p className="mb-2 text-sm text-gray-600 dark:text-gray-400">{offre.entreprise}</p>
+              <h3 className="mb-1 text-xl font-bold">{text(offre.titre)}</h3>
+              <p className="mb-2 text-sm text-gray-600 dark:text-gray-400">{text(offre.entreprise)}</p>
 
               <div className="mb-3 flex flex-wrap items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
                 <div className="flex items-center">
                   <MapPin className="mr-1 h-4 w-4" />
-                  {offre.lieu}
+                  {text(offre.lieu)}
                 </div>
                 <div className="flex items-center">
                   <Briefcase className="mr-1 h-4 w-4" />
-                  {offre.type}
+                  {text(offre.type)}
                 </div>
                 <div className="flex items-center">
                   <Calendar className="mr-1 h-4 w-4" />
-                  {getRelativeDate(offre.datePublication)}
+                  {text(getRelativeDate(offre.datePublication))}
                 </div>
               </div>
 
@@ -189,19 +193,19 @@ const OffreEmploiCard = ({ offre, index }: OffreEmploiCardProps) => {
                     variant="outline"
                     className="border-orange-500/30 bg-orange-500/5 text-orange-700 dark:text-orange-400"
                   >
-                    {competence}
+                    {text(competence)}
                   </Badge>
                 ))}
               </div>
 
-              <p className="mb-4 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">{offre.description}</p>
+              <p className="mb-4 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">{text(offre.description)}</p>
             </div>
           </div>
         </CardContent>
         <CardFooter className="p-4 pt-0">
           <Button asChild className="w-full bg-orange-500 hover:bg-orange-600">
             <Link href={`/emplois/${offre.id}`}>
-              Voir l'offre <ArrowRight className="ml-2 h-4 w-4" />
+              {text("Voir l'offre")}{" "}<ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
         </CardFooter>
@@ -211,6 +215,8 @@ const OffreEmploiCard = ({ offre, index }: OffreEmploiCardProps) => {
 }
 
 export default function EmploisPage() {
+  const text = usePlatformText()
+
   const [selectedCategorie, setSelectedCategorie] = useState<string>("Toutes")
   const [selectedType, setSelectedType] = useState<string>("Tous")
   const [selectedLieu, setSelectedLieu] = useState<string>("Tous")
@@ -230,14 +236,16 @@ export default function EmploisPage() {
           offre.titre.toLowerCase().includes(searchQuery.toLowerCase()) ||
           offre.entreprise.toLowerCase().includes(searchQuery.toLowerCase()) ||
           offre.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          offre.competences.some((comp) => comp.toLowerCase().includes(searchQuery.toLowerCase()))
+          offre.competences.some((comp) => comp.toLowerCase().includes(searchQuery.toLowerCase())) ||
+          text(offre.titre).toLowerCase().includes(searchQuery.toLowerCase()) ||
+          text(offre.description).toLowerCase().includes(searchQuery.toLowerCase())
     ))
   }
 
   // Mettre à jour les offres filtrées lorsque les filtres changent
   useEffect(() => {
     setFilteredOffres(filterOffres())
-  }, [selectedCategorie, selectedType, selectedLieu, searchQuery])
+  }, [selectedCategorie, selectedType, selectedLieu, searchQuery, text.locale])
 
   return (
     <div className="min-h-screen py-8 bg-white dark:bg-gray-950">
@@ -250,8 +258,7 @@ export default function EmploisPage() {
           >
             <Link href="/" className="flex items-center">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Retour à l&apos;accueil
-            </Link>
+              {text("Retour à l&apos;accueil")}</Link>
           </Button>
         </div>
 
@@ -262,16 +269,14 @@ export default function EmploisPage() {
             transition={{ duration: 0.5 }}
             className="mb-2 text-3xl font-bold"
           >
-            Offres d&apos;emploi
-          </motion.h1>
+            {text("Offres d&apos;emploi")}</motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={isHeaderInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-gray-600 dark:text-gray-400"
           >
-            Découvrez les opportunités professionnelles dans le secteur du numérique au Sénégal
-          </motion.p>
+            {text("Découvrez les opportunités professionnelles dans le secteur du numérique au Sénégal")}</motion.p>
         </div>
 
         <motion.div
@@ -284,7 +289,7 @@ export default function EmploisPage() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 dark:text-gray-400" />
               <Input
-                placeholder="Rechercher une offre..."
+                placeholder={text("Rechercher une offre...")}
                 className="pl-9 border-gray-300 dark:border-gray-700"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -293,12 +298,12 @@ export default function EmploisPage() {
             <div className="flex flex-col gap-4 sm:flex-row">
               <Select value={selectedCategorie} onValueChange={setSelectedCategorie}>
                 <SelectTrigger className="w-full sm:w-[180px] border-gray-300 dark:border-gray-700">
-                  <SelectValue placeholder="Catégorie" />
+                  <SelectValue placeholder={text("Catégorie")} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.map((categorie) => (
                     <SelectItem key={categorie} value={categorie}>
-                      {categorie}
+                      {text(categorie)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -306,12 +311,12 @@ export default function EmploisPage() {
 
               <Select value={selectedType} onValueChange={setSelectedType}>
                 <SelectTrigger className="w-full sm:w-[180px] border-gray-300 dark:border-gray-700">
-                  <SelectValue placeholder="Type de contrat" />
+                  <SelectValue placeholder={text("Type de contrat")} />
                 </SelectTrigger>
                 <SelectContent>
                   {typesContrat.map((type) => (
                     <SelectItem key={type} value={type}>
-                      {type}
+                      {text(type)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -319,12 +324,12 @@ export default function EmploisPage() {
 
               <Select value={selectedLieu} onValueChange={setSelectedLieu}>
                 <SelectTrigger className="w-full sm:w-[180px] border-gray-300 dark:border-gray-700">
-                  <SelectValue placeholder="Lieu" />
+                  <SelectValue placeholder={text("Lieu")} />
                 </SelectTrigger>
                 <SelectContent>
                   {lieux.map((lieu) => (
                     <SelectItem key={lieu} value={lieu}>
-                      {lieu}
+                      {text(lieu)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -349,10 +354,9 @@ export default function EmploisPage() {
                 className="col-span-full flex h-60 flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center"
               >
                 <Search className="mb-4 h-10 w-10 text-gray-500 dark:text-gray-400" />
-                <h3 className="mb-2 text-lg font-medium">Aucune offre trouvée</h3>
+                <h3 className="mb-2 text-lg font-medium">{text("Aucune offre trouvée")}</h3>
                 <p className="text-gray-600 dark:text-gray-400">
-                  Aucune offre ne correspond à vos critères de recherche. Essayez de modifier vos filtres.
-                </p>
+                  {text("Aucune offre ne correspond à vos critères de recherche. Essayez de modifier vos filtres.")}</p>
               </motion.div>
             )}
           </motion.div>
@@ -360,7 +364,7 @@ export default function EmploisPage() {
 
         <div className="mt-8 flex justify-center">
           <Button asChild className="bg-orange-500 hover:bg-orange-600">
-            <Link href="/emplois/new">Publier une offre d&apos;emploi</Link>
+            <Link href="/emplois/new">{text("Publier une offre d&apos;emploi")}</Link>
           </Button>
         </div>
       </div>

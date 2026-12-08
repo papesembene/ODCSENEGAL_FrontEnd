@@ -1,3 +1,6 @@
+"use client"
+
+import usePublicText from "@/components/i18n/use-public-text"
 // odcdeploye\frontend\components\home\events-carousel.tsx
 
 "use client"
@@ -24,6 +27,8 @@ interface Props {
 }
  
 export default function EventsCarousel({ events }: Props) {
+  const text = usePublicText()
+
   const [currentSlide, setCurrentSlide] = useState(0)
   const [loaded, setLoaded] = useState(false)
   const [sliderRef, instanceRef] = useKeenSlider<HTMLDivElement>({
@@ -76,7 +81,7 @@ export default function EventsCarousel({ events }: Props) {
               <div className="relative aspect-video">
                 <Image
                   src={event.image || "/placeholder.svg"}
-                  alt={event.title}
+                  alt={text(event.title)}
                   fill
                   className="object-cover"
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -86,17 +91,17 @@ export default function EventsCarousel({ events }: Props) {
                 </div>
               </div>
               <CardHeader>
-                <CardTitle className="line-clamp-2">{event.title}</CardTitle>
+                <CardTitle className="line-clamp-2">{text(event.title)}</CardTitle>
               </CardHeader>
               <CardContent className="grow">
                 <CardDescription className="text-base line-clamp-3">
-                  {event.description}
+                  {text(event.description)}
                 </CardDescription>
               </CardContent>
               <CardFooter>
                 <Button asChild variant="outline" className="w-full">
                   <Link href={event.link}>
-                    En savoir plus <ArrowRight className="ml-2 h-4 w-4" />
+                    {text("En savoir plus")}<ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </CardFooter>

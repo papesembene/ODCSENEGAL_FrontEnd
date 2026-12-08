@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { formatCriterionValue, getCriterionValue, getInterviewerDisplayName, setCriterionValue } from "../interview-helpers"
 
 export function renderCriterionCell({
+  translate = (value) => value,
   canEdit,
   criterion,
   currentAdminName,
@@ -26,7 +27,8 @@ export function renderCriterionCell({
   const value = getCriterionValue(drafts, evaluation, sectionKey, criterion)
 
   if (!canEdit) {
-    return <span className="text-sm text-muted-foreground">{formatCriterionValue(value, criterion)}</span>
+    const formatted = formatCriterionValue(value, criterion)
+    return <span className="text-sm text-muted-foreground">{["checkbox", "select"].includes(criterion.type) ? translate(formatted) : formatted}</span>
   }
 
   if (criterion.type === "checkbox") {
@@ -51,13 +53,13 @@ export function renderCriterionCell({
         }
       >
         <SelectTrigger className="min-w-[160px]">
-          <SelectValue placeholder="Choisir" />
+          <SelectValue placeholder={translate("Choisir")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="none">Non renseigné</SelectItem>
+          <SelectItem value="none">{translate("Non renseigné")}</SelectItem>
           {(criterion.options || []).map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              {option.label}
+              {translate(option.label)}
             </SelectItem>
           ))}
         </SelectContent>

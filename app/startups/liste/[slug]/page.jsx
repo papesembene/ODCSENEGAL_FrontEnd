@@ -1,3 +1,7 @@
+"use client"
+
+import useStartupText from "@/app/startups/use-startup-text"
+import { useParams } from "next/navigation"
 import { CardFooter } from "@/components/ui/card"
 import Link from "@/components/ui/interactive-link"
 import Image from "next/image"
@@ -6,8 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { ArrowRight, ArrowLeft, Globe, Mail, Phone, MapPin, Calendar, Users, Award } from "lucide-react"
 
-// Modifier la fonction getStartupBySlug pour la rendre asynchrone
-async function getStartupBySlug(slug) {
+// The existing demonstration catalogue is local; the route reads its slug on the client.
+function getStartupBySlug(slug) {
   const startups = [
     {
       name: "AgriTech Sénégal",
@@ -76,14 +80,17 @@ async function getStartupBySlug(slug) {
 }
 
 // Modifier le composant de page pour le rendre asynchrone et utiliser await
-export default async function StartupDetailPage({ params }) {
-  const startup = await getStartupBySlug(params.slug)
+export default function StartupDetailPage() {
+  const text = useStartupText()
+  const params = useParams()
+
+  const startup = getStartupBySlug(params.slug)
 
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
       <section className="relative h-[400px] overflow-hidden">
-        <Image src={startup.image || "/placeholder.svg"} alt={startup.name} fill className="object-cover" />
+        <Image src={startup.image || "/placeholder.svg"} alt={text(startup.name)} fill className="object-cover" />
         <div className="absolute inset-0 bg-linear-to-t/srgb from-black/80 to-black/40" />
         <div className="container relative z-10 mx-auto flex h-full items-end px-4 pb-12">
           <div className="flex items-center space-x-6">
@@ -97,10 +104,10 @@ export default async function StartupDetailPage({ params }) {
             </div>
             <div className="text-white">
               <div className="mb-2">
-                <Badge className="bg-orange-500 text-white">{startup.sector}</Badge>
+                <Badge className="bg-orange-500 text-white">{text(startup.sector)}</Badge>
               </div>
-              <h1 className="text-4xl font-bold leading-tight">{startup.name}</h1>
-              <p className="mt-2 text-xl">{startup.tagline}</p>
+              <h1 className="text-4xl font-bold leading-tight">{text(startup.name)}</h1>
+              <p className="mt-2 text-xl">{text(startup.tagline)}</p>
             </div>
           </div>
         </div>
@@ -112,8 +119,7 @@ export default async function StartupDetailPage({ params }) {
           <div className="flex items-center space-x-4 py-4">
             <Button asChild variant="ghost" size="sm">
               <Link href="/startups/liste">
-                <ArrowLeft className="mr-2 h-4 w-4" /> Retour à la liste
-              </Link>
+                <ArrowLeft className="mr-2 h-4 w-4" /> {text("Retour à la liste")}</Link>
             </Button>
           </div>
         </div>
@@ -127,13 +133,13 @@ export default async function StartupDetailPage({ params }) {
             <div className="space-y-8">
               <Card>
                 <CardHeader>
-                  <CardTitle>Informations</CardTitle>
+                  <CardTitle>{text("Informations")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex items-start space-x-3">
                     <Globe className="h-5 w-5 text-orange-500" />
                     <div>
-                      <h3 className="font-semibold">Site web</h3>
+                      <h3 className="font-semibold">{text("Site web")}</h3>
                       <a
                         href={startup.website}
                         target="_blank"
@@ -147,7 +153,7 @@ export default async function StartupDetailPage({ params }) {
                   <div className="flex items-start space-x-3">
                     <Mail className="h-5 w-5 text-orange-500" />
                     <div>
-                      <h3 className="font-semibold">Email</h3>
+                      <h3 className="font-semibold">{text("Email")}</h3>
                       <a href={`mailto:${startup.email}`} className="text-blue-600 hover:underline dark:text-blue-400">
                         {startup.email}
                       </a>
@@ -156,7 +162,7 @@ export default async function StartupDetailPage({ params }) {
                   <div className="flex items-start space-x-3">
                     <Phone className="h-5 w-5 text-orange-500" />
                     <div>
-                      <h3 className="font-semibold">Téléphone</h3>
+                      <h3 className="font-semibold">{text("Téléphone")}</h3>
                       <a href={`tel:${startup.phone}`} className="text-blue-600 hover:underline dark:text-blue-400">
                         {startup.phone}
                       </a>
@@ -165,7 +171,7 @@ export default async function StartupDetailPage({ params }) {
                   <div className="flex items-start space-x-3">
                     <MapPin className="h-5 w-5 text-orange-500" />
                     <div>
-                      <h3 className="font-semibold">Adresse</h3>
+                      <h3 className="font-semibold">{text("Adresse")}</h3>
                       <p>{startup.address}</p>
                     </div>
                   </div>
@@ -174,29 +180,29 @@ export default async function StartupDetailPage({ params }) {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>À propos</CardTitle>
+                  <CardTitle>{text("À propos")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex items-start space-x-3">
                     <Calendar className="h-5 w-5 text-orange-500" />
                     <div>
-                      <h3 className="font-semibold">Année de création</h3>
+                      <h3 className="font-semibold">{text("Année de création")}</h3>
                       <p>{startup.founded}</p>
                     </div>
                   </div>
                   <div className="flex items-start space-x-3">
                     <Users className="h-5 w-5 text-orange-500" />
                     <div>
-                      <h3 className="font-semibold">Équipe</h3>
+                      <h3 className="font-semibold">{text("Équipe")}</h3>
                       <p>{startup.team}</p>
                     </div>
                   </div>
                   <div className="flex items-start space-x-3">
                     <Award className="h-5 w-5 text-orange-500" />
                     <div>
-                      <h3 className="font-semibold">Programme</h3>
+                      <h3 className="font-semibold">{text("Programme")}</h3>
                       <p>
-                        {startup.program} - Promotion {startup.year}
+                        {startup.program} {text("- Promotion")} {startup.year}
                       </p>
                     </div>
                   </div>
@@ -205,7 +211,7 @@ export default async function StartupDetailPage({ params }) {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Réseaux sociaux</CardTitle>
+                  <CardTitle>{text("Réseaux sociaux")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="flex space-x-4">
@@ -258,13 +264,13 @@ export default async function StartupDetailPage({ params }) {
             <div className="md:col-span-2 space-y-8">
               <Card>
                 <CardHeader>
-                  <CardTitle>À propos de {startup.name}</CardTitle>
+                  <CardTitle>{text("À propos de")} {startup.name}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="prose max-w-none dark:prose-invert">
                     {startup.longDescription.split("\n\n").map((paragraph, index) => (
                       <p key={index} className="mb-4 text-gray-600 dark:text-gray-300">
-                        {paragraph}
+                        {text(paragraph)}
                       </p>
                     ))}
                   </div>
@@ -273,7 +279,7 @@ export default async function StartupDetailPage({ params }) {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Réalisations</CardTitle>
+                  <CardTitle>{text("Réalisations")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-2">
@@ -289,7 +295,7 @@ export default async function StartupDetailPage({ params }) {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                           </svg>
                         </div>
-                        <span className="text-gray-600 dark:text-gray-300">{achievement}</span>
+                        <span className="text-gray-600 dark:text-gray-300">{text(achievement)}</span>
                       </li>
                     ))}
                   </ul>
@@ -298,7 +304,7 @@ export default async function StartupDetailPage({ params }) {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Galerie</CardTitle>
+                  <CardTitle>{text("Galerie")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 gap-4">
@@ -318,16 +324,16 @@ export default async function StartupDetailPage({ params }) {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Témoignages</CardTitle>
+                  <CardTitle>{text("Témoignages")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
                     {startup.testimonials.map((testimonial, index) => (
                       <div key={index} className="rounded-lg bg-gray-100 p-6 dark:bg-gray-700">
-                        <p className="italic text-gray-600 dark:text-gray-300">"{testimonial.quote}"</p>
+                        <p className="italic text-gray-600 dark:text-gray-300">"{text(testimonial.quote)}"</p>
                         <div className="mt-4">
                           <p className="font-semibold">{testimonial.author}</p>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">{testimonial.role}</p>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">{text(testimonial.role)}</p>
                         </div>
                       </div>
                     ))}
@@ -342,7 +348,7 @@ export default async function StartupDetailPage({ params }) {
       {/* Related Startups Section */}
       <section className="bg-white py-16 dark:bg-gray-900">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Startups similaires</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">{text("Startups similaires")}</h2>
           <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((_, index) => (
               <Card key={index} className="overflow-hidden transition-all hover:shadow-lg">
@@ -354,22 +360,21 @@ export default async function StartupDetailPage({ params }) {
                     className="object-cover"
                   />
                   <div className="absolute bottom-0 left-0 bg-orange-500 px-3 py-1 text-sm text-white">
-                    {startup.sector}
+                    {text(startup.sector)}
                   </div>
                 </div>
                 <CardHeader>
-                  <CardTitle>Startup similaire {index + 1}</CardTitle>
-                  <CardDescription>Tagline de la startup</CardDescription>
+                  <CardTitle>{text("Startup similaire")} {index + 1}</CardTitle>
+                  <CardDescription>{text("Tagline de la startup")}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600 dark:text-gray-300">
-                    Description courte de la startup similaire dans le même secteur d'activité.
-                  </p>
+                    {text("Description courte de la startup similaire dans le même secteur d'activité.")}</p>
                 </CardContent>
                 <CardFooter>
                   <Button asChild variant="outline">
                     <Link href={`/startups/liste/startup-${index + 1}`}>
-                      En savoir plus <ArrowRight className="ml-2 h-4 w-4" />
+                      {text("En savoir plus")}<ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
                 </CardFooter>
@@ -383,14 +388,13 @@ export default async function StartupDetailPage({ params }) {
       <section className="bg-orange-500 py-16 text-white">
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-bold sm:text-4xl">Vous avez un projet innovant ?</h2>
+            <h2 className="text-3xl font-bold sm:text-4xl">{text("Vous avez un projet innovant ?")}</h2>
             <p className="mt-4 text-lg">
-              Rejoignez notre programme d'accompagnement et bénéficiez de notre expertise pour développer votre startup.
-            </p>
+              {text("Rejoignez notre programme d'accompagnement et bénéficiez de notre expertise pour développer votre startup.")}</p>
             <div className="mt-8">
               <Button asChild variant="secondary" size="lg">
                 <Link href="/candidatures/fermees">
-                  Postuler maintenant <ArrowRight className="ml-2 h-5 w-5" />
+                  {text("Postuler maintenant")}<ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
             </div>

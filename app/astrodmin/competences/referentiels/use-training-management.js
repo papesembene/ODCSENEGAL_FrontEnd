@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useDeferredValue, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
@@ -8,6 +10,8 @@ import { trainingToken } from "@/lib/training-catalog"
 import { trainingForm, trainingPayload } from "./training-form"
 
 export default function useTrainingManagement() {
+  const adminText = useAdminText()
+
   const catalog = useTrainingCatalog()
   const { trainings: api } = useAdminApi()
   const [allowed, setAllowed] = useState(null)
@@ -49,17 +53,17 @@ export default function useTrainingManagement() {
       setArchiveTarget(null)
       localStorage.setItem("odc_training_catalog_updated", String(Date.now()))
       await catalog.refresh()
-      toast.success(message)
+      toast.success(adminText(message))
     } catch (failure) {
       setError(failure.message)
-      toast.error(failure.message)
+      toast.error(adminText(failure.message))
     } finally { mutation.current = false; setBusy(false) }
   }
 
   function save(event) {
     event.preventDefault()
     return mutate(() => {
-      const payload = trainingPayload(form, editing?.version)
+      const payload = trainingPayload(form, editing?.version, adminText)
       return editing ? api.update(editing.code, payload) : api.create(payload)
     }, editing ? "Référentiel mis à jour" : "Référentiel ajouté")
   }

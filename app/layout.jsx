@@ -4,6 +4,7 @@ import ChatbotWrapper from "@/components/ChatbotWrapper"
 import AppToaster from "@/components/app-toaster"
 import SiteShell from "@/components/site-shell"
 import { AuthProvider } from "./contexts/AuthContext"
+import SiteLanguageProvider from "@/components/i18n/site-language-provider"
 
 export const metadata = {
   title: "Orange Digital Center Sénégal",
@@ -29,11 +30,13 @@ export default function RootLayout({ children }) {
       </head>
       <body className="antialiased" suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-          <AuthProvider>
-            <SiteShell>{children}</SiteShell>
-            <ChatbotWrapper />
-            <AppToaster />
-          </AuthProvider>
+          <SiteLanguageProvider initialLocale="fr">
+            <AuthProvider>
+              <SiteShell>{children}</SiteShell>
+              <ChatbotWrapper />
+              <AppToaster />
+            </AuthProvider>
+          </SiteLanguageProvider>
         </ThemeProvider>
       </body>
     </html>

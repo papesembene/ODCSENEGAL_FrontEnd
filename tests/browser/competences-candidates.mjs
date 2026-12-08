@@ -130,8 +130,9 @@ try {
     throw error
   })
   assert.equal(await panel.getByRole("row").count(), 21)
-  assert.equal(requests.at(-1).eligibility, "all", "The directory initially shows every candidate without inventing an age restriction")
-  assert.equal(await panel.getByRole("combobox", { name: "Éligibilité par âge", exact: true }).innerText(), "Tous les candidats")
+  assert.equal(requests.at(-1).eligibility, "eligible", "The directory initially shows candidates whose age meets their training requirements")
+  assert.equal(await panel.getByRole("combobox", { name: "Éligibilité par âge", exact: true }).innerText(), "Âge : conforme au référentiel")
+  await panel.getByText("48 candidat(s) au total", { exact: true }).waitFor()
   assert.equal(details.length, 0)
   holdSummary = false
   releaseSummary?.()
@@ -186,10 +187,10 @@ try {
   await page.getByRole("heading", { name: /milie/ }).waitFor()
   assert.deepEqual(details, [candidates[0].id])
   console.log("Search and lazy details verified")
-  // Reload with no saved filter to validate complete CSV and XLSX downloads.
+  // Reload to validate that CSV and XLSX exports follow the default age filter.
   await page.reload({ waitUntil: "networkidle" })
   await page.getByRole("button", { name: "Exporter", exact: true }).click()
-  await page.getByText("Export : tous les candidats", { exact: true }).waitFor()
+  await page.getByText("Export : âge conforme au référentiel", { exact: true }).waitFor()
   await page.keyboard.press("Escape")
   await page.getByRole("tab", { name: "Candidats", exact: true }).click()
   await row("\u00c9milie Diop").waitFor()
@@ -198,11 +199,12 @@ try {
   await page.getByRole("menuitem", { name: "Exporter en CSV", exact: true }).click()
   let csv = ""
   for await (const chunk of await (await csvDownload).createReadStream()) csv += chunk.toString()
-  assert.equal(csv.trim().split("\n").length, 55)
+  assert.equal(csv.trim().split("\n").length, 49)
   assert.ok(csv.includes("candidate45@example.org"))
   assert.ok(csv.includes("Tech,Quarante"))
   assert.ok(csv.includes("Startup,Quarante"))
-  assert.ok(csv.includes("Cyber,RegleManquante"))
+  assert.ok(!csv.includes("Cyber,RegleManquante"))
+  assert.ok(!csv.includes("Web,TrenteEtUn"))
   await page.getByRole("button", { name: "Exporter", exact: true }).click()
   const xlsxDownload = page.waitForEvent("download")
   await page.getByRole("menuitem", { name: "Exporter en Excel", exact: true }).click()
@@ -212,9 +214,9 @@ try {
   const chunks = []
   for await (const chunk of await xlsx.createReadStream()) chunks.push(chunk)
   const book = XLSX.read(Buffer.concat(chunks), { type: "buffer" })
-  assert.equal(XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]]).length, 54)
+  assert.equal(XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]]).length, 48)
   assert.equal(exports.length, 2)
-  assert.ok(exports.every((filters) => !filters.eligibility || filters.eligibility === "all"), "The default CSV and XLSX exports include all candidates")
+  assert.ok(exports.every((filters) => filters.eligibility === "eligible"), "Default CSV and XLSX exports include all age-compliant candidates across every page")
   await panel.getByRole("combobox", { name: "Éligibilité par âge", exact: true }).click()
   await page.getByRole("option", { name: "À vérifier", exact: true }).click()
   await row("Date Manquante").waitFor()

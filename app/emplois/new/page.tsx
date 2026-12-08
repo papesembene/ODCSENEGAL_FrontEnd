@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 import { useState } from "react"
 import Link from "@/components/ui/interactive-link"
 import { motion } from "framer-motion"
@@ -38,6 +40,8 @@ const categories = [
 type OffreEmploiFormValues = z.infer<typeof formSchema>
 
 export default function NewOffreEmploiPage() {
+  const text = usePlatformText()
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [newCompetence, setNewCompetence] = useState("")
@@ -119,8 +123,7 @@ export default function NewOffreEmploiPage() {
           >
             <Link href="/connect/emplois" className="flex items-center">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Retour aux offres
-            </Link>
+              {text("Retour aux offres")}</Link>
           </Button>
         </div>
 
@@ -130,10 +133,9 @@ export default function NewOffreEmploiPage() {
           transition={{ duration: 0.5 }}
           className="mb-8"
         >
-          <h1 className="mb-2 text-3xl font-bold">Publier une offre d&apos;emploi</h1>
+          <h1 className="mb-2 text-3xl font-bold">{text("Publier une offre d&apos;emploi")}</h1>
           <p className="text-gray-600 dark:text-gray-400">
-            Remplissez le formulaire ci-dessous pour publier une nouvelle offre d&apos;emploi
-          </p>
+            {text("Remplissez le formulaire ci-dessous pour publier une nouvelle offre d&apos;emploi")}</p>
         </motion.div>
 
         <Card>
@@ -146,9 +148,9 @@ export default function NewOffreEmploiPage() {
                     name="titre"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Titre du poste *</FormLabel>
+                        <FormLabel>{text("Titre du poste *")}</FormLabel>
                         <FormControl>
-                          <Input placeholder="Ex: Développeur Full Stack" {...field} />
+                          <Input placeholder={text("Ex: Développeur Full Stack")} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -160,7 +162,7 @@ export default function NewOffreEmploiPage() {
                     name="entreprise"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Nom de l&apos;entreprise *</FormLabel>
+                        <FormLabel>{text("Nom de l&apos;entreprise *")}</FormLabel>
                         <FormControl>
                           <Input placeholder="Ex: Orange Digital Center" {...field} />
                         </FormControl>
@@ -174,17 +176,17 @@ export default function NewOffreEmploiPage() {
                     name="categorie"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Catégorie *</FormLabel>
+                        <FormLabel>{text("Catégorie *")}</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Sélectionnez une catégorie" />
+                              <SelectValue placeholder={text("Sélectionnez une catégorie")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             {categories.map((categorie) => (
                               <SelectItem key={categorie} value={categorie}>
-                                {categorie}
+                                {text(categorie)}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -199,17 +201,17 @@ export default function NewOffreEmploiPage() {
                     name="type"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Type de contrat *</FormLabel>
+                        <FormLabel>{text("Type de contrat *")}</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Sélectionnez un type de contrat" />
+                              <SelectValue placeholder={text("Sélectionnez un type de contrat")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             {typesContrat.map((type) => (
                               <SelectItem key={type} value={type}>
-                                {type}
+                                {text(type)}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -224,9 +226,9 @@ export default function NewOffreEmploiPage() {
                     name="lieu"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Lieu *</FormLabel>
+                        <FormLabel>{text("Lieu *")}</FormLabel>
                         <FormControl>
-                          <Input placeholder="Ex: Dakar, Sénégal" {...field} />
+                          <Input placeholder={text("Ex: Dakar, Sénégal")} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -238,11 +240,11 @@ export default function NewOffreEmploiPage() {
                     name="salaire"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Salaire (optionnel)</FormLabel>
+                        <FormLabel>{text("Salaire (optionnel)")}</FormLabel>
                         <FormControl>
-                          <Input placeholder="Ex: Compétitif ou 500 000 - 800 000 FCFA" {...field} />
+                          <Input placeholder={text("Ex: Compétitif ou 500 000 - 800 000 FCFA")} {...field} />
                         </FormControl>
-                        <FormDescription>Laissez vide si vous préférez ne pas préciser</FormDescription>
+                        <FormDescription>{text("Laissez vide si vous préférez ne pas préciser")}</FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -254,10 +256,10 @@ export default function NewOffreEmploiPage() {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Description du poste *</FormLabel>
+                      <FormLabel>{text("Description du poste *")}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Décrivez le poste, ses objectifs et le contexte..."
+                          placeholder={text("Décrivez le poste, ses objectifs et le contexte...")}
                           className="min-h-[120px]"
                           {...field}
                         />
@@ -272,7 +274,7 @@ export default function NewOffreEmploiPage() {
                   name="competences"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Compétences requises *</FormLabel>
+                      <FormLabel>{text("Compétences requises *")}</FormLabel>
                       <div className="flex gap-2">
                         <Input
                           placeholder="Ex: React"
@@ -319,10 +321,10 @@ export default function NewOffreEmploiPage() {
                   name="responsabilites"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Responsabilités *</FormLabel>
+                      <FormLabel>{text("Responsabilités *")}</FormLabel>
                       <div className="flex gap-2">
                         <Input
-                          placeholder="Ex: Développer et maintenir des applications web"
+                          placeholder={text("Ex: Développer et maintenir des applications web")}
                           value={newResponsabilite}
                           onChange={(e) => setNewResponsabilite(e.target.value)}
                           onKeyDown={(e) => {
@@ -366,10 +368,10 @@ export default function NewOffreEmploiPage() {
                   name="profil"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Profil recherché *</FormLabel>
+                      <FormLabel>{text("Profil recherché *")}</FormLabel>
                       <div className="flex gap-2">
                         <Input
-                          placeholder="Ex: Minimum 3 ans d'expérience en développement web"
+                          placeholder={text("Ex: Minimum 3 ans d'expérience en développement web")}
                           value={newProfil}
                           onChange={(e) => setNewProfil(e.target.value)}
                           onKeyDown={(e) => {
@@ -410,10 +412,10 @@ export default function NewOffreEmploiPage() {
                   name="avantages"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Avantages (optionnel)</FormLabel>
+                      <FormLabel>{text("Avantages (optionnel)")}</FormLabel>
                       <div className="flex gap-2">
                         <Input
-                          placeholder="Ex: Tickets restaurant et mutuelle d'entreprise"
+                          placeholder={text("Ex: Tickets restaurant et mutuelle d'entreprise")}
                           value={newAvantage}
                           onChange={(e) => setNewAvantage(e.target.value)}
                           onKeyDown={(e) => {
@@ -454,10 +456,10 @@ export default function NewOffreEmploiPage() {
                   name="processRecrutement"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Processus de recrutement *</FormLabel>
+                      <FormLabel>{text("Processus de recrutement *")}</FormLabel>
                       <div className="flex gap-2">
                         <Input
-                          placeholder="Ex: Entretien téléphonique initial"
+                          placeholder={text("Ex: Entretien téléphonique initial")}
                           value={newEtape}
                           onChange={(e) => setNewEtape(e.target.value)}
                           onKeyDown={(e) => {
@@ -506,13 +508,13 @@ export default function NewOffreEmploiPage() {
                   name="dateLimite"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Date limite de candidature *</FormLabel>
+                      <FormLabel>{text("Date limite de candidature *")}</FormLabel>
                       <FormControl>
                         <DatePicker
                           date={field.value}
                           setDate={field.onChange}
                           disabled={(date) => date < new Date()}
-                          placeholder="Sélectionnez une date"
+                          placeholder={text("Sélectionnez une date")}
                         />
                       </FormControl>
                       <FormMessage />
@@ -530,9 +532,7 @@ export default function NewOffreEmploiPage() {
                       </FormControl>
                       <div className="space-y-1 leading-none">
                         <FormLabel>
-                          J&apos;accepte les conditions d&apos;utilisation et je confirme que cette offre respecte les
-                          lois en vigueur *
-                        </FormLabel>
+                          {text("J&apos;accepte les conditions d&apos;utilisation et je confirme que cette offre respecte les lois en vigueur *")}</FormLabel>
                         <FormMessage />
                       </div>
                     </FormItem>
@@ -544,13 +544,11 @@ export default function NewOffreEmploiPage() {
                     {isSubmitting ? (
                       <span className="flex items-center gap-2">
                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                        Publication en cours...
-                      </span>
+                        {text("Publication en cours...")}</span>
                     ) : isSuccess ? (
                       <span className="flex items-center gap-2">
                         <Check className="h-4 w-4" />
-                        Offre publiée avec succès !
-                      </span>
+                        {text("Offre publiée avec succès !")}</span>
                     ) : (
                       "Publier l'offre d'emploi"
                     )}

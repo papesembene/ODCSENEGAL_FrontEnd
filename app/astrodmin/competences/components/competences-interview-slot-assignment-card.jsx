@@ -1,5 +1,8 @@
 "use client"
 
+
+import { useLocale } from "next-intl"
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useDeferredValue, useMemo, useState } from "react"
 import { CalendarClock, Plus, Search, Users } from "lucide-react"
 
@@ -47,8 +50,8 @@ function countAssignments(slot) {
   }
 }
 
-function formatSlotDate(value) {
-  return value ? new Date(value).toLocaleString("fr-FR") : "-"
+function formatSlotDate(value, locale = "fr") {
+  return value ? new Date(value).toLocaleString(locale === "en" ? "en-GB" : "fr-FR") : "-"
 }
 
 export default function CompetencesInterviewSlotAssignmentCard({
@@ -60,6 +63,10 @@ export default function CompetencesInterviewSlotAssignmentCard({
   onCreate,
   onPlan,
 }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   const [dialogOpen, setDialogOpen] = useState(false)
   const [mode, setMode] = useState("single")
   const [selectedSlotIds, setSelectedSlotIds] = useState([])
@@ -135,22 +142,20 @@ export default function CompetencesInterviewSlotAssignmentCard({
   }
 
   const renderRolePicker = (role) => (
-    <div key={role.key} role="group" aria-label={role.label} className="space-y-3 rounded-lg border p-3">
+    <div key={role.key} role="group" aria-label={adminText(role.label)} className="space-y-3 rounded-lg border p-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h4 className="font-medium">{role.label}</h4>
+          <h4 className="font-medium">{adminText(role.label)}</h4>
           <p className="text-xs text-muted-foreground">
-            {(draftAssignments[role.key] || []).length} personne(s)
-          </p>
+            {(draftAssignments[role.key] || []).length} {adminText("personne(s)")}</p>
         </div>
         <Button type="button" variant="ghost" size="sm" onClick={() => clearRole(role.key)}>
-          Vider
-        </Button>
+          {adminText("Vider")}</Button>
       </div>
 
       <div className="max-h-[260px] space-y-2 overflow-y-auto pr-1">
         {visibleAdmins.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Aucun membre correspondant.</p>
+          <p className="text-sm text-muted-foreground">{adminText("Aucun membre correspondant.")}</p>
         ) : (
           visibleAdmins.map((admin) => {
             const checkboxId = `assignment-${mode}-${role.key}-${admin.value}`
@@ -164,7 +169,7 @@ export default function CompetencesInterviewSlotAssignmentCard({
                   onCheckedChange={(value) => toggleUser(role.key, admin.value, Boolean(value))}
                 />
                 <Label htmlFor={checkboxId} className="min-w-0 flex-1 cursor-pointer truncate text-sm">
-                  {admin.label}
+                  {adminText(admin.label)}
                 </Label>
               </div>
             )
@@ -180,72 +185,66 @@ export default function CompetencesInterviewSlotAssignmentCard({
         <CardHeader>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <CardTitle role="heading" aria-level={2} className="text-lg">Créneaux et jurys</CardTitle>
+              <CardTitle role="heading" aria-level={2} className="text-lg">{adminText("Créneaux et jurys")}</CardTitle>
               <CardDescription>
-                {slots.length} créneau(x). Affectez les personnes par rôle, puis planifiez les candidats.
-              </CardDescription>
+                {slots.length} {adminText("créneau(x). Affectez les personnes par rôle, puis planifiez les candidats.")}</CardDescription>
             </div>
             <div className="flex flex-wrap gap-2">
               {onPlan ? <Button type="button" variant="outline" onClick={onPlan} disabled={submitting || !slots.length}>
-                <CalendarClock className="mr-2 h-4 w-4" />Planifier
-              </Button> : null}
+                <CalendarClock className="mr-2 h-4 w-4" />{adminText("Planifier")}</Button> : null}
               <Button type="button" variant="outline" onClick={openBulkAssignment} disabled={submitting || !slots.length}>
-                <Users className="mr-2 h-4 w-4" />Affectation groupée
-              </Button>
+                <Users className="mr-2 h-4 w-4" />{adminText("Affectation groupée")}</Button>
               {onCreate ? <Button type="button" onClick={onCreate} disabled={submitting}>
-                <Plus className="mr-2 h-4 w-4" />Nouveau créneau
-              </Button> : null}
+                <Plus className="mr-2 h-4 w-4" />{adminText("Nouveau créneau")}</Button> : null}
             </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
           {slots.length > 0 ? <div className="relative max-w-sm">
             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" aria-hidden="true" />
-            <Input className="pl-9" aria-label="Rechercher un créneau" placeholder="Rechercher un créneau"
+            <Input className="pl-9" aria-label={adminText("Rechercher un créneau")} placeholder={adminText("Rechercher un créneau")}
               value={slotSearch} onChange={(event) => setSlotSearch(event.target.value)} />
           </div> : null}
           {slots.length === 0 ? (
             <div className="rounded-lg border border-dashed p-10 text-center">
               <CalendarClock className="mx-auto mb-3 h-7 w-7 text-muted-foreground" />
-              <p className="font-medium">Aucun créneau pour cette campagne</p>
-              <p className="mt-1 text-sm text-muted-foreground">Ajoutez une plage horaire pour commencer les affectations.</p>
+              <p className="font-medium">{adminText("Aucun créneau pour cette campagne")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{adminText("Ajoutez une plage horaire pour commencer les affectations.")}</p>
             </div>
           ) : (
             <Table containerClassName="isolate max-h-[58vh] rounded-lg border">
               <TableHeader className="sticky top-0 z-20 bg-background">
                 <TableRow>
-                  <TableHead className="min-w-[200px]">Créneau</TableHead>
-                  <TableHead className="min-w-[180px]">Horaires</TableHead>
-                  <TableHead>Candidats</TableHead>
-                  <TableHead className="min-w-[260px]">Jurys affectés</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+                  <TableHead className="min-w-[200px]">{adminText("Créneau")}</TableHead>
+                  <TableHead className="min-w-[180px]">{adminText("Horaires")}</TableHead>
+                  <TableHead>{adminText("Candidats")}</TableHead>
+                  <TableHead className="min-w-[260px]">{adminText("Jurys affectés")}</TableHead>
+                  <TableHead className="text-right">{adminText("Action")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
               {visibleSlots.length === 0 ? <TableRow><TableCell colSpan={5} className="h-28 text-center text-muted-foreground">
-                Aucun créneau correspondant à votre recherche.
-              </TableCell></TableRow> : visibleSlots.map((slot) => {
+                {adminText("Aucun créneau correspondant à votre recherche.")}</TableCell></TableRow> : visibleSlots.map((slot) => {
                 const counts = countAssignments(slot)
 
                 return (
                   <TableRow key={slot.id}>
-                    <TableCell className="font-medium">{slot.label}</TableCell>
+                    <TableCell className="font-medium">{adminText(slot.label)}</TableCell>
                     <TableCell className="text-sm">
-                      <p>{formatSlotDate(slot.start_at)}</p>
-                      <p className="text-xs text-muted-foreground">Fin : {formatSlotDate(slot.end_at)}</p>
+                      <p>{formatSlotDate(slot.start_at, locale)}</p>
+                      <p className="text-xs text-muted-foreground">{adminText("Fin :")}{" "}{formatSlotDate(slot.end_at, locale)}</p>
                     </TableCell>
                     <TableCell className="tabular-nums">{occupancy[slot.id] || 0}</TableCell>
                     <TableCell><div className="flex flex-wrap gap-1.5">
                       {ROLE_FIELDS.map((role) => (
                         <Badge key={role.key} variant={counts[role.key] ? "secondary" : "outline"}>
-                          {role.label}: {counts[role.key]}
+                          {adminText(role.label)}: {counts[role.key]}
                         </Badge>
                       ))}
                     </div></TableCell>
                     <TableCell className="text-right">
                       <Button type="button" variant="outline" size="sm" disabled={submitting} onClick={() => openSingleSlot(slot)}>
-                        Gérer les jurys
-                      </Button>
+                        {adminText("Gérer les jurys")}</Button>
                     </TableCell>
                   </TableRow>
                 )
@@ -260,31 +259,27 @@ export default function CompetencesInterviewSlotAssignmentCard({
         <DialogContent className="max-h-[90vh] max-w-5xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {mode === "bulk" ? "Affecter une équipe à plusieurs créneaux" : "Affecter les jurys du créneau"}
+              {(mode === "bulk" ? adminText("Affecter une équipe à plusieurs créneaux") : adminText("Affecter les jurys du créneau"))}
             </DialogTitle>
             <DialogDescription>
-              {mode === "bulk"
-                ? "Sélectionnez les créneaux concernés puis choisissez les personnes par rôle."
-                : "Choisissez les personnes qui interviendront sur ce créneau."}
+              {(mode === "bulk" ? adminText("Sélectionnez les créneaux concernés puis choisissez les personnes par rôle.") : adminText("Choisissez les personnes qui interviendront sur ce créneau."))}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-5">
-            <Input aria-label="Rechercher un membre du jury" placeholder="Rechercher un membre du jury"
+            <Input aria-label={adminText("Rechercher un membre du jury")} placeholder={adminText("Rechercher un membre du jury")}
               value={userSearch} onChange={(event) => setUserSearch(event.target.value)} />
             {mode === "bulk" ? (
               <div className="space-y-3 rounded-lg border p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="font-medium">Créneaux concernés</h3>
+                    <h3 className="font-medium">{adminText("Créneaux concernés")}</h3>
                     <p className="text-sm text-muted-foreground">
-                      {selectedSlotIds.length} créneau(x) sélectionné(s)
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">Les affectations choisies remplaceront celles des créneaux sélectionnés.</p>
+                      {selectedSlotIds.length} {adminText("créneau(x) sélectionné(s)")}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{adminText("Les affectations choisies remplaceront celles des créneaux sélectionnés.")}</p>
                   </div>
                   <Button type="button" variant="outline" size="sm" onClick={() => setSelectedSlotIds(slots.map((slot) => slot.id))}>
-                    Tout sélectionner
-                  </Button>
+                    {adminText("Tout sélectionner")}</Button>
                 </div>
 
                 <div className="grid max-h-[240px] gap-2 overflow-y-auto md:grid-cols-2">
@@ -301,8 +296,8 @@ export default function CompetencesInterviewSlotAssignmentCard({
                           className="mt-1"
                         />
                         <Label htmlFor={checkboxId} className="flex-1 cursor-pointer space-y-1">
-                          <span className="block font-medium">{slot.label}</span>
-                          <span className="block text-xs text-muted-foreground">{formatSlotDate(slot.start_at)}</span>
+                          <span className="block font-medium">{adminText(slot.label)}</span>
+                          <span className="block text-xs text-muted-foreground">{formatSlotDate(slot.start_at, locale)}</span>
                         </Label>
                       </div>
                     )
@@ -311,8 +306,8 @@ export default function CompetencesInterviewSlotAssignmentCard({
               </div>
             ) : (
               <div className="rounded-lg border p-4">
-                <p className="font-medium">{selectedSlots[0]?.label || "Créneau"}</p>
-                <p className="text-sm text-muted-foreground">{formatSlotDate(selectedSlots[0]?.start_at)}</p>
+                <p className="font-medium">{selectedSlots[0]?.label || adminText("Créneau")}</p>
+                <p className="text-sm text-muted-foreground">{formatSlotDate(selectedSlots[0]?.start_at, locale)}</p>
               </div>
             )}
 
@@ -323,11 +318,9 @@ export default function CompetencesInterviewSlotAssignmentCard({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-              Annuler
-            </Button>
+              {adminText("Annuler")}</Button>
             <Button type="button" onClick={handleSave} disabled={submitting || selectedSlotIds.length === 0}>
-              Enregistrer les affectations
-            </Button>
+              {adminText("Enregistrer les affectations")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

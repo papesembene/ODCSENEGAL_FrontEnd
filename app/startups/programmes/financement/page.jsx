@@ -1,4 +1,6 @@
 'use client';
+import useStartupText from "@/app/startups/use-startup-text"
+
 
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,6 +56,8 @@ const montants = [
 ];
 
 export default function FinancementPage() {
+  const text = useStartupText()
+
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedLocalisation, setSelectedLocalisation] = useState('');
   const [selectedMontant, setSelectedMontant] = useState('');
@@ -98,7 +102,7 @@ export default function FinancementPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">Base de Données des Investisseurs du Sénégal</h1>
+      <h1 className="text-3xl font-bold mb-8">{text("Base de Données des Investisseurs du Sénégal")}</h1>
       
       <div className="mb-8 space-y-4">
         <div className="flex justify-between items-center">
@@ -106,7 +110,7 @@ export default function FinancementPage() {
             <div className="relative">
               <Input
                 type="text"
-                placeholder="Rechercher un investisseur..."
+                placeholder={text("Rechercher un investisseur...")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -116,7 +120,7 @@ export default function FinancementPage() {
             
             <Select value={selectedLocalisation} onValueChange={setSelectedLocalisation}>
               <SelectTrigger>
-                <SelectValue placeholder="Localisation" />
+                <SelectValue placeholder={text("Localisation")} />
               </SelectTrigger>
               <SelectContent>
                 {localisations.map((loc) => (
@@ -127,11 +131,11 @@ export default function FinancementPage() {
 
             <Select value={selectedMontant} onValueChange={setSelectedMontant}>
               <SelectTrigger>
-                <SelectValue placeholder="Montant d'investissement" />
+                <SelectValue placeholder={text("Montant d'investissement")} />
               </SelectTrigger>
               <SelectContent>
                 {montants.map((montant) => (
-                  <SelectItem key={montant.label} value={montant.label}>{montant.label}</SelectItem>
+                  <SelectItem key={montant.label} value={montant.label}>{text(montant.label)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -143,8 +147,7 @@ export default function FinancementPage() {
             className="flex items-center gap-2"
           >
             <X className="w-4 h-4" />
-            Réinitialiser
-          </Button>
+            {text("Réinitialiser")}</Button>
         </div>
       </div>
 
@@ -153,7 +156,7 @@ export default function FinancementPage() {
           <Card key={investisseur.id} className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <CardTitle className="flex justify-between items-center">
-                <span>{investisseur.nom}</span>
+                <span>{text(investisseur.nom)}</span>
                 <div className="flex items-center">
                   <Star className="w-4 h-4 text-yellow-400 mr-1" />
                   <span>{investisseur.notation}</span>
@@ -163,10 +166,10 @@ export default function FinancementPage() {
             <CardContent>
               <div className="space-y-4">
                 <p className="text-sm text-gray-600">
-                  <span className="font-semibold">Secteur:</span> {investisseur.secteur}
+                  <span className="font-semibold">{text("Secteur:")}</span> {text(investisseur.secteur)}
                 </p>
                 <p className="text-sm text-gray-600">
-                  <span className="font-semibold">Description:</span> {investisseur.description}
+                  <span className="font-semibold">{text("Description:")}</span> {text(investisseur.description)}
                 </p>
                 <div className="space-y-2">
                   <p className="text-sm flex items-center">
@@ -175,16 +178,16 @@ export default function FinancementPage() {
                   </p>
                   <p className="text-sm flex items-center">
                     <DollarSign className="w-4 h-4 mr-2" />
-                    {investisseur.montantMin.toLocaleString()}€ - {investisseur.montantMax.toLocaleString()}€
+                    {investisseur.montantMin.toLocaleString(text.locale === "en" ? "en-GB" : "fr-FR")}€ - {investisseur.montantMax.toLocaleString(text.locale === "en" ? "en-GB" : "fr-FR")}€
                   </p>
                   <p className="text-sm">
-                    <span className="font-semibold">Email:</span> {investisseur.email}
+                    <span className="font-semibold">{text("Email:")}</span> {investisseur.email}
                   </p>
                   <p className="text-sm">
-                    <span className="font-semibold">Téléphone:</span> {investisseur.telephone}
+                    <span className="font-semibold">{text("Téléphone:")}</span> {investisseur.telephone}
                   </p>
                   <p className="text-sm">
-                    <span className="font-semibold">Site Web:</span>{" "}
+                    <span className="font-semibold">{text("Site Web:")}</span>{" "}
                     <a href={`https://${investisseur.siteWeb}`} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
                       {investisseur.siteWeb}
                     </a>
@@ -192,14 +195,14 @@ export default function FinancementPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <h4 className="font-semibold">Avis récents:</h4>
+                  <h4 className="font-semibold">{text("Avis récents:")}</h4>
                   {investisseur.avis.slice(0, 2).map((avis) => (
                     <div key={avis.id} className="text-sm">
                       <div className="flex items-center mb-1">
                         <Rating value={avis.note} readOnly />
                         <span className="ml-2 font-semibold">{avis.auteur}</span>
                       </div>
-                      <p className="text-gray-600">{avis.commentaire}</p>
+                      <p className="text-gray-600">{text(avis.commentaire)}</p>
                     </div>
                   ))}
                 </div>
