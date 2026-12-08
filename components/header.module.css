@@ -1,4 +1,5 @@
 .dock {
+  container: portal-navigation / inline-size;
   position: sticky;
   top: 0;
   z-index: 50;
@@ -94,11 +95,21 @@
   .header[data-compact="true"] .brandName small { margin-top: .15rem; font-size: .6rem; }
   .header[data-compact="true"] .controls [data-language-switcher] { flex-direction: column; gap: 0; padding: 1px; }
   .header[data-compact="true"] .controls [data-language-switcher] button { min-width: 26px; min-height: 24px; padding: .05rem .25rem; font-size: .625rem; }
+  .header[data-compact="true"] .controls [data-language-switcher] [data-language-flag] { width: 12px; height: 9px; }
+  .header[data-compact="true"] .controls [data-language-switcher] button { gap: .1875rem; }
 }
 
 @container portal-header (max-width: 58rem) {
   .desktopNav { display: none; }
   .menuButton { display: inline-flex; }
+}
+/* Keep the language controls usable when the user enlarges text on a narrow screen. */
+@container portal-navigation (max-width: 19rem) {
+  .header:not([data-compact="true"]) .container { padding-inline: .5rem; }
+  .header:not([data-compact="true"]) .logo img { width: 72px; height: 24px; }
+  .header:not([data-compact="true"]) .controls [data-language-switcher] { flex-direction: column; gap: 0; padding: 1px; }
+  .header:not([data-compact="true"]) .controls [data-language-switcher] button { min-height: 1.5rem; min-width: 26px; padding: .05rem .25rem; font-size: .625rem; gap: .1875rem; }
+  .header:not([data-compact="true"]) .controls [data-language-flag] { width: 12px; height: 9px; }
 }
 @container portal-header (max-width: 15rem) {
   .header[data-compact="true"] .brandName { display: none; }

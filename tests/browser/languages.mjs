@@ -31,7 +31,9 @@ try {
     if (request.method() === "OPTIONS") return route.fulfill({ headers, status: 204 })
     if (url.pathname.endsWith("/trainings")) return respond({ success: true, data: mockTrainings, trainingSites: mockSites,
       residenceLocations: RESIDENCE_LOCATIONS, residenceLocationsByCountry: RESIDENCE_LOCATIONS_BY_COUNTRY })
-    if (url.pathname.endsWith("/candidature/status")) return respond({ success: true, data: { isOpen: true, lifecycleStatus: "open", campaign: { endAt: "2030-01-01T00:00:00Z" } } })
+    if (url.pathname.endsWith("/candidature/status")) return respond({ success: true, data: { isOpen: true, lifecycleStatus: "open", campaign: {
+      title: "Appel à la  candidature", promotion: "Promotion 2027", startAt: "2026-11-09T00:00:00Z", endAt: "2026-12-08T23:59:59Z",
+    } } })
     if (url.pathname.endsWith("/check-unique")) return respond({ exists: false })
     if (url.pathname.endsWith("/candidature/apply")) { posts.push(request.postDataJSON()); return respond({ candidature_id: "synthetic" }, 201) }
     return respond({ success: true, data: [], events: [] })
@@ -114,6 +116,16 @@ try {
     await page.getByRole("heading", { name: title, exact: true }).waitFor()
     assert.equal(await page.locator("html").getAttribute("lang"), "en")
   }
+  await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" })
+  await page.getByRole("heading", { name: "Call for applications | 2027 cohort", exact: true }).waitFor()
+  await page.getByText("Applications are open from 9 November 2026 to 8 December 2026.", { exact: true }).waitFor()
+  const flags = page.locator("header [data-language-switcher] svg[aria-hidden=true]")
+  assert.equal(await flags.count(), 2, "Both language labels retain a local decorative flag")
+  await page.getByRole("button", { name: "Français", exact: true }).click()
+  await page.getByRole("heading", { name: "Appel à candidatures | Promotion 2027", exact: true }).waitFor()
+  await page.getByText("Du 09 novembre 2026 au 08 décembre 2026, les candidatures sont ouvertes.", { exact: true }).waitFor()
+  await page.getByRole("button", { name: "English", exact: true }).click()
+  await page.getByRole("heading", { name: "Call for applications | 2027 cohort", exact: true }).waitFor()
   await page.goto(`${baseUrl}/odc/candidatures`, { waitUntil: "networkidle" })
   await page.getByRole("heading", { name: "Submit my application", exact: true }).waitFor()
   await page.setViewportSize({ width: 375, height: 812 })

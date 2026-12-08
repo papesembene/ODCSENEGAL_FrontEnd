@@ -136,7 +136,7 @@ try {
       await page.getByRole("heading", { level: 1, name: new RegExp(campaignTitle) }).waitFor()
       await page.getByRole("button", { name: "Postuler", exact: true }).waitFor()
     } else {
-      await page.getByRole("heading", { level: 1, name: "Appel à candidature", exact: true }).waitFor()
+      await page.getByRole("heading", { level: 1, name: "Appel à candidatures", exact: true }).waitFor()
       assert.equal(await page.getByRole("button", { name: "Postuler", exact: true }).count(), 0, "An unavailable API must not claim applications are open")
     }
     assert.deepEqual(errors, [])

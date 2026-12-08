@@ -19,6 +19,8 @@ const configDir = path.dirname(fileURLToPath(import.meta.url))
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Browser validation must not share generated files with a running development server.
+  distDir: process.env.ODC_BROWSER_BUILD === "1" ? ".next-browser-check" : ".next",
   output: "standalone",
   poweredByHeader: false,
   outputFileTracingRoot: configDir,
