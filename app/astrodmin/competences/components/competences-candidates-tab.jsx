@@ -41,7 +41,6 @@ export default function CompetencesCandidatesTab({
   setSelectedGender,
   selectedEligibility,
   setSelectedEligibility,
-  campaigns = [],
   formationData,
   getGenderLabel,
   getStatusColor,
@@ -153,7 +152,6 @@ export default function CompetencesCandidatesTab({
                 <TableHead>{text("Genre")}</TableHead>
                 <TableHead>{text("Formation")}</TableHead>
                 <TableHead>{text("Site de formation")}</TableHead>
-                <TableHead>{text("Campagne")}</TableHead>
                 <TableHead>{text("Date")}</TableHead>
                 <TableHead>{text("Statut")}</TableHead>
                 <TableHead className="text-right">{text("Actions")}</TableHead>
@@ -161,10 +159,10 @@ export default function CompetencesCandidatesTab({
             </TableHeader>
             <TableBody>
               {candidatesLoading ? (
-                <TableRow><TableCell colSpan={9} className="py-4 text-center" role="status">{text("Chargement des candidats...")}</TableCell></TableRow>
+                <TableRow><TableCell colSpan={8} className="py-4 text-center" role="status">{text("Chargement des candidats...")}</TableCell></TableRow>
               ) : filteredCandidates.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-4 text-center">
+                  <TableCell colSpan={8} className="py-4 text-center">
                     {text("Aucun résultat pour les filtres sélectionnés")}</TableCell>
                 </TableRow>
               ) : (
@@ -187,7 +185,6 @@ export default function CompetencesCandidatesTab({
                     <TableCell>{text(getGenderLabel(candidate.gender))}</TableCell>
                     <TableCell><TrainingName value={candidate.desired_training} /></TableCell>
                     <TableCell>{candidate.training_site_name || "Non renseigné"}</TableCell>
-                    <TableCell className="text-sm">{campaigns.find((item) => item.id === candidate.candidature_campaign_id)?.title || <span className="text-muted-foreground">—</span>}</TableCell>
                     <TableCell>{candidate.application_date ? new Date(candidate.application_date).toLocaleDateString(locale === "en" ? "en-GB" : "fr-FR") : "N/A"}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className={`${getStatusColor(candidate.status)} text-white`}>

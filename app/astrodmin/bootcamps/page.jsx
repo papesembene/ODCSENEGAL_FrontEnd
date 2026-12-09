@@ -10,19 +10,13 @@ import Link from "@/components/ui/interactive-link"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
-const CAMPAIGN_STORAGE_KEY = "odc.interviews.campaign"
-const readStoredCampaign = () => { try { return localStorage.getItem(CAMPAIGN_STORAGE_KEY) || "" } catch { return "" } }
-const storeCampaign = (value) => {
-  try { value ? localStorage.setItem(CAMPAIGN_STORAGE_KEY, value) : localStorage.removeItem(CAMPAIGN_STORAGE_KEY) } catch { /* stockage indisponible */ }
-}
-
-function ReferentialCard({ row, campaignId }) {
+function ReferentialCard({ row }) {
   const adminText = useAdminText()
 
   const ready = row.preselection_status === "validated"
   const unplaced = Math.max(0, row.preselected - row.assigned)
   return (
-    <Link href={`/astrodmin/bootcamps/${encodeURIComponent(row.formation)}${campaignId ? `?campaign_id=${encodeURIComponent(campaignId)}` : ""}`}
+    <Link href={`/astrodmin/bootcamps/${encodeURIComponent(row.formation)}`}
       className="group flex flex-col rounded-xl border bg-card p-5 shadow-sm transition hover:border-orange-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:hover:border-orange-700">
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-700 dark:bg-orange-400/15 dark:text-orange-300"><Rocket className="size-5" aria-hidden="true" /></span>
@@ -59,29 +53,23 @@ export default function AdminBootcampsPage() {
 
   const { bootcamps } = useAdminApi()
   const [rows, setRows] = useState([])
-  const [campaigns, setCampaigns] = useState([])
-  const [campaignId, setCampaignId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [revision, setRevision] = useState(0)
 
-  useEffect(() => { setCampaignId(readStoredCampaign()) }, [])
   useEffect(() => {
-    if (campaignId === null) return undefined
     let active = true
     setLoading(true)
     setError("")
-    bootcamps.overview(campaignId).then(({ data }) => {
+    bootcamps.overview().then(({ data }) => {
       if (!active) return
       setRows(data.rows || [])
-      setCampaigns(data.campaigns || [])
     }).catch((failure) => {
       if (!active) return
-      if (campaignId) { storeCampaign(""); setCampaignId(""); return }
       setError(failure.message)
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [bootcamps, campaignId, revision])
+  }, [bootcamps, revision])
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 md:p-8" aria-busy={loading}>
@@ -91,13 +79,6 @@ export default function AdminBootcampsPage() {
           <p className="text-sm text-muted-foreground">{adminText("Organisez les Bootcamps des candidats présélectionnés à l’issue des entretiens.")}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <label htmlFor="bootcamps-campaign" className="sr-only">{adminText("Campagne de candidature")}</label>
-          <select id="bootcamps-campaign" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm sm:max-w-sm"
-            value={campaignId || ""} disabled={campaignId === null}
-            onChange={(event) => { storeCampaign(event.target.value); setRows([]); setCampaignId(event.target.value) }}>
-            <option value="">{adminText("Campagne en cours de chaque référentiel")}</option>
-            {campaigns.map((campaign) => <option key={campaign.id} value={campaign.id}>{adminText(campaign.title)}{(campaign.promotion ? ` · ${campaign.promotion}` : adminText(""))} — {campaign.scope}</option>)}
-          </select>
           <Button variant="outline" size="sm" onClick={() => setRevision((value) => value + 1)} disabled={loading}>
             <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />{adminText("Actualiser")}</Button>
           <Button asChild size="sm">
@@ -115,7 +96,7 @@ export default function AdminBootcampsPage() {
           <p className="mt-3 font-medium">{adminText("Aucun référentiel pour cette campagne")}</p>
         </div>
       ) : null}
-      {(rows.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{rows.map((row) => <ReferentialCard key={row.formation} row={row} campaignId={campaignId} />)}</div> : null)}
+      {(rows.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{rows.map((row) => <ReferentialCard key={row.formation} row={row} />)}</div> : null)}
     </div>
   )
 }

@@ -15,11 +15,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/lib/utils"
 import { DECISIONS } from "../[formation]/bootcamp-workspace"
 
-const CAMPAIGN_STORAGE_KEY = "odc.interviews.campaign"
-const readStoredCampaign = () => { try { return localStorage.getItem(CAMPAIGN_STORAGE_KEY) || "" } catch { return "" } }
-const storeCampaign = (value) => {
-  try { value ? localStorage.setItem(CAMPAIGN_STORAGE_KEY, value) : localStorage.removeItem(CAMPAIGN_STORAGE_KEY) } catch { /* stockage indisponible */ }
-}
 const number = (locale = "fr") => new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR", { maximumFractionDigits: 2 })
 const fullName = (row) => [row.first_name, row.last_name].filter(Boolean).join(" ") || row.email || "Candidat"
 const normalize = (value) => String(value || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
@@ -46,7 +41,6 @@ export default function AllResultsPage() {
 
   const { bootcamps: api } = useAdminApi()
   const [data, setData] = useState(null)
-  const [campaignId, setCampaignId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [reload, setReload] = useState(0)
@@ -56,22 +50,19 @@ export default function AllResultsPage() {
   const [onlyFinal, setOnlyFinal] = useState(true)
   const [search, setSearch] = useState("")
 
-  useEffect(() => { setCampaignId(readStoredCampaign()) }, [])
   useEffect(() => {
-    if (campaignId === null) return undefined
     const controller = new AbortController()
     setLoading(true)
     setError("")
-    api.allResults(campaignId, { signal: controller.signal })
+    api.allResults(undefined, { signal: controller.signal })
       .then(({ data: result }) => { if (!controller.signal.aborted) setData(result) })
       .catch((failure) => {
         if (controller.signal.aborted) return
-        if (campaignId) { storeCampaign(""); setCampaignId(""); return }
         setError(failure.message)
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [api, campaignId, reload])
+  }, [api, reload])
 
   const rows = data?.rows || []
   const formations = useMemo(() => [...new Map(rows.map((row) => [row.formation, row.formation_title])).entries()], [rows])
@@ -93,12 +84,6 @@ export default function AllResultsPage() {
             <p className="text-sm text-muted-foreground">{adminText("Tous les référentiels d’une campagne : retenus, liste d’attente et non retenus.")}</p>
           </div>
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            <label htmlFor="results-campaign" className="sr-only">{adminText("Campagne de candidature")}</label>
-            <select id="results-campaign" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm sm:max-w-sm" value={campaignId || ""} disabled={campaignId === null}
-              onChange={(event) => { storeCampaign(event.target.value); setFormation("all"); setBootcamp("all"); setCampaignId(event.target.value) }}>
-              <option value="">{adminText("Campagne en cours de chaque référentiel")}</option>
-              {(data?.campaigns || []).map((item) => <option key={item.id} value={item.id}>{adminText(item.title)}{(item.promotion ? ` · ${item.promotion}` : adminText(""))} — {item.scope}</option>)}
-            </select>
             <Button variant="outline" size="sm" onClick={() => setReload((value) => value + 1)} disabled={loading}><RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />{adminText("Actualiser")}</Button>
             <Button size="sm" onClick={() => exportRows(visible, decision === "all" ? "tous" : decision).catch((failure) => setError(failure.message))} disabled={!visible.length}>
               <Download aria-hidden="true" />{adminText("Exporter (")}{visible.length})

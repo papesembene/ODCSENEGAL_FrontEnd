@@ -4,7 +4,7 @@
 import { useLocale } from "next-intl"
 import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useState } from "react"
-import { AlertTriangle, Archive, ArrowRight, BrainCircuit, CalendarCheck2, Code2, GraduationCap, Monitor, RefreshCw, ShieldCheck, UserCheck, Users } from "lucide-react"
+import { AlertTriangle, ArrowRight, BrainCircuit, CalendarCheck2, Code2, GraduationCap, Monitor, RefreshCw, ShieldCheck, UserCheck, Users } from "lucide-react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
 import { Button } from "@/components/ui/button"
 import Link from "@/components/ui/interactive-link"
@@ -82,14 +82,13 @@ function FormationCard({ row }) {
   const progress = percent(row.completed, total)
   const state = STATES[stateOf(row)]
   const campaign = row.candidature_campaign
-  const campaignId = campaign?.id
   const warning = row.read_only ? null : row.eligible > 0 && !row.validators
     ? "Aucun validateur configuré"
     : row.eligible > row.assigned ? `${format(row.eligible - row.assigned, locale)} candidat(s) à affecter` : null
 
   return (
     <Link
-      href={`/astrodmin/entretiens/referentiels/${encodeURIComponent(row.formation)}${campaignId ? `?campaign_id=${encodeURIComponent(campaignId)}` : ""}`}
+      href={`/astrodmin/entretiens/referentiels/${encodeURIComponent(row.formation)}`}
       aria-label={adminText("Consulter le référentiel {value0}", {value0: row.title})}
       className="group relative flex flex-col rounded-xl border bg-card p-5 shadow-sm transition hover:border-orange-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 dark:hover:border-orange-700"
     >
@@ -161,31 +160,21 @@ export default function AdminInterviewsPage() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(true)
   const [revision, setRevision] = useState(0)
-  const [campaigns, setCampaigns] = useState([])
-  const [campaignId, setCampaignId] = useState("")
 
   useEffect(() => {
     let active = true
     setLoading(true)
     setError("")
-    interviews.overview(campaignId).then((result) => {
+    interviews.overview().then((result) => {
       if (!active) return
       setRows(Array.isArray(result.data) ? result.data : [])
-      setCampaigns(Array.isArray(result.campaigns) ? result.campaigns : [])
     }).catch((failure) => {
       if (!active) return
       setRows([])
       setError(failure.message || "Impossible de charger les référentiels.")
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [campaignId, interviews, revision])
-
-  function chooseCampaign(value) {
-    setRows([])
-    setError("")
-    setLoading(true)
-    setCampaignId(value)
-  }
+  }, [interviews, revision])
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 md:p-8" aria-busy={loading}>
@@ -195,21 +184,8 @@ export default function AdminInterviewsPage() {
           <p className="text-sm text-muted-foreground">{adminText("Suivez l’avancement des entretiens et ouvrez un référentiel pour l’organiser.")}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-          <label htmlFor="interviews-campaign" className="sr-only">{adminText("Campagne de candidature")}</label>
-          <select id="interviews-campaign" className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm sm:max-w-sm"
-            value={campaignId} onChange={(event) => chooseCampaign(event.target.value)}>
-            <option value="">{adminText("Campagne publiée de chaque référentiel")}</option>
-            {campaigns.map((campaign) => (
-              <option key={campaign.id} value={campaign.id}>
-                {adminText(campaign.title)}{(campaign.promotion ? ` · ${campaign.promotion}` : adminText(""))} — {campaign.scope}{(campaign.is_open ? adminText(" (ouverte)") : adminText(""))}
-              </option>
-            ))}
-          </select>
           <Button variant="outline" size="sm" onClick={() => setRevision((current) => current + 1)} disabled={loading}>
             <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />{adminText("Actualiser")}</Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/astrodmin/entretiens/historique"><Archive aria-hidden="true" />{adminText("Historique (ancien système)")}</Link>
-          </Button>
         </div>
       </header>
 
@@ -228,7 +204,7 @@ export default function AdminInterviewsPage() {
         <div className="rounded-xl border border-dashed p-10 text-center">
           <GraduationCap className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
           <p className="mt-3 font-medium">{adminText("Aucun référentiel disponible")}</p>
-          <p className="text-sm text-muted-foreground">{(campaignId ? adminText("Aucun référentiel publié n’est concerné par cette campagne.") : adminText("Publiez un référentiel pour organiser ses entretiens."))}</p>
+          <p className="text-sm text-muted-foreground">{adminText("Publiez un référentiel pour organiser ses entretiens.")}</p>
         </div>
       ) : null}
 

@@ -130,7 +130,6 @@ export default function CompetencesAdminDashboard() {
               setSelectedGender={dashboard.setSelectedGender}
               selectedEligibility={dashboard.selectedEligibility}
               setSelectedEligibility={dashboard.setSelectedEligibility}
-              campaigns={dashboard.campaigns}
               formationData={dashboard.formationData}
               getGenderLabel={getGenderLabel}
               getStatusColor={getStatusColor}

@@ -2,8 +2,7 @@
 
 import { useLocale } from "next-intl"
 import useAdminText from "@/components/i18n/use-admin-text"
-import { useDeferredValue, useEffect, useState, useTransition } from "react"
-import { useRouter } from "next/navigation"
+import { useDeferredValue, useEffect, useState } from "react"
 import { ArrowLeft, CalendarClock, Check, Download, FileSpreadsheet, Link2, Mail, Pencil, RefreshCw, Search, Shuffle, Upload, Users } from "lucide-react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
 import TrainingName from "@/components/trainings/training-name"
@@ -98,8 +97,6 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
   const locale = useLocale()
   const adminText = useAdminText()
   const { interviews } = useAdminApi()
-  const router = useRouter()
-  const [changingCampaign, changeCampaign] = useTransition()
   const [data, setData] = useState(null)
   const [activeTab, setActiveTab] = useState("organization")
   const [selected, setSelected] = useState(null)
@@ -128,7 +125,6 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
   }, [campaignId, deferredSearch, formation, interviews, reload])
 
   const currentCampaign = data?.candidature_campaign
-  const campaigns = data?.candidature_campaigns || []
   const isUpcoming = currentCampaign?.lifecycle_status === "upcoming"
   const readOnly = data?.read_only === true
   useEffect(() => {
@@ -225,7 +221,7 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
   const tabClass = "relative h-auto rounded-none border-b-2 border-transparent bg-transparent px-1 pb-3 pt-1 text-sm font-medium text-muted-foreground shadow-none data-[state=active]:border-orange-500 data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
 
   return (
-    <div className="space-y-6" aria-busy={loading || changingCampaign}>
+    <div className="space-y-6" aria-busy={loading}>
       <header className="space-y-4">
         <Link href="/astrodmin/entretiens" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" aria-hidden="true" /> {adminText("Entretiens")}</Link>
@@ -240,23 +236,7 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {campaigns.length > 0 ? (
-              <>
-                <Label htmlFor="interview-candidature-campaign" className="sr-only">{adminText("Campagne de candidature")}</Label>
-                <select id="interview-candidature-campaign" className="h-9 max-w-full rounded-md border bg-background px-3 text-sm"
-                  value={currentCampaign?.id || ""} disabled={busy || loading || changingCampaign}
-                  onChange={({ target: { value } }) => {
-                    const path = `/astrodmin/entretiens/referentiels/${encodeURIComponent(formation)}`
-                    changeCampaign(() => router.push(value ? `${path}?campaign_id=${encodeURIComponent(value)}` : path))
-                  }}>
-                  {!currentCampaign ? <option value="">{adminText("Choisir une campagne")}</option> : null}
-                  {campaigns.map((campaign) => <option key={campaign.id} value={campaign.id}>
-                    {adminText(campaign.title)}{(campaign.promotion ? ` · ${campaign.promotion}` : adminText(""))}{(campaign.is_open ? adminText(" (inscriptions ouvertes)") : adminText(""))}
-                  </option>)}
-                </select>
-              </>
-            ) : null}
-            <Button variant="outline" size="sm" onClick={() => { setError(""); refresh() }} disabled={loading || busy || changingCampaign}>
+            <Button variant="outline" size="sm" onClick={() => { setError(""); refresh() }} disabled={loading || busy}>
               <RefreshCw className={loading ? "animate-spin" : ""} aria-hidden="true" />{adminText("Actualiser")}</Button>
           </div>
         </div>
