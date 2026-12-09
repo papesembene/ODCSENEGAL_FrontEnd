@@ -76,7 +76,7 @@ export default function AdminBootcampsPage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{adminText("Bootcamps")}</h1>
-          <p className="text-sm text-muted-foreground">{adminText("Organisez les Bootcamps des candidats présélectionnés à l’issue des entretiens.")}</p>
+          <p className="text-sm text-muted-foreground">{adminText("Bootcamps des candidats du site de Dakar présélectionnés après les entretiens.")}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Button variant="outline" size="sm" onClick={() => setRevision((value) => value + 1)} disabled={loading}>

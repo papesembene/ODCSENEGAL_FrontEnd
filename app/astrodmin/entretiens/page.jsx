@@ -181,7 +181,7 @@ export default function AdminInterviewsPage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{adminText("Entretiens")}</h1>
-          <p className="text-sm text-muted-foreground">{adminText("Suivez l’avancement des entretiens et ouvrez un référentiel pour l’organiser.")}</p>
+          <p className="text-sm text-muted-foreground">{adminText("Entretiens des candidats éligibles ayant choisi le site de Dakar.")}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Button variant="outline" size="sm" onClick={() => setRevision((current) => current + 1)} disabled={loading}>
