@@ -5,12 +5,6 @@ import { toast } from "sonner"
 import { downloadCandidateExport } from "../candidate-exports"
 import useAdminText from "@/components/i18n/use-admin-text"
 
-// Shared with the Entretiens and Bootcamps pages, so the three pages follow the same campaign.
-const CAMPAIGN_STORAGE_KEY = "odc.interviews.campaign"
-const storeCampaign = (value) => {
-  try { value && value !== "all" && value !== "none" ? localStorage.setItem(CAMPAIGN_STORAGE_KEY, value) : localStorage.removeItem(CAMPAIGN_STORAGE_KEY) } catch { /* stockage indisponible */ }
-}
-
 const EMPTY_SUMMARY = {
   stats: { total: 0, femmes: 0, hommes: 0, acceptes: 0, enAttente: 0, refuses: 0 },
   formations: {}, daily: [], nationalities: [],
@@ -18,7 +12,7 @@ const EMPTY_SUMMARY = {
 
 export default function useCandidateDirectory(api, days, listEnabled = true) {
   const text = useAdminText()
-  const [query, setQuery] = useState({ page: 1, per_page: 20, search: "", desired_training: "all", status: "all", gender: "all", training_site: "all", eligibility: "eligible", campaign: "all" })
+  const [query, setQuery] = useState({ page: 1, per_page: 20, search: "", desired_training: "all", status: "all", gender: "all", training_site: "all", eligibility: "eligible", campaign: "edition" })
   const [campaigns, setCampaigns] = useState([])
   const [searchTerm, setSearchTerm] = useState("")
   const [response, setResponse] = useState({ data: [], total: 0 })
@@ -119,8 +113,7 @@ export default function useCandidateDirectory(api, days, listEnabled = true) {
     selectedStatus: query.status, setSelectedStatus: (value) => changeQuery("status", value),
     selectedGender: query.gender, setSelectedGender: (value) => changeQuery("gender", value),
     selectedEligibility: query.eligibility, setSelectedEligibility: (value) => changeQuery("eligibility", value),
-    campaigns, selectedCampaign: query.campaign,
-    setSelectedCampaign: (value) => { storeCampaign(value); changeQuery("campaign", value) },
+    campaigns, selectedCampaign: "edition",
     candidatesMainPage: response.pagination?.page ?? query.page,
     setCandidatesMainPage: (value) => changeQuery("page", value),
     candidatesMainItemsPerPage: query.per_page,

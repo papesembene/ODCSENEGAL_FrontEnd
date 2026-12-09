@@ -42,8 +42,6 @@ export default function CompetencesCandidatesTab({
   selectedEligibility,
   setSelectedEligibility,
   campaigns = [],
-  selectedCampaign = "all",
-  setSelectedCampaign,
   formationData,
   getGenderLabel,
   getStatusColor,
@@ -104,18 +102,6 @@ export default function CompetencesCandidatesTab({
                 <SelectItem value="unknown">{text("À vérifier")}</SelectItem>
               </SelectContent>
             </Select>
-            {setSelectedCampaign ? (
-              <Select value={selectedCampaign} onValueChange={setSelectedCampaign}>
-                <SelectTrigger className="w-full sm:w-[220px]" aria-label={text("Campagne de candidature")}><SelectValue placeholder={text("Campagne")} /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{text("Toutes les campagnes")}</SelectItem>
-                  {campaigns.map((campaign) => (
-                    <SelectItem key={campaign.id} value={campaign.id}>{campaign.title}{text(campaign.promotion ? ` · ${campaign.promotion}` : "")}</SelectItem>
-                  ))}
-                  <SelectItem value="none">{text("Non rattachées à une campagne")}</SelectItem>
-                </SelectContent>
-              </Select>
-            ) : null}
             <Select value={selectedSite} onValueChange={setSelectedSite}><SelectTrigger className="w-full sm:w-[180px]" aria-label={text("Site de formation")}><SelectValue placeholder={text("Site de formation")} /></SelectTrigger>
               <SelectContent><SelectItem value="all">{text("Tous les sites")}</SelectItem>{catalog.sites.map((site) => <SelectItem key={site.code} value={site.code}>{site.name}{text(site.status === "archived" ? " (archivé)" : "")}</SelectItem>)}</SelectContent></Select>
             <Select value={selectedFormation} onValueChange={setSelectedFormation}>

@@ -46,16 +46,6 @@ export default function CompetencesAdminDashboard() {
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{text("Dashboard Compétences")}</h2>
           <div className="flex flex-wrap items-center gap-2">
-            {/* One campaign for the whole page: overview, candidates, formations and statistics follow it. */}
-            <label htmlFor="competences-campaign" className="sr-only">{text("Campagne de candidature")}</label>
-            <select id="competences-campaign" className="h-9 max-w-[16rem] rounded-md border bg-background px-3 text-xs sm:text-sm"
-              value={dashboard.selectedCampaign} onChange={(event) => dashboard.setSelectedCampaign(event.target.value)}>
-              <option value="all">{text("Toutes les campagnes")}</option>
-              {dashboard.campaigns.map((campaign) => (
-                <option key={campaign.id} value={campaign.id}>{campaign.title}{text(campaign.promotion ? ` · ${campaign.promotion}` : "")}</option>
-              ))}
-              <option value="none">{text("Non rattachées à une campagne")}</option>
-            </select>
             <Button
               variant="outline"
               onClick={dashboard.fetchCandidates}
