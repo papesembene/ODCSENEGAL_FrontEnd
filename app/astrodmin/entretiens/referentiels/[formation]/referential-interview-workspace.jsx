@@ -279,14 +279,16 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
       {isUpcoming ? <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{adminText("Cette campagne de candidature n’a pas encore ouvert.")}</p> : null}
       {readOnly && currentCampaign && !isUpcoming ? <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{adminText("Ces entretiens sont en lecture seule.")}</p> : null}
       {data && currentCampaign && !isUpcoming && (!campaignId || campaignId === currentCampaign.id) ? <Tabs key={currentCampaign.id} value={readOnly ? "candidates" : activeTab} onValueChange={setActiveTab} className="space-y-6">
-        {!readOnly ? <TabsList className="h-auto w-full justify-start gap-6 overflow-x-auto rounded-none border-b bg-transparent p-0">
-          <TabsTrigger value="organization" className={tabClass}>{adminText("Organisation")}</TabsTrigger>
+        <TabsList className="h-auto w-full justify-start gap-6 overflow-x-auto rounded-none border-b bg-transparent p-0">
+          {!readOnly ? <TabsTrigger value="organization" className={tabClass}>{adminText("Organisation")}</TabsTrigger> : null}
           <TabsTrigger value="candidates" className={tabClass}>
             {adminText("Candidats")}{" "}<span className="ml-1.5 rounded-full bg-muted px-1.5 text-xs tabular-nums">{format(data.eligible, locale)}</span>
           </TabsTrigger>
-          <TabsTrigger value="questions" className={tabClass}>{adminText("Questions d’entretien")}</TabsTrigger>
-          <TabsTrigger value="ranking" className={tabClass} disabled={!data.workspace_id}>{adminText("Classement")}</TabsTrigger>
-        </TabsList> : null}
+          {!readOnly ? <>
+            <TabsTrigger value="questions" className={tabClass}>{adminText("Questions d’entretien")}</TabsTrigger>
+            <TabsTrigger value="ranking" className={tabClass} disabled={!data.workspace_id}>{adminText("Classement")}</TabsTrigger>
+          </> : null}
+        </TabsList>
 
         <TabsContent value="organization" className="mt-0">
           <ol className="space-y-4">
