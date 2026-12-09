@@ -163,6 +163,8 @@ try {
   await page.getByRole("heading", { name: "Connexion", exact: true }).waitFor()
   await page.locator('#email').fill('synthetic@example.org')
   const assertFrenchOnly = async () => {
+    // The static shell starts in English and applies the account locale after hydration.
+    await page.locator('html[lang="fr"]').waitFor({ state: "attached" })
     assert.equal(await page.locator("html").getAttribute("lang"), "fr", "Account and administration routes stay French")
     assert.equal(await page.locator("[data-language-switcher]").count(), 0, "French-only routes do not expose a language control")
     assert.equal(await page.locator("[data-language-flag]").count(), 0, "French-only routes have no language flags")
