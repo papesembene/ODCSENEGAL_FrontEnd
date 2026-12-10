@@ -44,7 +44,12 @@ export default function ParametresPage() {
   const [adminType, setAdminType] = useState("")
 
   useEffect(() => {
-    setAdminType(permissionAdminType(localStorage.getItem("admin_type")) || "")
+    try {
+      const user = JSON.parse(localStorage.getItem("admin_user") || "{}")
+      setAdminType(permissionAdminType(localStorage.getItem("admin_type"), user.profile_data?.admin_scope) || "")
+    } catch {
+      setAdminType("")
+    }
   }, [])
 
   const visibleModules = useMemo(

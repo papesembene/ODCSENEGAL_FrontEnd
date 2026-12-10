@@ -141,7 +141,7 @@ export default function AdminLayout({ children }) {
   const isInterviewMember = adminScope === "interview_member"
   const isCoach = isInterviewMember && interviewRoles.includes("coach")
   const isInterviewer = isInterviewMember
-  const permissionType = permissionAdminType(adminType)
+  const permissionType = permissionAdminType(adminType, adminScope)
   const canChangePassword = isInterviewMember || permissionType === "super_admin"
   const managesCompetences = ["competences", "super_admin"].includes(permissionType)
   const isContentManager = adminType === "cm"
