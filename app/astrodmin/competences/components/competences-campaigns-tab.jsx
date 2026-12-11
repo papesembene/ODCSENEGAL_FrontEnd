@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { useTrainingCatalog } from "@/components/trainings/training-catalog-provider"
 import { parseCampaignDate } from "@/lib/candidature-availability"
+import CampaignRegistrationAction from "./campaign-registration-action"
 
 const EMPTY_CAMPAIGN_FORM = {
   title: "",
@@ -154,6 +155,19 @@ export default function CompetencesCampaignsTab() {
     }
   }
 
+  const changeRegistrations = async (campaign, payload) => {
+    setSaving(true)
+    try {
+      const { data } = await candidatures.changeRegistrations(campaign.id, payload)
+      setCampaigns((current) => current.map((item) => item.id === data.id ? data : item))
+      if (editingId === campaign.id) resetForm()
+      toast.success(data.isOpen ? "Inscriptions ouvertes" : "Inscriptions fermées")
+      await fetchCampaigns()
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(320px,420px)_1fr]">
       <Card>
@@ -229,7 +243,7 @@ export default function CompetencesCampaignsTab() {
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>{adminText("Campagnes de candidature")}</CardTitle>
-            <CardDescription>{adminText("Une campagne publiée et dans ses dates ouvre automatiquement les candidatures.")}</CardDescription>
+            <CardDescription>Vous pouvez fermer les inscriptions et poursuivre les entretiens.</CardDescription>
           </div>
           <Button variant="outline" onClick={fetchCampaigns} disabled={loading}>
             <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -260,8 +274,11 @@ export default function CompetencesCampaignsTab() {
                     {formatDateTime(campaign.startAt, locale)} - {formatDateTime(campaign.endAt, locale)}
                   </p>
                 </div>
-                <Button variant="outline" size="sm" disabled={saving} onClick={() => editCampaign(campaign)}>
-                  {adminText("Modifier")}</Button>
+                <div className="flex flex-wrap gap-2">
+                  <CampaignRegistrationAction campaign={campaign} disabled={loading || saving} onConfirm={changeRegistrations} />
+                  <Button variant="outline" size="sm" disabled={saving} onClick={() => editCampaign(campaign)}>
+                    {adminText("Modifier")}</Button>
+                </div>
               </div>
             </div>
           ))}
