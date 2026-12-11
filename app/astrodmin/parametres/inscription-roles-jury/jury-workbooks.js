@@ -1,6 +1,10 @@
 const IMPORT_HEADERS = ["Prénom", "Nom", "Email", "Rôle", "Référentiels"]
 const ENGLISH_IMPORT_HEADERS = ["First name", "Last name", "Email", "Role", "Training programmes"]
 const MAX_ROWS = 200
+const referenceHeaders = new Map([
+  ["Référentiels", ["Nom du référentiel", "Numéro à copier", "Code interne"]],
+  ["Training programmes", ["Programme name", "Number to copy", "Internal code"]],
+])
 
 const normalize = (value) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim()
 const ROLES = { validateur: "validator", validator: "validator", coach: "coach" }
@@ -10,7 +14,8 @@ export async function readJuryImport(file, catalog, translate = (value) => value
     throw new Error(translate("Choisissez un fichier Excel .xlsx de 2 Mo maximum."))
   }
   const { read, utils } = await import("xlsx")
-  const workbook = read(await file.arrayBuffer(), { sheetRows: MAX_ROWS + 2, sheets: 0 })
+  const buffer = await file.arrayBuffer()
+  const workbook = read(buffer, { sheetRows: MAX_ROWS + 2, sheets: 0 })
   const sheet = workbook.Sheets[workbook.SheetNames[0]]
   if (!sheet?.["!ref"]) throw new Error(translate("Le fichier ne contient aucun utilisateur."))
   const range = utils.decode_range(sheet["!fullref"] || sheet["!ref"])
@@ -29,6 +34,20 @@ export async function readJuryImport(file, catalog, translate = (value) => value
   const formationsByName = new Map(catalog.flatMap(({ value, label }) => [
     [normalize(value), value], [normalize(label), value],
   ]))
+  const availableCodes = new Set(catalog.map(({ value }) => value))
+  let formationsByNumber
+  const referenceSheet = workbook.SheetNames.slice(1).find((name) => referenceHeaders.has(name))
+  if (referenceSheet) {
+    const references = read(buffer, { sheets: referenceSheet, sheetRows: 1001 })
+    const [headers = [], ...referenceRows] = utils.sheet_to_json(references.Sheets[referenceSheet], { header: 1, blankrows: false })
+    if (referenceHeaders.get(referenceSheet).every((header, index) => headers[index] === header)) {
+      formationsByNumber = new Map()
+      for (const [, number, code] of referenceRows) {
+        const key = String(number)
+        formationsByNumber.set(key, formationsByNumber.has(key) ? undefined : code)
+      }
+    }
+  }
   const seenEmails = new Set()
   const users = []
   const issues = []
@@ -39,7 +58,13 @@ export async function readJuryImport(file, catalog, translate = (value) => value
     const email = emailText.toLowerCase()
     const role = roleText ? ROLES[normalize(roleText)] : "validator"
     const requested = formationText.split(/[;,\n]/).map(normalize).filter(Boolean)
-    const formations = [...new Set(requested.map((item) => formationsByName.get(item)))]
+    const formations = [...new Set(requested.map((item) => {
+      if (formationsByNumber && /^\d+$/.test(item)) {
+        const code = formationsByNumber.get(item)
+        return availableCodes.has(code) ? code : undefined
+      }
+      return formationsByName.get(item)
+    }))]
 
     let error
     if (!first_name || !last_name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -72,13 +97,26 @@ async function downloadWorkbook(name, sheetName, rows, widths, filter = false) {
   writeFile(workbook, name)
 }
 
-export function downloadJuryTemplate(translate = (value) => value) {
+export async function downloadJuryTemplate(catalog, translate = (value) => value) {
   const headers = IMPORT_HEADERS.map((header, index) => {
     if (index !== 1) return translate(header)
     const lastName = translate("Nom de famille")
     return lastName === "Nom de famille" ? header : lastName
   })
-  return downloadWorkbook("modele-utilisateurs.xlsx", translate("Utilisateurs"), [headers], [22, 22, 40, 18, 44])
+  const { utils, writeFile } = await import("xlsx")
+  const workbook = utils.book_new()
+  const usersSheet = utils.aoa_to_sheet([headers])
+  usersSheet["!cols"] = [22, 22, 40, 18, 44].map((wch) => ({ wch }))
+  utils.book_append_sheet(workbook, usersSheet, translate("Utilisateurs"))
+
+  const referenceSheet = translate("Référentiels")
+  const referentialsSheet = utils.aoa_to_sheet([
+    referenceHeaders.get(referenceSheet),
+    ...catalog.map(({ label, value }, index) => [label, index + 1, value]),
+  ])
+  referentialsSheet["!cols"] = [{ wch: 48 }, { wch: 22 }, { hidden: true }]
+  utils.book_append_sheet(workbook, referentialsSheet, referenceSheet)
+  writeFile(workbook, "modele-utilisateurs.xlsx")
 }
 
 export function downloadJuryCredentials(credentials, name, translate = (value) => value) {

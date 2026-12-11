@@ -112,7 +112,7 @@ export const adminHelpTextPairs = [
   ["Créer un nouvel événement", "Create a new event"], ["Évaluez les apprenants de vos Bootcamps et rendez votre décision.", "Assess learners in your bootcamps and enter your decisions."],
   ["Lecture seule", "Read-only"], ["Aucun candidat avec ce statut.", "No candidates with this status."], ["Aucun candidat trouvé pour ce créneau.", "No candidates found for this time slot."],
   ["Téléchargez les identifiants des comptes créés pendant cet import.", "Download the login details of accounts created during this import."],
-  ["Utilisez le modèle Excel. Un rôle vide correspond à Validateur. Séparez les référentiels par des points-virgules.", "Use the Excel template. A blank role means Assessor. Separate courses with semicolons."],
+  ["Copiez les numéros de l’onglet « Référentiels » dans la colonne du même nom. Pour plusieurs référentiels, saisissez par exemple 1 ; 3. Conservez les deux onglets. Un rôle vide correspond à Validateur.", "Copy the numbers from the Training programmes sheet into the matching column. For multiple programmes, enter numbers such as 1 ; 3. Keep both sheets. Leave the role blank for a validator."],
   ["Il pourra encadrer des Bootcamps (« Mes bootcamps ») en plus de ses entretiens.", "They will be able to coach bootcamps (My bootcamps) in addition to conducting interviews."],
   ["Il pourra mener des entretiens (« Mes entretiens ») en plus de ses Bootcamps.", "They will be able to conduct interviews (My interviews) in addition to coaching bootcamps."],
   ["Aucun référentiel disponible.", "No training programmes available."], ["À rattacher à un référentiel", "Link to a training programme"], ["Désactivé", "Disabled"], ["À transmettre", "To share"],

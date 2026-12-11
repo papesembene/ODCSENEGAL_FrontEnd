@@ -38,7 +38,7 @@ export default function JuryImportDialog({ catalog, createMember, onImported }) 
     setBusy(true)
     setError("")
     try {
-      const { users, issues } = await readJuryImport(file, catalog.options)
+      const { users, issues } = await readJuryImport(file, catalog.options, adminText)
       const credentials = []
       for (const [index, { line, payload }] of users.entries()) {
         setProgress(`Création des comptes (${index + 1}/${users.length})…`)
@@ -84,7 +84,8 @@ export default function JuryImportDialog({ catalog, createMember, onImported }) 
         <DialogHeader>
           <DialogTitle>{adminText("Importer des validateurs et des coachs")}</DialogTitle>
           <DialogDescription>
-            {(result ? adminText("Téléchargez les identifiants des comptes créés pendant cet import.") : adminText("Utilisez le modèle Excel. Un rôle vide correspond à Validateur. Séparez les référentiels par des points-virgules."))}
+            {result ? adminText("Téléchargez les identifiants des comptes créés pendant cet import.")
+              : adminText("Copiez les numéros de l’onglet « Référentiels » dans la colonne du même nom. Pour plusieurs référentiels, saisissez par exemple 1 ; 3. Conservez les deux onglets. Un rôle vide correspond à Validateur.")}
           </DialogDescription>
         </DialogHeader>
         {result ? (
@@ -101,8 +102,10 @@ export default function JuryImportDialog({ catalog, createMember, onImported }) 
           </div>
         ) : (
           <form id="import-jury-form" className="space-y-3" onSubmit={importMembers}>
-            <Button type="button" variant="outline" onClick={() => download(downloadJuryTemplate)} disabled={busy || downloading} className="gap-2">
-              <Download className="h-4 w-4" /> {adminText("Modèle Excel")}</Button>
+            <Button type="button" variant="outline" onClick={() => download(() => downloadJuryTemplate(catalog.options, adminText))}
+              disabled={busy || downloading || catalog.phase !== "ready"} className="gap-2">
+              <Download className="h-4 w-4" /> {adminText("Modèle Excel")}
+            </Button>
             <div className="space-y-2">
               <Label htmlFor="jury-import-file">{adminText("Fichier Excel")}</Label>
               <Input id="jury-import-file" type="file" accept=".xlsx" disabled={busy} onChange={(event) => {
