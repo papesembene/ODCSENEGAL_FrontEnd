@@ -82,7 +82,7 @@ export default function JuryImportDialog({ catalog, createMember, onImported }) 
           <DialogTitle>Importer des validateurs et des coachs</DialogTitle>
           <DialogDescription>
             {result ? "Téléchargez les identifiants des comptes créés pendant cet import."
-              : "Utilisez le modèle Excel. Un rôle vide correspond à Validateur. Séparez les référentiels par des points-virgules."}
+              : "Copiez les numéros de l’onglet « Référentiels » dans la colonne du même nom. Pour plusieurs référentiels, saisissez par exemple 1 ; 3. Conservez les deux onglets. Un rôle vide correspond à Validateur."}
           </DialogDescription>
         </DialogHeader>
         {result ? (
@@ -100,7 +100,8 @@ export default function JuryImportDialog({ catalog, createMember, onImported }) 
           </div>
         ) : (
           <form id="import-jury-form" className="space-y-3" onSubmit={importMembers}>
-            <Button type="button" variant="outline" onClick={() => download(downloadJuryTemplate)} disabled={busy || downloading} className="gap-2">
+            <Button type="button" variant="outline" onClick={() => download(() => downloadJuryTemplate(catalog.options))}
+              disabled={busy || downloading || catalog.phase !== "ready"} className="gap-2">
               <Download className="h-4 w-4" /> Modèle Excel
             </Button>
             <div className="space-y-2">
