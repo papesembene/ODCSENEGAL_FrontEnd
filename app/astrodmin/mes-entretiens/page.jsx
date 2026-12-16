@@ -14,6 +14,7 @@ import useMyInterviews from "./hooks/use-my-interviews"
 import InterviewEvaluationTable from "./components/interview-evaluation-table"
 import InterviewQuestionsSidebar from "./components/interview-questions-sidebar"
 import CoachOpinionDialog from "./components/coach-opinion-dialog"
+import { MyAvailability } from "../entretiens/components/availability-windows"
 import InterviewQuestionnaire from "../competences/components/interviews/interview-questionnaire"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useState } from "react"
@@ -79,7 +80,7 @@ export default function MyInterviewsPage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{adminText("Mes entretiens")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{adminText("Retrouvez vos candidats, rejoignez votre réunion Teams et menez les évaluations.")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{adminText("Retrouvez vos candidats, rejoignez votre réunion et menez les évaluations.")}</p>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={workspace.refresh} disabled={interviews.loading}>
           <RefreshCw className={interviews.loading ? "animate-spin" : ""} aria-hidden="true" />{adminText("Actualiser")}</Button>
@@ -89,6 +90,8 @@ export default function MyInterviewsPage() {
         <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
           {adminText(interviews.bootstrapError)}{adminText(". Utilisez Actualiser pour réessayer.")}</div>
       ) : null}
+
+      <MyAvailability />
 
       <section className="min-w-0 overflow-hidden rounded-xl border bg-card">
         <div className="grid gap-3 border-b p-4 md:grid-cols-[1fr_1fr_minmax(200px,1fr)]">
@@ -143,7 +146,7 @@ export default function MyInterviewsPage() {
                 {(interviews.evaluationsLoading ? adminText("Chargement…") : adminText("{value0} candidat(s)", { value0: totalAssigned }))}
               </span>
               {selectedSlot.teams_url ? <Button asChild>
-                <a href={selectedSlot.teams_url} target="_blank" rel="noopener noreferrer"><Video aria-hidden="true" />{adminText("Rejoindre ma réunion Teams")}</a>
+                <a href={selectedSlot.teams_url} target="_blank" rel="noopener noreferrer"><Video aria-hidden="true" />{adminText("Rejoindre ma réunion")}</a>
               </Button> : null}
             </div>
 
@@ -245,7 +248,7 @@ export default function MyInterviewsPage() {
         <DialogContent className="flex h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl" onScroll={(event) => { if (event.currentTarget.scrollTop) event.currentTarget.scrollTop = 0 }}>
           <DialogHeader className="shrink-0 border-b px-4 py-4 pr-12 sm:px-5 sm:pr-12">
             <DialogTitle>{adminText("Évaluation ·")}{" "}{(questionnaireCandidate ? getCandidateName(questionnaireCandidate) : adminText(""))}</DialogTitle>
-            <DialogDescription>{adminText("Posez les questions oralement sur Teams, puis sélectionnez la réponse donnée par le candidat.")}</DialogDescription>
+            <DialogDescription>{adminText("Posez les questions pendant la réunion, puis sélectionnez la réponse donnée par le candidat.")}</DialogDescription>
           </DialogHeader>
           {(questionnaireCandidate ? <InterviewQuestionnaire key={questionnaireCandidate.id} evaluation={questionnaireCandidate} onSaved={interviews.fetchEvaluations} /> : null)}
         </DialogContent>

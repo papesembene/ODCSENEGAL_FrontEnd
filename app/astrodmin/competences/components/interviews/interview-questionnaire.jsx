@@ -133,7 +133,7 @@ function CandidateCard({ candidate, score, technicalScore, followUp, startsAt, m
           { icon: MapPin, label: "Site de formation", value: candidate.training_site_name },
         ]} />
         <InfoGroup title={adminText("Entretien")} rows={[
-          { icon: Clock, label: "Rendez-vous Teams", value: formatDakarDateTime(startsAt, locale) && `${formatDakarDateTime(startsAt, locale)}${minutes ? ` · ${minutes} min` : ""}` },
+          { icon: Clock, label: "Rendez-vous", value: formatDakarDateTime(startsAt, locale) && `${formatDakarDateTime(startsAt, locale)}${minutes ? ` · ${minutes} min` : ""}` },
           ...(followUp ? followUp.fields.map(([label, value]) => ({ icon: ClipboardList, label, value })) : []),
         ]} />
         {followUp?.total > 0 ? (

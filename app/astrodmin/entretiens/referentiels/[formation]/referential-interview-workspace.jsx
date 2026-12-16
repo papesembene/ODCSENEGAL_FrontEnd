@@ -2,7 +2,7 @@
 
 import { useLocale } from "next-intl"
 import useAdminText from "@/components/i18n/use-admin-text"
-import { useDeferredValue, useEffect, useState } from "react"
+import { useCallback, useDeferredValue, useEffect, useState } from "react"
 import { ArrowLeft, CalendarClock, Check, Download, FileSpreadsheet, Link2, Mail, Pencil, RefreshCw, Search, Shuffle, Upload, Users } from "lucide-react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
 import TrainingName from "@/components/trainings/training-name"
@@ -22,7 +22,8 @@ import InterviewQuestionnaire from "../../../competences/components/interviews/i
 import DispatchPlanner from "./dispatch-planner"
 import RankingPanel from "./ranking-panel"
 import ReassignDialog from "./reassign-dialog"
-import { TeamsLinkDialog, ValidatorImport } from "./validator-tools"
+import { MeetingLinkDialog, ValidatorImport } from "./validator-tools"
+import { AdminAvailability } from "../../components/availability-windows"
 import ReferentialCandidateGroups, { EMAIL_STATUS, formatSchedule, nameOf, STATUS } from "./referential-candidate-groups"
 
 const number = (locale = "fr") => new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR")
@@ -35,18 +36,26 @@ async function readLinks(file) {
   const workbook = read(await file.arrayBuffer(), { sheetRows: 202 })
   const sheet = workbook.Sheets[workbook.SheetNames[0]]
   const rows = sheet ? utils.sheet_to_json(sheet, { header: 1, defval: "", blankrows: false }) : []
-  if (String(rows[0]?.[0]).trim().toLowerCase() !== "lien teams") throw new Error("La première colonne doit s’appeler « Lien Teams ».")
+  const headers = (rows[0] || []).map((cell) => String(cell).trim().toLowerCase())
+  const linkColumn = headers.findIndex((header) => header === "lien de réunion" || header === "lien teams")
+  const emailColumn = headers.findIndex((header) => header === "e-mail du validateur" || header === "email du validateur")
+  if (linkColumn === -1) throw new Error("Ajoutez la colonne « Lien de réunion ».")
   if (sheet["!fullref"] && utils.decode_range(sheet["!fullref"]).e.r > 200) throw new Error("Importez au maximum 200 liens.")
-  const links = rows.slice(1).map((row) => String(row[0] || "").trim()).filter(Boolean)
-  if (!links.length) throw new Error("Le fichier ne contient aucun lien Teams.")
+  const links = rows.slice(1).map((row) => ({
+    url: String(row[linkColumn] || "").trim(),
+    email: String(row[emailColumn] || "").trim(),
+  })).filter(({ url, email }) => url || email)
+  if (!links.length) throw new Error("Le fichier ne contient aucun lien de réunion.")
+  if (emailColumn === -1) return links.map(({ url }) => url)
+  if (links.some(({ url, email }) => !url || !email)) throw new Error("Renseignez l’adresse du validateur et le lien sur chaque ligne.")
   return links
 }
 
 async function downloadLinksTemplate() {
   const { utils, writeFile } = await import("xlsx")
   const workbook = utils.book_new()
-  utils.book_append_sheet(workbook, utils.aoa_to_sheet([["Lien Teams"]]), "Liens Teams")
-  writeFile(workbook, "modele-liens-teams.xlsx")
+  utils.book_append_sheet(workbook, utils.aoa_to_sheet([["E-mail du validateur", "Lien de réunion"]]), "Liens de réunion")
+  writeFile(workbook, "modele-liens-entretiens.xlsx")
 }
 
 const STEP_STATES = {
@@ -112,7 +121,7 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
   const [candidate, setCandidate] = useState(null)
   const [moving, setMoving] = useState(null)
   const [editingLink, setEditingLink] = useState(null)
-  const refresh = () => setReload((value) => value + 1)
+  const refresh = useCallback(() => setReload((value) => value + 1), [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -140,18 +149,18 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
   const allSelected = availableIds.length > 0 && availableIds.every((id) => selectedIds.includes(id))
   const availableLinks = data?.available_links || 0
   const hasImportedLinks = availableLinks > 0 || storedValidators.some((item) => item.teams_url)
-  const missingLinks = storedValidators.filter((item) => !item.teams_url).length
+  const readyValidators = storedValidators.filter((item) => item.active && item.teams_url)
   const assignableLinks = storedValidators.filter((item) => item.active && !item.teams_url).length
   const eligibleRemaining = Math.max(0, (data?.eligible || 0) - (data?.eligible_assigned || 0))
   const notices = data?.notifications || {}
   const unsent = data?.remaining_to_notify || 0
-  const validatorsReady = storedValidators.length > 0 && !missingLinks && storedValidators.every((item) => item.active)
+  const validatorsReady = storedValidators.length > 0 && readyValidators.length === storedValidators.length
   const dispatched = (data?.assigned || 0) > 0
 
   const stepState = {
     links: hasImportedLinks ? "done" : "todo",
     validators: validatorsReady ? "done" : hasImportedLinks ? "todo" : "locked",
-    dispatch: dispatched && !eligibleRemaining ? "done" : validatorsReady ? "todo" : "locked",
+    dispatch: dispatched && !eligibleRemaining ? "done" : readyValidators.length ? "todo" : "locked",
     notify: dispatched && !unsent && (notices.sent || notices.queued) ? "done" : dispatched ? "todo" : "locked",
   }
 
@@ -162,18 +171,19 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
     setConfirmation("")
     const payloads = {
       settings: { validators: selectedIds }, links: { links },
-      notify: { confirmed: true }, retry: { confirmed: true, retry: true }, notify_validators: { confirmed: true },
+      notify: { confirmed: true, require_availability: true }, retry: { confirmed: true, retry: true }, notify_validators: { confirmed: true },
     }
     try {
       const { data: result } = await interviews.updateReferential(formation, {
         action: type === "retry" ? "notify" : type, revision: data.revision, campaign_id: currentCampaign?.id, ...payloads[type],
       })
-      if (type === "settings") setSelected(null)
+      if (type === "settings" || (type === "links" && result?.assigned != null)) setSelected(null)
       if (type === "links") setLinks([])
       const message = {
-        settings: "Validateurs enregistrés.", links: `${result?.imported || 0} nouveau(x) lien(s) Teams enregistré(s).`,
+        settings: "Validateurs enregistrés.",
+        links: result?.assigned != null ? `${result.assigned} lien(s) associé(s) aux validateurs.` : `${result?.imported || 0} nouveau(x) lien(s) enregistré(s).`,
         prepare_questions: "Banque de questions prête.",
-        assign_links: `${result?.assigned || 0} lien(s) Teams attribué(s).`,
+        assign_links: `${result?.assigned || 0} lien(s) attribué(s).`,
         notify: "Convocations mises en file d’envoi.", retry: "Les convocations en échec ont été remises en file.",
         notify_validators: result?.queued_now
           ? `${result.queued_now} planning(s) mis en file d’envoi.${result.unchanged ? ` ${result.unchanged} validateur(s) ont déjà reçu ce planning.` : ""}`
@@ -272,19 +282,19 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
 
         <TabsContent value="organization" className="mt-0">
           <ol className="space-y-4">
-            <Step index={1} title={adminText("Liens Teams")} state={stepState.links}
-              description={adminText("Importez les liens de réunion qui seront attribués aux validateurs.")}>
+            <Step index={1} title={adminText("Liens de réunion")} state={stepState.links}
+              description={adminText("Importez les liens Teams ou Google Meet avec l’adresse ODC de chaque validateur.")}>
               <div className="flex flex-col gap-3 sm:flex-row">
-                <label htmlFor="teams-excel" className={cn(
+                <label htmlFor="meeting-links-excel" className={cn(
                   "flex flex-1 cursor-pointer items-center gap-3 rounded-lg border border-dashed px-4 py-4 transition hover:border-orange-400 hover:bg-orange-50/50 dark:hover:bg-orange-400/5",
                   (busy || !currentCampaign) && "pointer-events-none opacity-60",
                 )}>
                   <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted"><Upload className="size-5 text-muted-foreground" aria-hidden="true" /></span>
                   <span className="min-w-0">
                     <span className="block text-sm font-medium">{adminText("Importer un fichier Excel")}</span>
-                    <span className="block text-xs text-muted-foreground">{adminText(".xlsx · 2 Mo max · colonne « Lien Teams »")}</span>
+                    <span className="block text-xs text-muted-foreground">{adminText(".xlsx · 2 Mo max")}</span>
                   </span>
-                  <input id="teams-excel" type="file" accept=".xlsx" className="sr-only" onChange={selectFile} disabled={busy || !currentCampaign} />
+                  <input id="meeting-links-excel" type="file" accept=".xlsx" className="sr-only" onChange={selectFile} disabled={busy || !currentCampaign} />
                 </label>
                 <Button variant="outline" className="h-auto sm:self-stretch" onClick={() => downloadLinksTemplate().catch((failure) => setError(failure.message))}>
                   <Download aria-hidden="true" />{adminText("Modèle Excel")}</Button>
@@ -304,8 +314,8 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
             </Step>
 
             <Step index={2} title={adminText("Validateurs")} state={stepState.validators}
-              description={adminText("Sélectionnez les validateurs du référentiel, puis attribuez-leur un lien Teams.")}>
-              {!hasImportedLinks ? <p className="text-sm text-muted-foreground">{adminText("Importez les liens Teams pour commencer la sélection.")}</p> : null}
+              description={adminText("Vérifiez les validateurs et leur lien de réunion.")}>
+              {!hasImportedLinks ? <p className="text-sm text-muted-foreground">{adminText("Importez les liens de réunion pour commencer la sélection.")}</p> : null}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm text-muted-foreground">{selectedIds.length} {adminText("sélectionné(s) sur")}{" "}{availableIds.length}</span>
                 <ValidatorImport formation={formation} importValidators={interviews.importValidators} disabled={busy || loading}
@@ -345,13 +355,13 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
                   <Shuffle aria-hidden="true" />{adminText("Attribuer les liens aléatoirement")}</Button>
               </div>
               <p className="text-sm text-muted-foreground" role="status">
-                {(selected !== null ? adminText("Enregistrez la sélection avant d’attribuer les liens.") : storedValidators.length && !assignableLinks ? adminText("Tous les validateurs ont déjà un lien Teams. Passez à la répartition des candidats ci-dessous.") : assignableLinks && !availableLinks ? adminText("{value0} validateur(s) sans lien : importez de nouveaux liens Teams à l’étape 1.", { value0: assignableLinks }) : null)}
+                {(selected !== null ? adminText("Enregistrez la sélection avant d’attribuer les liens.") : storedValidators.length && !assignableLinks ? adminText("Les validateurs ont tous un lien de réunion.") : assignableLinks && !availableLinks ? adminText("{value0} validateur(s) sans lien de réunion.", { value0: assignableLinks }) : null)}
               </p>
               {storedValidators.length ? (
                 <div className="overflow-hidden rounded-lg border">
-                  <Table aria-label={adminText("Liens Teams des validateurs")}>
+                  <Table aria-label={adminText("Liens de réunion des validateurs")}>
                     <TableHeader className="bg-muted/40">
-                      <TableRow><TableHead>{adminText("Validateur")}</TableHead><TableHead>{adminText("Lien Teams")}</TableHead><TableHead className="text-right">{adminText("Candidats")}</TableHead></TableRow>
+                      <TableRow><TableHead>{adminText("Validateur")}</TableHead><TableHead>{adminText("Lien de réunion")}</TableHead><TableHead className="text-right">{adminText("Candidats")}</TableHead></TableRow>
                     </TableHeader>
                     <TableBody>{storedValidators.map((validator) => <TableRow key={validator.id}>
                       <TableCell>
@@ -367,7 +377,7 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
                         ? <a className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 hover:underline dark:bg-emerald-400/15 dark:text-emerald-300" href={validator.teams_url} target="_blank" rel="noopener noreferrer"><Link2 className="size-3" aria-hidden="true" />{adminText("Lien attribué")}</a>
                         : <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">{adminText("À attribuer")}</span>}
                         <Button type="button" variant="ghost" size="icon" className="ml-1 size-7 align-middle" disabled={busy || loading}
-                          aria-label={adminText("Modifier le lien Teams de {value0}", {value0: validator.name})} onClick={() => setEditingLink(validator)}>
+                          aria-label={adminText("Modifier le lien de {value0}", {value0: validator.name})} onClick={() => setEditingLink(validator)}>
                           <Pencil className="size-3.5" aria-hidden="true" />
                         </Button>
                       </TableCell>
@@ -379,15 +389,22 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
             </Step>
 
             <Step index={3} title={adminText("Répartition des candidats")} state={stepState.dispatch}
-              description={adminText("Les candidats sont tirés au sort, répartis équitablement et reçoivent chacun un horaire, sans chevauchement pour un même validateur.")}>
-              <DispatchPlanner data={data} eligibleRemaining={eligibleRemaining} onRun={runDispatch}
-                disabled={busy || loading || !storedValidators.length || Boolean(missingLinks) || storedValidators.some((item) => !item.active)} />
+              description={adminText("Les créneaux tiennent compte des entretiens déjà planifiés.")}>
+              <AdminAvailability key={data.workspace_id} formation={formation} campaignId={currentCampaign.id}
+                validators={storedValidators} revision={data.revision} onSaved={refresh} />
+              {!data.availability_enabled ? <p className="text-sm text-muted-foreground">
+                {adminText("Confirmez les disponibilités des validateurs pour répartir les candidats.")}</p> : null}
+              <DispatchPlanner data={data} validators={readyValidators} eligibleRemaining={eligibleRemaining}
+                onRun={runDispatch} disabled={busy || loading || !data.availability_enabled} />
               <p className="text-sm text-muted-foreground">
                 <strong className="font-semibold text-foreground tabular-nums">{format(eligibleRemaining, locale)}</strong> {adminText("candidat(s) éligible(s) en attente d’affectation.")}</p>
             </Step>
 
             <Step index={4} title={adminText("Convocations")} state={stepState.notify} last
-              description={adminText("Chaque candidat reçoit l’heure du rendez-vous et le lien Teams de son validateur.")}>
+              description={adminText("Chaque candidat reçoit l’heure du rendez-vous et le lien de son validateur.")}>
+              {data.awaiting_availability ? <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
+                {adminText("{value0} entretien(s) attendent une disponibilité confirmée avant l’envoi.", { value0: data.awaiting_availability })}
+              </p> : null}
               <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {[
                   ["À envoyer", unsent, "text-foreground"],
@@ -403,14 +420,14 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
               </dl>
               <div className="flex flex-wrap justify-end gap-2">
                 {notices.failed ? <Button variant="outline" disabled={busy || loading} onClick={() => setConfirmation("retry")}>{adminText("Relancer les échecs")}</Button> : null}
-                <Button disabled={busy || loading || !unsent} onClick={() => setConfirmation("notify")}><Mail aria-hidden="true" />{adminText("Envoyer les convocations")}</Button>
+                <Button disabled={busy || loading || !unsent || !data.availability_enabled} onClick={() => setConfirmation("notify")}><Mail aria-hidden="true" />{adminText("Envoyer les convocations")}</Button>
               </div>
               <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed p-3">
                 <CalendarClock className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <p className="min-w-0 flex-1 text-sm">
                   <span className="font-medium">{adminText("Planning des validateurs")}</span>
                   <span className="block text-muted-foreground">
-                    {adminText("Chaque validateur reçoit son lien Teams et la liste de ses candidats avec leurs horaires.")}{(data.validator_notifications?.total ? adminText(" {value0} envoyé(s), {value1} en attente{value2}.", { value0: format(data.validator_notifications.sent, locale), value1: format(data.validator_notifications.queued, locale), value2: data.validator_notifications.failed ? `, ${format(data.validator_notifications.failed, locale)} en échec` : "" }) : adminText(""))}
+                    {adminText("Chaque validateur reçoit son lien de réunion et la liste de ses candidats avec leurs horaires.")}{(data.validator_notifications?.total ? adminText(" {value0} envoyé(s), {value1} en attente{value2}.", { value0: format(data.validator_notifications.sent, locale), value1: format(data.validator_notifications.queued, locale), value2: data.validator_notifications.failed ? `, ${format(data.validator_notifications.failed, locale)} en échec` : "" }) : adminText(""))}
                   </span>
                 </p>
                 <Button variant="outline" disabled={busy || loading || !dispatched} onClick={() => setConfirmation("notify_validators")}>
@@ -451,15 +468,15 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
         </div>
       ) : null}
 
-      <TeamsLinkDialog validator={editingLink} onClose={() => setEditingLink(null)} onSave={async (teamsUrl) => {
+      <MeetingLinkDialog validator={editingLink} onClose={() => setEditingLink(null)} onSave={async (meetingUrl) => {
         await interviews.updateReferential(formation, {
-          action: "set_link", revision: data.revision, campaign_id: currentCampaign?.id, validator_id: editingLink.id, teams_url: teamsUrl,
+          action: "set_link", revision: data.revision, campaign_id: currentCampaign?.id, validator_id: editingLink.id, teams_url: meetingUrl,
         })
-        setNotice(`Lien Teams de ${editingLink.name} mis à jour.`)
+        setNotice(`Lien de réunion de ${editingLink.name} mis à jour.`)
         setEditingLink(null)
         refresh()
       }} />
-      <ReassignDialog candidate={moving} validators={storedValidators.filter((item) => item.active && item.teams_url)}
+      <ReassignDialog candidate={moving} validators={readyValidators}
         hasSchedule={Boolean(data?.schedule)} onClose={() => setMoving(null)}
         onSubmit={async (values) => {
           const { data: result } = await interviews.updateReferential(formation, {
@@ -488,10 +505,10 @@ export default function ReferentialInterviewWorkspace({ formation, campaignId = 
       <AlertDialog open={Boolean(confirmation)} onOpenChange={(open) => { if (!open) setConfirmation("") }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{{ assign_links: "Attribuer les liens Teams ?", notify: "Envoyer les convocations ?", retry: "Relancer les échecs ?", notify_validators: "Envoyer le planning aux validateurs ?" }[confirmation]}</AlertDialogTitle>
+            <AlertDialogTitle>{{ assign_links: "Attribuer les liens de réunion ?", notify: "Envoyer les convocations ?", retry: "Relancer les échecs ?", notify_validators: "Envoyer le planning aux validateurs ?" }[confirmation]}</AlertDialogTitle>
             <AlertDialogDescription>{{
               assign_links: `${Math.min(availableLinks, assignableLinks)} lien(s) seront répartis aléatoirement entre les validateurs sans lien.`,
-              notify: `${unsent} candidat(s) recevront le lien Teams de leur validateur et l’heure du rendez-vous.`,
+              notify: `${unsent} candidat(s) recevront le lien de leur validateur et l’heure du rendez-vous.`,
               retry: `${notices.failed || 0} convocation(s) en échec seront relancées.`,
               notify_validators: `${storedValidators.filter((item) => item.assigned > 0).length} validateur(s) ayant des candidats recevront leur planning. Un planning inchangé n’est pas renvoyé.`,
             }[confirmation]}</AlertDialogDescription>

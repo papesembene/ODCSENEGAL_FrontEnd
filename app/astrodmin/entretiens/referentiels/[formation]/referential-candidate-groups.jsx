@@ -13,9 +13,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 export const STATUS = {
   unassigned: "Non affecté", assigned: "Planifié", convened: "Convoqué", draft: "En cours", validated: "Évalué", absent: "Absent",
+  postponed: "À reprogrammer",
 }
 const STATUS_TONE = {
   unassigned: "bg-muted text-muted-foreground",
+  postponed: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-300",
   assigned: "bg-sky-100 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300",
   convened: "bg-violet-100 text-violet-800 dark:bg-violet-400/15 dark:text-violet-300",
   draft: "bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300",
@@ -126,7 +128,7 @@ function CandidateGroupPage({ group, formation, campaignId, search, reload, onSe
               <TableCell className="whitespace-nowrap tabular-nums">{(row.score == null ? adminText("—") : `${row.score} / 100`)}</TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
-                  {onReassign && ["unassigned", "assigned", "convened"].includes(row.status) ? (
+                  {onReassign && ["unassigned", "assigned", "convened", "postponed"].includes(row.status) ? (
                     <Button variant="ghost" size="sm" onClick={() => onReassign(row)}>{(row.validator ? adminText("Déplacer") : adminText("Affecter"))}</Button>
                   ) : null}
                   <Button variant="outline" size="sm" onClick={() => onSelect(row)}>{adminText("Ouvrir la fiche")}</Button>

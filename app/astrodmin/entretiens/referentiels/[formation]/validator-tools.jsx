@@ -146,7 +146,7 @@ export function ValidatorImport({ formation, importValidators, disabled, onImpor
   )
 }
 
-export function TeamsLinkDialog({ validator, onClose, onSave }) {
+export function MeetingLinkDialog({ validator, onClose, onSave }) {
   const adminText = useAdminText()
 
   const [url, setUrl] = useState("")
@@ -176,12 +176,12 @@ export function TeamsLinkDialog({ validator, onClose, onSave }) {
       <DialogContent className="sm:max-w-lg">
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>{adminText("Lien Teams ·")}{" "}{validator?.name}</DialogTitle>
+            <DialogTitle>{adminText("Lien de réunion ·")}{" "}{validator?.name}</DialogTitle>
             <DialogDescription>{adminText("Modifiable tant qu’aucune convocation de ce validateur n’est partie.")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="validator-teams-url">{adminText("Lien de réunion Microsoft Teams")}</Label>
-            <Input id="validator-teams-url" type="url" required value={url} placeholder={adminText("https://teams.microsoft.com/l/meetup-join/…")}
+            <Label htmlFor="validator-meeting-url">{adminText("Lien Teams ou Google Meet")}</Label>
+            <Input id="validator-meeting-url" type="url" required value={url}
               onChange={(event) => setUrl(event.target.value)} disabled={saving} />
           </div>
           {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{adminText(error)}</p> : null}

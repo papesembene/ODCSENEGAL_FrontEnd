@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
 const number = (locale = "fr") => new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR")
+const MAX_PER_VALIDATOR = 5000
 const dateTime = (locale = "fr") => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
 const formatAt = (value, locale = "fr") => (value ? dateTime(locale).format(new Date(`${value}Z`)) : "—")
 const toMinutes = (value) => {
@@ -25,9 +26,13 @@ function tomorrow() {
 }
 
 function initialSchedule(data) {
-  return data?.schedule || {
+  if (data?.schedule) {
+    const { skip_weekends: skipWeekends, ...schedule } = data.schedule
+    return { ...schedule, skip_sunday: schedule.skip_sunday ?? skipWeekends ?? true }
+  }
+  return {
     start_date: tomorrow(), day_start: "09:00", day_end: "17:00", duration: 15,
-    breaks: [{ start: "13:00", end: "14:00" }], skip_weekends: true,
+    breaks: [{ start: "13:00", end: "14:00" }], skip_sunday: true,
   }
 }
 
@@ -44,20 +49,26 @@ function perDay(schedule) {
   return Math.max(0, Math.floor((end - start - breaks) / duration))
 }
 
-export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaining }) {
+export default function DispatchPlanner({ data, validators, disabled, onRun, eligibleRemaining }) {
   const locale = useLocale()
 
   const adminText = useAdminText()
 
   const [schedule, setSchedule] = useState(() => initialSchedule(data))
   const [capacity, setCapacity] = useState(() => data?.per_validator || "")
+  const [validatorId, setValidatorId] = useState("")
   const [preview, setPreview] = useState(null)
   const [running, setRunning] = useState(false)
-  const validators = data?.validators?.length || 0
+  const validatorCount = data?.validators?.length || 0
+  const teamCapacity = data?.per_validator || (validatorCount && Math.ceil(eligibleRemaining / validatorCount)) || ""
+  const selectedValidator = validators.find((item) => item.id === validatorId)
+  const scopeReady = validatorId ? Boolean(selectedValidator) : validators.length > 0
+  const planningDisabled = disabled || running || !scopeReady
 
   useEffect(() => {
     setSchedule(initialSchedule(data))
-    setCapacity(data?.per_validator || (validators ? Math.ceil(eligibleRemaining / validators) || "" : ""))
+    setCapacity(teamCapacity)
+    setValidatorId("")
     setPreview(null)
     // Reset when the referential workspace changes, not on every refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -67,23 +78,32 @@ export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaini
   const updateBreak = (index, field, value) => setSchedule((current) => ({
     ...current, breaks: current.breaks.map((item, key) => (key === index ? { ...item, [field]: value } : item)),
   }))
-  const payload = () => ({
-    per_validator: Number(capacity),
-    schedule: { ...schedule, duration: Number(schedule.duration), breaks: schedule.breaks.filter((item) => item.start && item.end) },
-  })
   const daily = perDay(schedule)
+
+  function changeValidator(nextId) {
+    const validator = validators.find((item) => item.id === nextId)
+    setValidatorId(nextId)
+    setCapacity(validator ? Math.min(MAX_PER_VALIDATOR, validator.assigned + eligibleRemaining) || "" : teamCapacity)
+  }
 
   async function submit(event) {
     event.preventDefault()
+    const request = {
+      revision: data.revision,
+      require_availability: true,
+      per_validator: Number(capacity),
+      ...(validatorId ? { validator_id: validatorId } : {}),
+      schedule: { ...schedule, duration: Number(schedule.duration), breaks: schedule.breaks.filter((item) => item.start && item.end) },
+    }
     setRunning(true)
-    const result = await onRun({ ...payload(), preview: true })
+    const result = await onRun({ ...request, preview: true })
     setRunning(false)
-    if (result) setPreview({ ...result, request: payload() })
+    if (result) setPreview({ ...result, request })
   }
 
   async function confirm() {
     setRunning(true)
-    const result = await onRun({ ...preview.request, seed: preview.seed })
+    const result = await onRun({ ...preview.request, seed: preview.seed, plan: preview.plan })
     setRunning(false)
     if (result) setPreview(null)
   }
@@ -91,7 +111,16 @@ export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaini
   return (
     <>
       <form className="space-y-4" onSubmit={submit}>
-        <fieldset disabled={disabled || running} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-2 sm:max-w-sm">
+          <Label htmlFor="dispatch-validator">{adminText("Affecter les candidats restants à")}</Label>
+          <select id="dispatch-validator" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+            value={validatorId} disabled={disabled || running || !validators.length}
+            onChange={(event) => changeValidator(event.target.value)}>
+            <option value="">{adminText("Tous les validateurs sélectionnés")}</option>
+            {validators.map((validator) => <option key={validator.id} value={validator.id}>{validator.name}</option>)}
+          </select>
+        </div>
+        <fieldset disabled={planningDisabled} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2">
             <Label htmlFor="dispatch-start-date">{adminText("Premier jour")}</Label>
             <Input id="dispatch-start-date" type="date" required value={schedule.start_date} onChange={(event) => update("start_date", event.target.value)} />
@@ -110,7 +139,7 @@ export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaini
           </div>
           <div className="space-y-2">
             <Label htmlFor="per-validator">{adminText("Maximum par validateur")}</Label>
-            <Input id="per-validator" type="number" min={1} max={5000} required value={capacity} onChange={(event) => setCapacity(event.target.value)} />
+            <Input id="per-validator" type="number" min={1} max={MAX_PER_VALIDATOR} required value={capacity} onChange={(event) => setCapacity(event.target.value)} />
           </div>
           <div className="space-y-2 sm:col-span-2 lg:col-span-3">
             <span className="text-sm font-medium">{adminText("Pauses")}</span>
@@ -132,14 +161,14 @@ export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaini
           </div>
         </fieldset>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Label htmlFor="dispatch-weekends" className="flex items-center gap-2 font-normal">
-            <Checkbox id="dispatch-weekends" checked={schedule.skip_weekends} disabled={disabled || running}
-              onCheckedChange={(checked) => update("skip_weekends", checked === true)} />
-            {adminText("Pas d’entretien le samedi ni le dimanche")}</Label>
+          <Label htmlFor="dispatch-sunday" className="flex items-center gap-2 font-normal">
+            <Checkbox id="dispatch-sunday" checked={schedule.skip_sunday} disabled={planningDisabled}
+              onCheckedChange={(checked) => update("skip_sunday", checked === true)} />
+            {adminText("Pas d’entretien le dimanche")}</Label>
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <CalendarClock className="size-4" aria-hidden="true" />
             ≈ {number(locale).format(daily)} {adminText("entretien(s) par jour et par validateur")}</p>
-          <Button type="submit" className="ml-auto" disabled={disabled || running || !daily}>
+          <Button type="submit" className="ml-auto" disabled={planningDisabled || !daily}>
             <Eye aria-hidden="true" />{(running && !preview ? adminText("Calcul…") : adminText("Prévisualiser la répartition"))}
           </Button>
         </div>
@@ -161,11 +190,11 @@ export default function DispatchPlanner({ data, disabled, onRun, eligibleRemaini
               {preview.unassigned > 0 ? (
                 <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-400/10 dark:text-amber-200">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  {number(locale).format(preview.unassigned)} {adminText("candidat(s) resteront sans validateur : la capacité (")}{preview.request.per_validator} {adminText("par validateur) est atteinte. Augmentez le maximum ou ajoutez des validateurs.")}</p>
+                  {number(locale).format(preview.unassigned)} {adminText("candidat(s) restent à planifier. Vérifiez les disponibilités et le maximum par validateur.")}</p>
               ) : null}
-              {!preview.new_assignments ? (
+              {!preview.new_assignments && !preview.unassigned ? (
                 <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
-                  {adminText("Aucun nouveau candidat à affecter : tous les candidats éligibles ont déjà un validateur et un horaire. La répartition n’ajoute que les nouveaux candidats. Pour changer le validateur ou l’horaire d’un candidat déjà affecté, utilisez le bouton « Déplacer » dans l’onglet Candidats (possible tant que sa convocation n’est pas partie).")}</p>
+                  {adminText("Tous les candidats sont déjà affectés. Utilisez « Déplacer » dans l’onglet Candidats pour modifier un rendez-vous.")}</p>
               ) : null}
               <ul className="space-y-2">
                 {preview.validators.map((validator) => (

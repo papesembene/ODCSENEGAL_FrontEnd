@@ -83,7 +83,7 @@ export default function ReassignDialog({ candidate, validators, hasSchedule, onC
           ) : <p className="text-sm text-muted-foreground">{adminText("Le candidat repassera dans « Sans validateur ».")}</p>}
           {invited ? (
             <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-400/10 dark:text-amber-200">
-              {adminText("Ce candidat a déjà reçu sa convocation (ou elle est en cours d’envoi). En enregistrant, une nouvelle convocation « modifiée » lui sera envoyée automatiquement avec le nouvel horaire et le lien Teams du validateur choisi ; l’ancienne convocation, si elle n’est pas encore partie, est annulée.")}</p>
+              {adminText("Une convocation modifiée sera envoyée avec le nouvel horaire et le lien de réunion du validateur choisi. Tout envoi précédent encore en attente sera annulé.")}</p>
           ) : null}
           {error ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{adminText(error)}</p> : null}
           <DialogFooter>
