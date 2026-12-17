@@ -1,3 +1,6 @@
+"use client"
+
+import usePublicText from "@/components/i18n/use-public-text"
 // components/home/news-marquee.tsx
 "use client"
  
@@ -20,6 +23,8 @@ interface Props {
 }
  
 export default function NewsMarquee({ news }: Props) {
+  const text = usePublicText()
+
   const hasNews = news.length > 0;
  
   return (
@@ -62,7 +67,7 @@ export default function NewsMarquee({ news }: Props) {
                       : "font-medium text-orange-800/90 dark:text-orange-200/90 hover:text-orange-700 dark:hover:text-orange-100"
                   }`}
                 >
-                  {item.title}
+                  {text(item.title)}
                 </span>
                 <ArrowRight className="ml-2 h-3.5 w-3.5 text-orange-600 dark:text-orange-300 opacity-0 group-hover/news-item:opacity-100 translate-x-[-4px] group-hover/news-item:translate-x-0 transition-all duration-300" />
               </Link>

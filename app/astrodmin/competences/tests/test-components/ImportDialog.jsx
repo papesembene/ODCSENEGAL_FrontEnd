@@ -1,3 +1,6 @@
+"use client"
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -18,22 +21,23 @@ export function ImportDialog({
   templateUrl,
   templateName,
 }) {
+  const adminText = useAdminText()
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{adminText(title)}</DialogTitle>
+          <DialogDescription>{adminText(description)}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
           <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg flex items-start gap-3">
             <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
             <div className="text-sm">
-              <p className="font-medium text-blue-800 dark:text-blue-300">Format Requis</p>
+              <p className="font-medium text-blue-800 dark:text-blue-300">{adminText("Format Requis")}</p>
               <p className="text-blue-700/80 dark:text-blue-400/80 mt-1">
-                Le fichier doit être au format CSV (délimiteur point-virgule) et suivre la structure du modèle.
-              </p>
+                {adminText("Le fichier doit être au format CSV (délimiteur point-virgule) et suivre la structure du modèle.")}</p>
             </div>
           </div>
 
@@ -41,8 +45,7 @@ export function ImportDialog({
             <Button variant="outline" className="w-full justify-start" asChild>
               <a href={templateUrl} download={templateName}>
                 <FileDown className="mr-2 h-4 w-4" />
-                Télécharger le modèle CSV
-              </a>
+                {adminText("Télécharger le modèle CSV")}</a>
             </Button>
 
             <div className="relative">
@@ -60,9 +63,9 @@ export function ImportDialog({
                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
                   <Upload className="w-8 h-8 mb-3 text-gray-400" />
                   <p className="mb-2 text-sm text-gray-500">
-                    <span className="font-semibold">Cliquez pour importer</span>
+                    <span className="font-semibold">{adminText("Cliquez pour importer")}</span>
                   </p>
-                  <p className="text-xs text-gray-400">Fichiers CSV uniquement</p>
+                  <p className="text-xs text-gray-400">{adminText("Fichiers CSV uniquement")}</p>
                 </div>
               </label>
             </div>
@@ -71,8 +74,7 @@ export function ImportDialog({
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Fermer
-          </Button>
+            {adminText("Fermer")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

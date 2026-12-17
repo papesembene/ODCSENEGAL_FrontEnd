@@ -1,3 +1,6 @@
+"use client"
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import TrainingName from "@/components/trainings/training-name"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -31,34 +34,36 @@ export function OverviewTab({
   handleCopyTestLink,
   handleOpenTest,
 }) {
+  const adminText = useAdminText()
+
   return (
     <TabsContent value="overview" className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Tests</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("Total Tests")}</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalTests}</div>
-            <p className="text-xs text-muted-foreground">{stats.activeTests} actif(s)</p>
+            <p className="text-xs text-muted-foreground">{stats.activeTests} {adminText("actif(s)")}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Candidats testés</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("Candidats testés")}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalCandidates}</div>
-            <p className="text-xs text-muted-foreground">{stats.selectedCandidates} sélectionné(s)</p>
+            <p className="text-xs text-muted-foreground">{stats.selectedCandidates} {adminText("sélectionné(s)")}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Score moyen</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("Score moyen")}</CardTitle>
             <CheckCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -68,7 +73,7 @@ export function OverviewTab({
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Taux de réussite</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("Taux de réussite")}</CardTitle>
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -82,11 +87,9 @@ export function OverviewTab({
           <RefreshCw className="h-4 w-4 text-blue-600" />
           <AlertDescription className="flex items-center justify-between">
             <div>
-              <strong className="text-blue-900 dark:text-blue-100">Synchronisation active</strong>
+              <strong className="text-blue-900 dark:text-blue-100">{adminText("Synchronisation active")}</strong>
               <p className="text-sm text-blue-800 dark:text-blue-200 mt-1">
-                Les tests effectués par les candidats s'affichent automatiquement ici.
-                {stats.totalCandidates} résultat{stats.totalCandidates > 1 ? "s" : ""} disponible
-                {stats.totalCandidates > 1 ? "s" : ""}.
+                {adminText("Les tests effectués par les candidats s'affichent automatiquement ici.")}{stats.totalCandidates} {adminText("résultat")}{(stats.totalCandidates > 1 ? adminText("s") : adminText(""))} {adminText("disponible")}{(stats.totalCandidates > 1 ? adminText("s") : adminText(""))}.
               </p>
             </div>
             <Button
@@ -96,8 +99,7 @@ export function OverviewTab({
               className="ml-4 border-blue-300 text-blue-700 hover:bg-blue-100 bg-transparent"
             >
               <RefreshCw className={`h-3 w-3 mr-1 ${refreshing ? "animate-spin" : ""}`} />
-              Actualiser
-            </Button>
+              {adminText("Actualiser")}</Button>
           </AlertDescription>
         </Alert>
       )}
@@ -105,8 +107,8 @@ export function OverviewTab({
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Distribution des scores</CardTitle>
-            <CardDescription>Répartition des candidats par tranche de score</CardDescription>
+            <CardTitle>{adminText("Distribution des scores")}</CardTitle>
+            <CardDescription>{adminText("Répartition des candidats par tranche de score")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-[300px]">
@@ -126,8 +128,8 @@ export function OverviewTab({
 
         <Card>
           <CardHeader>
-            <CardTitle>Répartition par statut</CardTitle>
-            <CardDescription>État des candidatures après les tests</CardDescription>
+            <CardTitle>{adminText("Répartition par statut")}</CardTitle>
+            <CardDescription>{adminText("État des candidatures après les tests")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-[300px]">
@@ -138,7 +140,7 @@ export function OverviewTab({
                     cx="50%"
                     cy="50%"
                     labelLine={false}
-                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                    label={adminText(({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`)}
                     outerRadius={80}
                     fill="#8884d8"
                     dataKey="value"
@@ -158,48 +160,45 @@ export function OverviewTab({
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Actions rapides</CardTitle>
+            <CardTitle>{adminText("Actions rapides")}</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3">
             <Button variant="outline" className="w-full justify-start bg-transparent" onClick={() => setShowUploadDialog(true)}>
               <Upload className="mr-2 h-4 w-4" />
-              Importer un test (CSV/Excel)
-            </Button>
+              {adminText("Importer un test (CSV/Excel)")}</Button>
             <Button variant="outline" className="w-full justify-start bg-transparent" onClick={onSendInvitations}>
               <Mail className="mr-2 h-4 w-4" />
-              Envoyer des invitations
-            </Button>
+              {adminText("Envoyer des invitations")}</Button>
             <Button variant="outline" className="w-full justify-start bg-transparent" onClick={onViewResults}>
               <Eye className="mr-2 h-4 w-4" />
-              Consulter les résultats
-            </Button>
+              {adminText("Consulter les résultats")}</Button>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Accès rapide aux tests</CardTitle>
-            <CardDescription>Liens directs vers les tests candidats</CardDescription>
+            <CardTitle>{adminText("Accès rapide aux tests")}</CardTitle>
+            <CardDescription>{adminText("Liens directs vers les tests candidats")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
               {testsData.slice(0, 3).map((test) => (
                 <div key={test.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{test.title}</p>
+                    <p className="text-sm font-medium truncate">{adminText(test.title)}</p>
                     <p className="text-xs text-muted-foreground"><TrainingName value={test.referentiel} /></p>
                   </div>
                   <div className="flex space-x-1 ml-2">
-                    <Button variant="ghost" size="sm" onClick={() => handleCopyTestLink(test.id)} title="Copier le lien">
+                    <Button variant="ghost" size="sm" onClick={() => handleCopyTestLink(test.id)} title={adminText("Copier le lien")}>
                       <Copy className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => handleOpenTest(test.id)} title="Ouvrir le test">
+                    <Button variant="ghost" size="sm" onClick={() => handleOpenTest(test.id)} title={adminText("Ouvrir le test")}>
                       <ExternalLink className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
               ))}
-              {testsData.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">Aucun test disponible</p>}
+              {testsData.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">{adminText("Aucun test disponible")}</p>}
             </div>
           </CardContent>
         </Card>

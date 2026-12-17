@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -34,43 +36,47 @@ export default function PortalContentDialog({
   onImageUpload,
   onSubmit,
 }) {
+  const adminText = useAdminText()
+
   const isCandidatureSlide = formData.slotKey === "candidature" || editingItem?.slotKey === "candidature"
+  const changeEnglish = (field, value) => onFieldChange("translations", {
+    ...formData.translations, en: { ...formData.translations?.en, [field]: value },
+  })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Modifier le slide d'accueil</DialogTitle>
+          <DialogTitle>{adminText("Modifier le slide d'accueil")}</DialogTitle>
           <DialogDescription>
-            Changez le texte, l'image et le bouton affichés sur la page d'accueil.
-          </DialogDescription>
+            {adminText("Changez le texte, l'image et le bouton affichés sur la page d'accueil.")}</DialogDescription>
         </DialogHeader>
 
         <form className="space-y-5" onSubmit={onSubmit}>
           <div className="space-y-2">
-            <Label>Titre du slide</Label>
+            <Label>{adminText("Titre du slide")}</Label>
             <Input value={formData.title} onChange={(event) => onFieldChange("title", event.target.value)} />
           </div>
 
           <div className="space-y-2">
-            <Label>Texte affiché sous le titre</Label>
+            <Label>{adminText("Texte affiché sous le titre")}</Label>
             <Textarea
               value={formData.summary}
               onChange={(event) => onFieldChange("summary", event.target.value)}
-              placeholder="Exemple : Les candidatures ouvrent prochainement..."
+              placeholder={adminText("Exemple : Les candidatures ouvrent prochainement...")}
             />
           </div>
 
           <div className="grid gap-4 md:grid-cols-[1fr_220px]">
             <div className="space-y-3">
               <FieldInput
-                label="Image"
+                label={adminText("Image")}
                 value={formData.imageUrl}
-                placeholder="/odc1Accueil.jpg"
+                placeholder={adminText("/odc1Accueil.jpg")}
                 onChange={(value) => onFieldChange("imageUrl", value)}
               />
               <div className="space-y-2">
-                <Label>Changer l'image</Label>
+                <Label>{adminText("Changer l'image")}</Label>
                 <Input
                   type="file"
                   accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
@@ -78,19 +84,18 @@ export default function PortalContentDialog({
                   onChange={(event) => onImageUpload(event.target.files?.[0])}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {uploadingImage ? "Upload en cours..." : "Formats acceptés : JPG, PNG, WEBP, GIF."}
+                  {(uploadingImage ? adminText("Upload en cours...") : adminText("Formats acceptés : JPG, PNG, WEBP, GIF."))}
                 </p>
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Aperçu</Label>
+              <Label>{adminText("Aperçu")}</Label>
               <div className="overflow-hidden rounded-lg border bg-muted">
                 {formData.imageUrl ? (
-                  <img src={getPublicMediaUrl(formData.imageUrl)} alt="Aperçu du slide" className="h-40 w-full object-cover" />
+                  <img src={getPublicMediaUrl(formData.imageUrl)} alt={adminText("Aperçu du slide")} className="h-40 w-full object-cover" />
                 ) : (
                   <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">
-                    Aucune image
-                  </div>
+                    {adminText("Aucune image")}</div>
                 )}
               </div>
             </div>
@@ -98,26 +103,24 @@ export default function PortalContentDialog({
 
           <div className={`grid gap-4 ${isCandidatureSlide ? "" : "md:grid-cols-2"}`}>
             <FieldInput
-              label="Texte du bouton"
+              label={adminText("Texte du bouton")}
               value={formData.linkLabel}
-              placeholder="Exemple : Postuler"
+              placeholder={adminText("Exemple : Postuler")}
               onChange={(value) => onFieldChange("linkLabel", value)}
             />
             {isCandidatureSlide ? (
               <div className="rounded-lg border bg-orange-50 p-3 text-sm text-orange-900">
-                La destination du bouton est automatique: elle dépend de la campagne de candidature définie par
-                l'admin compétences ou le super admin.
-              </div>
+                {adminText("La destination du bouton est automatique: elle dépend de la campagne de candidature définie par l'admin compétences ou le super admin.")}</div>
             ) : (
               <div className="space-y-2">
-                <Label>Destination du bouton</Label>
+                <Label>{adminText("Destination du bouton")}</Label>
                 <Select value={formData.linkUrl} onValueChange={(value) => onFieldChange("linkUrl", value)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Choisir une page" />
+                    <SelectValue placeholder={adminText("Choisir une page")} />
                   </SelectTrigger>
                   <SelectContent>
                     {HOME_LINK_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                      <SelectItem key={option.value} value={option.value}>{adminText(option.label)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -125,15 +128,27 @@ export default function PortalContentDialog({
             )}
           </div>
 
+          <fieldset className="space-y-3 rounded-lg border p-4">
+            <legend className="px-2 text-sm font-medium">{adminText("Version anglaise (facultative)")}</legend>
+            <div className="space-y-2"><Label htmlFor="portal-slide-title-en">{adminText("Titre en anglais")}</Label>
+              <Input id="portal-slide-title-en" lang="en" maxLength={180} value={formData.translations?.en?.title || ""} onChange={(event) => changeEnglish("title", event.target.value)} />
+            </div>
+            <div className="space-y-2"><Label htmlFor="portal-slide-summary-en">{adminText("Texte en anglais")}</Label>
+              <Textarea id="portal-slide-summary-en" lang="en" maxLength={280} value={formData.translations?.en?.summary || ""} onChange={(event) => changeEnglish("summary", event.target.value)} />
+            </div>
+            <div className="space-y-2"><Label htmlFor="portal-slide-button-en">{adminText("Texte du bouton en anglais")}</Label>
+              <Input id="portal-slide-button-en" lang="en" maxLength={180} value={formData.translations?.en?.linkLabel || ""} onChange={(event) => changeEnglish("linkLabel", event.target.value)} />
+            </div>
+          </fieldset>
           <div className="grid gap-4 md:grid-cols-2">
             <FieldInput
-              label="Afficher à partir du"
+              label={adminText("Afficher à partir du")}
               type="datetime-local"
               value={formData.startsAt}
               onChange={(value) => onFieldChange("startsAt", value)}
             />
             <FieldInput
-              label="Afficher jusqu'au"
+              label={adminText("Afficher jusqu'au")}
               type="datetime-local"
               value={formData.endsAt}
               onChange={(value) => onFieldChange("endsAt", value)}
@@ -142,10 +157,9 @@ export default function PortalContentDialog({
 
           <div className="flex items-center justify-between rounded-lg border p-4">
             <div>
-              <Label>Mettre ce slide en premier</Label>
+              <Label>{adminText("Mettre ce slide en premier")}</Label>
               <p className="text-sm text-muted-foreground">
-                Utile lorsqu'une candidature ou annonce importante est en cours.
-              </p>
+                {adminText("Utile lorsqu'une candidature ou annonce importante est en cours.")}</p>
             </div>
             <Switch
               checked={formData.isPinned}
@@ -155,10 +169,9 @@ export default function PortalContentDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Annuler
-            </Button>
+              {adminText("Annuler")}</Button>
             <Button type="submit" disabled={saving} className="bg-orange-500 text-black hover:bg-orange-600">
-                {saving ? "Enregistrement..." : "Enregistrer le slide"}
+                {(saving ? adminText("Enregistrement...") : adminText("Enregistrer le slide"))}
               </Button>
           </DialogFooter>
         </form>
@@ -168,13 +181,15 @@ export default function PortalContentDialog({
 }
 
 function FieldInput({ label, value, onChange, placeholder = "", type = "text" }) {
+  const adminText = useAdminText()
+
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
+      <Label>{adminText(label)}</Label>
       <Input
         type={type}
         value={value}
-        placeholder={placeholder}
+        placeholder={adminText(placeholder)}
         onChange={(event) => onChange(event.target.value)}
       />
     </div>

@@ -1,5 +1,6 @@
 // app/actualites/[slug]/page.tsx
 import { notFound } from "next/navigation"
+import ArticleContent from "@/components/news/article-content"
 
 const actualites = [
   {
@@ -17,13 +18,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   
   if (!actualite) return notFound()
 
-  return (
-    <div className="container mx-auto py-8">
-      <h1 className="text-3xl font-bold mb-4">{actualite.title}</h1>
-      <p className="text-gray-500 mb-8">{actualite.date}</p>
-      <div className="prose max-w-none">
-        {actualite.content}
-      </div>
-    </div>
-  )
+  return <ArticleContent article={actualite} />
 }

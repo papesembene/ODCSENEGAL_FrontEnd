@@ -1,5 +1,7 @@
 "use client"
 
+
+import useSecondaryText from "@/components/i18n/use-secondary-text"
 import Image from "next/image"
 import Link from "@/components/ui/interactive-link"
 import { ArrowRight, Briefcase, Lightbulb, Network, Rocket, TrendingUp } from "lucide-react"
@@ -18,13 +20,15 @@ const ICONS = {
 }
 
 export function StartupsHeroSection() {
+  const text = useSecondaryText()
+
   return (
-    <PublicPageHero eyebrow="Entreprendre et accélérer" title="Accompagnements des startups"
+    <PublicPageHero eyebrow={text("Entreprendre et accélérer")} title={text("Accompagnements des startups")}
       image="/heross.jpeg" imageClassName="object-[center_30%]"
-      description="Orange Startup Studio est l'initiative du Groupe Sonatel dédiée à l'accompagnement des startups sénégalaises, quel que soit leur stade de développement. Notre mission est de faire émerger des champions nationaux et régionaux de l'innovation.">
+      description={text("Orange Startup Studio est l'initiative du Groupe Sonatel dédiée à l'accompagnement des startups sénégalaises, quel que soit leur stade de développement. Notre mission est de faire émerger des champions nationaux et régionaux de l'innovation.")}>
             <Button asChild size="lg" className="bg-orange-1 hover:bg-orange-500">
               <Link href="#programmes">
-                Découvrir les programmes <ArrowRight className="ml-2 h-5 w-5" />
+                {text("Découvrir les programmes")}<ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
     </PublicPageHero>
@@ -32,14 +36,15 @@ export function StartupsHeroSection() {
 }
 
 export function StartupsVisionSection({ valuePropositions }) {
+  const text = useSecondaryText()
+
   return (
     <section className="bg-white py-16 dark:bg-gray-900">
       <div className="container mx-auto px-4">
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">Notre Vision</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">{text("Notre Vision")}</h2>
           <p className="mt-6 text-lg leading-8 text-gray-600 dark:text-gray-300">
-            Créer un écosystème d&apos;innovation dynamique au Sénégal, où les startups peuvent prospérer.
-          </p>
+            {text("Créer un écosystème d&apos;innovation dynamique au Sénégal, où les startups peuvent prospérer.")}</p>
         </div>
 
         <div className="mt-16 grid gap-8 md:grid-cols-4">
@@ -53,24 +58,24 @@ export function StartupsVisionSection({ valuePropositions }) {
 }
 
 export function StartupsProgrammesSection({ programmes }) {
+  const text = useSecondaryText()
+
   return (
     <section id="programmes" className="bg-gray-50 py-16 dark:bg-gray-800">
       <div className="container mx-auto px-4">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-            Nos Programmes d&apos;Accompagnement
-          </h2>
+            {text("Nos Programmes d&apos;Accompagnement")}</h2>
           <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">
-            Découvrez nos différents programmes adaptés à chaque stade de développement de votre startup.
-          </p>
+            {text("Découvrez nos différents programmes adaptés à chaque stade de développement de votre startup.")}</p>
         </div>
 
         <div className="mt-12">
           <Tabs defaultValue="all" className="w-full">
             <TabsList className="mx-auto grid w-full max-w-2xl grid-cols-3">
-              <TabsTrigger value="all">Tous</TabsTrigger>
-              <TabsTrigger value="startup-lab">Ideation</TabsTrigger>
-              <TabsTrigger value="orange-fab">Croissance</TabsTrigger>
+              <TabsTrigger value="all">{text("Tous")}</TabsTrigger>
+              <TabsTrigger value="startup-lab">{text("Ideation")}</TabsTrigger>
+              <TabsTrigger value="orange-fab">{text("Croissance")}</TabsTrigger>
             </TabsList>
             <TabsContent value="all" className="mt-6">
               <ProgrammesGrid programmes={programmes} />
@@ -89,14 +94,15 @@ export function StartupsProgrammesSection({ programmes }) {
 }
 
 export function StartupsTeamSection({ teamMembers }) {
+  const text = useSecondaryText()
+
   return (
     <section className="bg-gray-50 py-16 dark:bg-gray-800">
       <div className="container mx-auto px-4">
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">Notre Équipe</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">{text("Notre Équipe")}</h2>
           <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">
-            Rencontrez l&apos;équipe dédiée qui accompagne les startups dans leur développement.
-          </p>
+            {text("Rencontrez l&apos;équipe dédiée qui accompagne les startups dans leur développement.")}</p>
         </div>
 
         <div className="mt-12">
@@ -108,10 +114,10 @@ export function StartupsTeamSection({ teamMembers }) {
                     <CardContent className="p-6">
                       <div className="flex flex-col items-center text-center">
                         <div className="relative h-32 w-32 overflow-hidden rounded-full">
-                          <Image src={member.image || "/placeholder.svg"} alt={member.name} fill className="object-cover" />
+                          <Image src={member.image || "/placeholder.svg"} alt={text(member.name)} fill className="object-cover" />
                         </div>
-                        <h3 className="mt-4 text-lg font-semibold">{member.name}</h3>
-                        <p className="text-sm text-gray-500">{member.role}</p>
+                        <h3 className="mt-4 text-lg font-semibold">{text(member.name)}</h3>
+                        <p className="text-sm text-gray-500">{text(member.role)}</p>
                       </div>
                     </CardContent>
                   </Card>
@@ -126,42 +132,42 @@ export function StartupsTeamSection({ teamMembers }) {
 }
 
 export function StartupsCoworkingSection({ coworkingSpaces }) {
+  const text = useSecondaryText()
+
   return (
     <section className="bg-white py-16 dark:bg-gray-900">
       <div className="container mx-auto px-4">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-            Espaces et Ressources
-          </h2>
+            {text("Espaces et Ressources")}</h2>
           <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">
-            Découvrez nos espaces de travail et ressources disponibles pour les startups accompagnées.
-          </p>
+            {text("Découvrez nos espaces de travail et ressources disponibles pour les startups accompagnées.")}</p>
         </div>
 
         <div className="mt-12">
           {coworkingSpaces.map((space) => (
             <div key={space.name} className="mb-16 grid gap-8 md:grid-cols-2">
               <div className="flex flex-col justify-center">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{space.name}</h3>
-                <p className="mt-4 text-gray-600 dark:text-gray-300">{space.description}</p>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{text(space.name)}</h3>
+                <p className="mt-4 text-gray-600 dark:text-gray-300">{text(space.description)}</p>
                 <ul className="mt-6 space-y-2">
                   {space.features.map((feature) => (
                     <li key={feature} className="flex items-center text-gray-600 dark:text-gray-300">
                       <div className="mr-2 h-1.5 w-1.5 rounded-full bg-orange-1"></div>
-                      {feature}
+                      {text(feature)}
                     </li>
                   ))}
                 </ul>
                 <div className="mt-8">
                   <Button asChild variant="outline" className="w-full md:w-auto">
                     <Link href={space.link}>
-                      Découvrir <ArrowRight className="ml-2 h-4 w-4" />
+                      {text("Découvrir")}<ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
                 </div>
               </div>
               <div className="relative h-[200px] overflow-hidden rounded-lg md:h-[250px]">
-                <Image src={space.image || "/placeholder.svg"} alt={space.name} fill className="object-cover" />
+                <Image src={space.image || "/placeholder.svg"} alt={text(space.name)} fill className="object-cover" />
               </div>
             </div>
           ))}
@@ -193,6 +199,8 @@ export function StartupsPageAnimations({ teamCount }) {
 }
 
 function ValueCard({ description, icon, title }) {
+  const text = useSecondaryText()
+
   const Icon = ICONS[icon]
 
   return (
@@ -200,11 +208,11 @@ function ValueCard({ description, icon, title }) {
       <CardHeader>
         <div className="flex items-center gap-4">
           <Icon className="h-8 w-8 text-orange-1" />
-          <CardTitle>{title}</CardTitle>
+          <CardTitle>{text(title)}</CardTitle>
         </div>
       </CardHeader>
       <CardContent>
-        <CardDescription className="text-base">{description}</CardDescription>
+        <CardDescription className="text-base">{text(description)}</CardDescription>
       </CardContent>
     </Card>
   )
@@ -221,37 +229,39 @@ function ProgrammesGrid({ compact = false, programmes }) {
 }
 
 function ProgrammeCard({ compact, programme }) {
+  const text = useSecondaryText()
+
   const Icon = ICONS[programme.icon]
 
   return (
     <Card className={`overflow-hidden transition-all hover:shadow-lg ${compact ? "mx-auto max-w-md" : ""}`}>
       <div className="relative h-48">
-        <Image src={programme.image || "/placeholder.svg"} alt={programme.title} fill className="object-cover" />
+        <Image src={programme.image || "/placeholder.svg"} alt={text(programme.title)} fill className="object-cover" />
         <div className="absolute inset-0 bg-linear-to-t/srgb from-black/60 to-transparent" />
         <div className="absolute bottom-4 left-4">
-          <Badge className="bg-orange-1 text-white">{programme.duration}</Badge>
+          <Badge className="bg-orange-1 text-white">{text(programme.duration)}</Badge>
         </div>
       </div>
       <CardHeader>
         <div className="flex items-center gap-4">
           <Icon className="h-10 w-10 text-orange-1" />
-          <CardTitle>{programme.title}</CardTitle>
+          <CardTitle>{text(programme.title)}</CardTitle>
         </div>
-        <CardDescription className="mt-2">{programme.description}</CardDescription>
+        <CardDescription className="mt-2">{text(programme.description)}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
           <div>
-            <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Éligibilité</h4>
-            <p className="text-sm text-gray-600 dark:text-gray-300">{programme.eligibility}</p>
+            <h4 className="text-sm font-semibold text-gray-900 dark:text-white">{text("Éligibilité")}</h4>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{text(programme.eligibility)}</p>
           </div>
           <div>
-            <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Avantages</h4>
+            <h4 className="text-sm font-semibold text-gray-900 dark:text-white">{text("Avantages")}</h4>
             <ul className="mt-1 space-y-1">
               {programme.benefits.map((benefit) => (
                 <li key={benefit} className="flex items-center text-sm text-gray-600 dark:text-gray-300">
                   <div className="mr-2 h-1.5 w-1.5 rounded-full bg-orange-1"></div>
-                  {benefit}
+                  {text(benefit)}
                 </li>
               ))}
             </ul>

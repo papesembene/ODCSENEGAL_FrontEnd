@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 import trainingDefaults from "../../data/training-defaults.js"
 import { DEFAULT_TRAINING_SITES } from "../../lib/training-eligibility.js"
 
@@ -18,6 +18,7 @@ function status(key) {
 
 async function fixture(key, { managed = false, delayed = false } = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" })
+  await setFrenchLocale(context, baseUrl)
   const page = await context.newPage()
   const scenario = { key, lookups: 0, submissions: 0 }
   const errors = []

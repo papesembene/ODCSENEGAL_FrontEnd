@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useState, useEffect } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "@/components/ui/interactive-link"
@@ -30,6 +32,8 @@ import ChangePasswordDialog from "./components/change-password-dialog"
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "")
 
 export default function AdminLayout({ children }) {
+  const text = useAdminText()
+
   const pathname = usePathname()
   const router = useRouter()
   const { theme, setTheme } = useTheme()
@@ -115,7 +119,7 @@ export default function AdminLayout({ children }) {
 
   // Ne pas afficher la barre de navigation sur la page de connexion
   if (pathname === "/astrodmin" || isLoading) {
-    return <>{children}</>
+    return children
   }
 
   // Si l'utilisateur n'est pas authentifié, ne rien afficher pendant la redirection
@@ -137,7 +141,7 @@ export default function AdminLayout({ children }) {
   const isInterviewMember = adminScope === "interview_member"
   const isCoach = isInterviewMember && interviewRoles.includes("coach")
   const isInterviewer = isInterviewMember
-  const permissionType = permissionAdminType(adminType)
+  const permissionType = permissionAdminType(adminType, adminScope)
   const canChangePassword = isInterviewMember || permissionType === "super_admin"
   const managesCompetences = ["competences", "super_admin"].includes(permissionType)
   const isContentManager = adminType === "cm"
@@ -250,11 +254,11 @@ export default function AdminLayout({ children }) {
               ODC Admin
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
-              {adminLabel}
+              {text(adminLabel)}
             </p>
           </div>
-          <Button variant="ghost" size="icon" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} aria-label="Basculer la taille du menu">
-            {sidebarCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+          <Button variant="ghost" size="icon" onClick={() => setSidebarCollapsed(!sidebarCollapsed)} aria-label={text("Basculer la taille du menu")}>
+            {text(sidebarCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />)}
           </Button>
         </div>
 
@@ -273,7 +277,7 @@ export default function AdminLayout({ children }) {
                   }`}
                 >
                   <item.icon className={`h-5 w-5 ${isActive ? item.color : ""}`} />
-                  {!sidebarCollapsed && <span>{item.label}</span>}
+                  {!sidebarCollapsed && <span>{text(item.label)}</span>}
                 </Link>
               )
             })}
@@ -301,9 +305,9 @@ export default function AdminLayout({ children }) {
               size="sm"
               className={`${sidebarCollapsed ? "" : "flex-1"}`}
               onClick={() => setTheme(isDarkTheme ? "light" : "dark")}
-              aria-label="Basculer thème"
+              aria-label={text("Basculer thème")}
             >
-              {isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {text(isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />)}
             </Button>
             {!sidebarCollapsed && (
               <Button variant="outline" size="sm" className="flex-1" onClick={handleLogout}>
@@ -325,7 +329,7 @@ export default function AdminLayout({ children }) {
                   ODC Admin
                 </h2>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {adminLabel}
+                  {text(adminLabel)}
                 </p>
               </div>
               <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(false)}>
@@ -349,7 +353,7 @@ export default function AdminLayout({ children }) {
                       }`}
                     >
                       <item.icon className={`h-5 w-5 ${isActive ? item.color : ""}`} />
-                      <span>{item.label}</span>
+                      <span>{text(item.label)}</span>
                     </Link>
                   )
                 })}
@@ -376,7 +380,7 @@ export default function AdminLayout({ children }) {
                   className="flex-1"
                   onClick={() => setTheme(isDarkTheme ? "light" : "dark")}
                 >
-                  {isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                  {text(isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />)}
                 </Button>
                 <Button variant="outline" size="sm" className="flex-1" onClick={handleLogout}>
                   <LogOut className="h-4 w-4" />

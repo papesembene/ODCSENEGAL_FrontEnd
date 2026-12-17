@@ -5,6 +5,7 @@ import { applyCandidatureStatusToSlides, buildHomeSlides } from "@/lib/home-cont
 import { useCandidatureStatus } from "@/components/candidatures/candidature-status-provider"
 import { isFormationApplicationLink } from "@/lib/candidature-availability"
 import useHomeContent from "./use-home-content"
+import { useLocale } from "next-intl"
 
 function mapSlide(content) {
   const pendingCampaign = content.slotKey === "candidature" && !content.campaignStatusKnown
@@ -25,11 +26,12 @@ function mapSlide(content) {
 }
 
 export default function useHomeSlides() {
+  const locale = useLocale()
   const banners = useHomeContent("banner")
   const { status, phase } = useCandidatureStatus()
   const contents = buildHomeSlides(banners)
   const resolved = phase === "ready"
-    ? applyCandidatureStatusToSlides(contents, status).map((content) => ({ ...content, campaignStatusKnown: true }))
+    ? applyCandidatureStatusToSlides(contents, status, locale).map((content) => ({ ...content, campaignStatusKnown: true }))
     : contents
   return resolved.map(mapSlide)
 }

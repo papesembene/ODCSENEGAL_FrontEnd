@@ -4,10 +4,14 @@ import ChatbotWrapper from "@/components/ChatbotWrapper"
 import AppToaster from "@/components/app-toaster"
 import SiteShell from "@/components/site-shell"
 import { AuthProvider } from "./contexts/AuthContext"
+import SiteLanguageProvider from "@/components/i18n/site-language-provider"
+import { DEFAULT_LOCALE } from "@/i18n/locales"
 
 export const metadata = {
   title: "Orange Digital Center Sénégal",
-  description: "Développement des compétences numériques, accompagnement des startups et open innovation",
+  description: DEFAULT_LOCALE === "en"
+    ? "Digital skills training, startup support and open innovation"
+    : "Développement des compétences numériques, accompagnement des startups et open innovation",
   generator: "v0.dev",
   icons: {
     icon: "/favicon.ico",
@@ -18,7 +22,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang={DEFAULT_LOCALE} suppressHydrationWarning>
       <head>
         {/* Pour compatibilité totale */}
         <link rel="icon" href="/favicon.ico" />
@@ -29,11 +33,13 @@ export default function RootLayout({ children }) {
       </head>
       <body className="antialiased" suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-          <AuthProvider>
-            <SiteShell>{children}</SiteShell>
-            <ChatbotWrapper />
-            <AppToaster />
-          </AuthProvider>
+          <SiteLanguageProvider initialLocale={DEFAULT_LOCALE}>
+            <AuthProvider>
+              <SiteShell>{children}</SiteShell>
+              <ChatbotWrapper />
+              <AppToaster />
+            </AuthProvider>
+          </SiteLanguageProvider>
         </ThemeProvider>
       </body>
     </html>

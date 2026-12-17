@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { downloadCandidateExport } from "../candidate-exports"
+import useAdminText from "@/components/i18n/use-admin-text"
 
 const EMPTY_SUMMARY = {
   stats: { total: 0, femmes: 0, hommes: 0, acceptes: 0, enAttente: 0, refuses: 0 },
@@ -10,11 +11,12 @@ const EMPTY_SUMMARY = {
 }
 
 export default function useCandidateDirectory(api, days, listEnabled = true) {
-  const [query, setQuery] = useState({ page: 1, per_page: 20, search: "", desired_training: "all", status: "all", gender: "all", training_site: "all", eligibility: "all" })
-  const [campaignResult, setCampaignResult] = useState(null)
+  const text = useAdminText()
+  const [query, setQuery] = useState({ page: 1, per_page: 20, search: "", desired_training: "all", status: "all", gender: "all", training_site: "all", eligibility: "eligible", campaign: "edition" })
+  const [campaigns, setCampaigns] = useState([])
   const [searchTerm, setSearchTerm] = useState("")
   const [response, setResponse] = useState({ data: [], total: 0 })
-  const [dashboardResult, setDashboardResult] = useState(null)
+  const [summary, setSummary] = useState(EMPTY_SUMMARY)
   const [listLoading, setListLoading] = useState(listEnabled)
   const [summaryLoading, setSummaryLoading] = useState(true)
   const [listError, setListError] = useState("")
@@ -23,27 +25,20 @@ export default function useCandidateDirectory(api, days, listEnabled = true) {
   const [exportingCandidates, setExportingCandidates] = useState(false)
   const fetchCandidates = useCallback(() => setRevision((value) => value + 1), [])
   const pendingSearch = searchTerm.trim() !== query.search
-  const campaignLoading = campaignResult?.revision !== revision
-  const campaigns = campaignResult?.items || []
-  const activeCampaign = campaigns.find((campaign) => campaign.isOpen)
-  const campaignError = campaignLoading ? "" : campaignResult.error
-  const selectedCampaign = campaignLoading || campaignError ? null : activeCampaign?.id || "all"
-  const campaignLabel = selectedCampaign && (activeCampaign
+  const activeCampaign = campaigns.find((campaign) => campaign.isOpen && campaign.formation === "all")
+  const campaignLabel = activeCampaign
     ? [activeCampaign.title, activeCampaign.promotion].filter(Boolean).join(" · ")
-    : "Toutes les campagnes")
-  const summary = selectedCampaign && dashboardResult?.campaign === selectedCampaign ? dashboardResult.data : EMPTY_SUMMARY
-  const matchingResponse = selectedCampaign && response.campaign === selectedCampaign ? response : null
+    : text("Édition en cours")
 
   useEffect(() => {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 30000)
     let active = true
     api.getCampaigns({ signal: controller.signal }).then((result) => {
-      if (!result.success || !Array.isArray(result.data)) throw new Error("Campagnes indisponibles")
-      if (active) setCampaignResult({ revision, items: result.data })
-    }).catch(() => {
-      if (active) setCampaignResult({ revision, error: "Impossible de charger les campagnes." })
-    }).finally(() => clearTimeout(timeout))
+      if (!active) return
+      const items = Array.isArray(result.data) ? result.data : []
+      setCampaigns(items)
+    }).catch(() => { if (active) setCampaigns([]) }).finally(() => clearTimeout(timeout))
     return () => { active = false; controller.abort(); clearTimeout(timeout) }
   }, [api, revision])
 
@@ -54,16 +49,16 @@ export default function useCandidateDirectory(api, days, listEnabled = true) {
   }, [searchTerm])
 
   useEffect(() => {
-    if (!listEnabled || !selectedCampaign) { setListLoading(false); return }
+    if (!listEnabled) { setListLoading(false); return }
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 30000)
     let active = true
     setListLoading(true)
     setListError("")
     setResponse({ data: [], total: 0 })
-    api.getAll({ ...query, campaign: selectedCampaign }, { signal: controller.signal }).then((result) => {
+    api.getAll(query, { signal: controller.signal }).then((result) => {
       if (!result.success || !result.pagination) throw new Error("Reponse de pagination invalide")
-      if (active) setResponse({ ...result, campaign: selectedCampaign })
+      if (active) setResponse(result)
     }).catch((error) => {
       if (active) setListError(error.name === "AbortError" ? "Le chargement a expire. Reessayez." : error.message)
     }).finally(() => {
@@ -71,18 +66,17 @@ export default function useCandidateDirectory(api, days, listEnabled = true) {
       if (active) setListLoading(false)
     })
     return () => { active = false; controller.abort(); clearTimeout(timeout) }
-  }, [api, query, selectedCampaign, listEnabled])
+  }, [api, query, revision, listEnabled])
 
   useEffect(() => {
-    if (!selectedCampaign) { setSummaryLoading(false); return }
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 30000)
     let active = true
     setSummaryLoading(true)
     setSummaryError("")
-    api.dashboard(days, { signal: controller.signal }, selectedCampaign).then((result) => {
+    api.dashboard(days, { signal: controller.signal }, query.campaign).then((result) => {
       if (!result.success) throw new Error("Statistiques indisponibles")
-      if (active) setDashboardResult({ data: result.data, campaign: selectedCampaign })
+      if (active) setSummary(result.data)
     }).catch((error) => {
       if (active) setSummaryError(error.name === "AbortError" ? "Le chargement des statistiques a expire." : error.message)
     }).finally(() => {
@@ -90,7 +84,7 @@ export default function useCandidateDirectory(api, days, listEnabled = true) {
       if (active) setSummaryLoading(false)
     })
     return () => { active = false; controller.abort(); clearTimeout(timeout) }
-  }, [api, days, selectedCampaign])
+  }, [api, days, revision, query.campaign])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -104,17 +98,17 @@ export default function useCandidateDirectory(api, days, listEnabled = true) {
   }))
 
   const exportCandidates = async (format) => {
-    if (!selectedCampaign || exportingCandidates || pendingSearch || listLoading) return
+    if (exportingCandidates || pendingSearch || listLoading) return
     setExportingCandidates(true)
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 120000)
     try {
       const { page, per_page, ...filters } = query
-      const blob = await api.export({ ...filters, campaign: selectedCampaign }, { signal: controller.signal })
+      const blob = await api.export(filters, { signal: controller.signal })
       await downloadCandidateExport(blob, format)
-      toast.success("Export complet des candidats filtres telecharge")
+      toast.success(text("Export complet des candidats filtres telecharge"))
     } catch {
-      toast.error("Impossible d'exporter les candidats. Reessayez.")
+      toast.error(text("Impossible d'exporter les candidats. Reessayez."))
     } finally { clearTimeout(timeout); setExportingCandidates(false) }
   }
 
@@ -125,18 +119,17 @@ export default function useCandidateDirectory(api, days, listEnabled = true) {
     selectedStatus: query.status, setSelectedStatus: (value) => changeQuery("status", value),
     selectedGender: query.gender, setSelectedGender: (value) => changeQuery("gender", value),
     selectedEligibility: query.eligibility, setSelectedEligibility: (value) => changeQuery("eligibility", value),
-    campaigns, selectedCampaign, campaignLabel,
-    candidatesMainPage: matchingResponse?.pagination?.page ?? query.page,
+    campaigns, selectedCampaign: "edition", campaignLabel,
+    candidatesMainPage: response.pagination?.page ?? query.page,
     setCandidatesMainPage: (value) => changeQuery("page", value),
     candidatesMainItemsPerPage: query.per_page,
     setCandidatesMainItemsPerPage: (value) => changeQuery("per_page", value),
-    filteredCandidates: matchingResponse?.data || [], candidatesTotal: matchingResponse?.total || 0,
+    filteredCandidates: response.data, candidatesData: response.data, candidatesTotal: response.total,
     stats: summary.stats, formationStats: summary.formations,
     dailyApplicationsData: summary.daily, nationalityData: summary.nationalities,
-    loading: campaignLoading || (summaryLoading && summary === EMPTY_SUMMARY),
-    refreshing: campaignLoading || listLoading || summaryLoading || pendingSearch,
-    candidatesLoading: campaignLoading || listLoading || pendingSearch,
-    error: campaignError || listError || summaryError, fetchCandidates, exportingCandidates,
+    loading: summaryLoading && revision === 0 && summary === EMPTY_SUMMARY,
+    refreshing: listLoading || summaryLoading || pendingSearch, candidatesLoading: listLoading || pendingSearch,
+    error: text(listError || summaryError), fetchCandidates, exportingCandidates,
     handleExportCSV: () => exportCandidates("csv"), handleExportExcel: () => exportCandidates("xlsx"),
   }
 }

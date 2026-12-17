@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useMemo, useState } from "react"
 import Link from "@/components/ui/interactive-link"
 import { ArrowRight, Settings, ShieldCheck, UserCog, Users } from "lucide-react"
@@ -37,10 +39,17 @@ const parameterModules = [
 ]
 
 export default function ParametresPage() {
+  const adminText = useAdminText()
+
   const [adminType, setAdminType] = useState("")
 
   useEffect(() => {
-    setAdminType(permissionAdminType(localStorage.getItem("admin_type")) || "")
+    try {
+      const user = JSON.parse(localStorage.getItem("admin_user") || "{}")
+      setAdminType(permissionAdminType(localStorage.getItem("admin_type"), user.profile_data?.admin_scope) || "")
+    } catch {
+      setAdminType("")
+    }
   }, [])
 
   const visibleModules = useMemo(
@@ -56,10 +65,9 @@ export default function ParametresPage() {
             <Settings className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Paramètres</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{adminText("Paramètres")}</h1>
             <p className="text-sm text-muted-foreground">
-              Configurez les éléments d&apos;administration utiles au pilotage des entretiens et des campagnes.
-            </p>
+              {adminText("Configurez les éléments d&apos;administration utiles au pilotage des entretiens et des campagnes.")}</p>
           </div>
         </div>
       </section>
@@ -77,8 +85,8 @@ export default function ParametresPage() {
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <CardTitle>{module.title}</CardTitle>
-                      <CardDescription className="mt-1">{module.description}</CardDescription>
+                      <CardTitle>{adminText(module.title)}</CardTitle>
+                      <CardDescription className="mt-1">{adminText(module.description)}</CardDescription>
                     </div>
                   </div>
                   <Badge variant="secondary">{module.badge}</Badge>
@@ -96,8 +104,7 @@ export default function ParametresPage() {
 
                 <Button asChild className="w-full sm:w-auto">
                   <Link href={module.href}>
-                    Ouvrir
-                    <ArrowRight className="ml-2 h-4 w-4" />
+                    {adminText("Ouvrir")}<ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </CardContent>

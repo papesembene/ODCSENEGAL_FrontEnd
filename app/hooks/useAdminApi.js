@@ -99,6 +99,11 @@ export const useAdminApi = () => {
         body: JSON.stringify(payload),
       }),
     getCampaigns: async (options = {}) => makeRequest("/api/admin/candidature-campaigns", options),
+    changeRegistrations: async (id, payload) =>
+      makeRequest(`/api/admin/candidature-campaigns/${id}/registrations`, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }),
     createCampaign: async (payload) =>
       makeRequest("/api/admin/candidature-campaigns", {
         method: "POST",
@@ -129,6 +134,12 @@ export const useAdminApi = () => {
     updateReferential: (formation, payload) => makeRequest(`/api/admin/interviews/referentials/${encodeURIComponent(formation)}`, {
       method: "POST", body: JSON.stringify(payload),
     }),
+    getAvailability: (formation, campaignId, options) =>
+      makeRequest(`/api/admin/interviews/referentials/${encodeURIComponent(formation)}/availability${queryString({ campaign_id: campaignId })}`, options),
+    updateAvailability: (formation, payload) =>
+      makeRequest(`/api/admin/interviews/referentials/${encodeURIComponent(formation)}/availability`, { method: "POST", body: JSON.stringify(payload) }),
+    getMyAvailability: (options) => makeRequest("/api/admin/interviews/my-availability", options),
+    updateMyAvailability: (payload) => makeRequest("/api/admin/interviews/my-availability", { method: "POST", body: JSON.stringify(payload) }),
     bootstrap: async (formation) => {
       const query = formation ? `?formation=${encodeURIComponent(formation)}` : ""
       return makeRequest(`/api/admin/interviews/bootstrap${query}`)

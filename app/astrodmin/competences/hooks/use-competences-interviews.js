@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 
@@ -20,6 +22,8 @@ const EMPTY_EVALUATION_SUMMARY = {
 }
 
 export default function useCompetencesInterviews({ filterBySelectedCampaign = true, formation = "", validatorView = false } = {}) {
+  const adminText = useAdminText()
+
   useTrainingCatalog()
   const { interviews } = useAdminApi()
   const [loading, setLoading] = useState(true)
@@ -103,14 +107,14 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
       if (requestId !== bootstrapRequest.current) return
       setBootstrapError(error.message || "Impossible de charger les entretiens")
       console.error(error)
-      toast.error(error.message || "Impossible de charger le module entretiens")
+      toast.error(adminText(error.message || "Impossible de charger le module entretiens"))
     } finally {
       if (requestId === bootstrapRequest.current) {
         setLoading(false)
         setInitialLoading(false)
       }
     }
-  }, [formation, interviews])
+  }, [formation, interviews, adminText])
 
   useEffect(() => {
     fetchBootstrap()
@@ -168,7 +172,7 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
       setEvaluationsError(error.message || "Impossible de charger les candidats")
       setEvaluations([])
       console.error(error)
-      toast.error(error.message || "Impossible de charger les fiches d'entretien")
+      toast.error(adminText(error.message || "Impossible de charger les fiches d'entretien"))
     } finally {
       if (requestId === evaluationsRequest.current) setEvaluationsLoading(false)
     }
@@ -186,7 +190,7 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
     slotFilter,
     statusFilter,
     validatorView,
-  ])
+  , adminText])
 
   useEffect(() => {
     fetchEvaluations()
@@ -236,7 +240,7 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
         throw new Error(result.error || "Erreur lors de la création de la campagne")
       }
 
-      toast.success("Campagne d'entretien créée")
+      toast.success(adminText("Campagne d'entretien créée"))
       setCampaignForm({
         name: "",
         formation: campaignForm.formation,
@@ -249,15 +253,15 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
       return result.data
     } catch (error) {
       console.error(error)
-      toast.error(error.message || "Impossible de créer la campagne")
+      toast.error(adminText(error.message || "Impossible de créer la campagne"))
     } finally {
       setSubmitting(false)
     }
-  }, [campaignForm, fetchBootstrap, interviews])
+  }, [campaignForm, fetchBootstrap, interviews, adminText])
 
 	  const handleUpdateCampaignScorecard = useCallback(async (scorecardConfig) => {
     if (!selectedCampaign) {
-      toast.error("Veuillez sélectionner une campagne")
+      toast.error(adminText("Veuillez sélectionner une campagne"))
       return
     }
 
@@ -270,21 +274,21 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
         throw new Error(result.error || "Erreur lors de la mise à jour des critères")
       }
 
-      toast.success("Critères d'entretien enregistrés")
+      toast.success(adminText("Critères d'entretien enregistrés"))
       await fetchBootstrap()
       return result.data
     } catch (error) {
       console.error(error)
-      toast.error(error.message || "Impossible d'enregistrer les critères")
+      toast.error(adminText(error.message || "Impossible d'enregistrer les critères"))
       throw error
     } finally {
       setSubmitting(false)
     }
-	  }, [fetchBootstrap, interviews, selectedCampaign])
+	  }, [fetchBootstrap, interviews, selectedCampaign, adminText])
 
   const handleUpdateCampaignFilterQuestions = useCallback(async (campaignId, filterQuestions) => {
     if (!campaignId) {
-      toast.error("Veuillez sélectionner une campagne")
+      toast.error(adminText("Veuillez sélectionner une campagne"))
       return
     }
 
@@ -297,21 +301,21 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
         throw new Error(result.error || "Erreur lors de la mise à jour des questions")
       }
 
-      toast.success("Questions destinées aux filtreurs enregistrées")
+      toast.success(adminText("Questions destinées aux filtreurs enregistrées"))
       await fetchBootstrap()
       return result.data
     } catch (error) {
       console.error(error)
-      toast.error(error.message || "Impossible d'enregistrer les questions")
+      toast.error(adminText(error.message || "Impossible d'enregistrer les questions"))
       throw error
     } finally {
       setSubmitting(false)
     }
-  }, [fetchBootstrap, interviews])
+  }, [fetchBootstrap, interviews, adminText])
 
   const handleCreateSlot = useCallback(async () => {
     if (!selectedCampaign) {
-      toast.error("Veuillez sélectionner une campagne")
+      toast.error(adminText("Veuillez sélectionner une campagne"))
       return
     }
 
@@ -326,7 +330,7 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
         throw new Error(result.error || "Erreur lors de la création du créneau")
       }
 
-      toast.success("Créneau d'entretien créé")
+      toast.success(adminText("Créneau d'entretien créé"))
       setSlotForm({
         label: "",
         start_at: "",
@@ -336,16 +340,16 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
       return result.data
     } catch (error) {
       console.error(error)
-      toast.error(error.message || "Impossible de créer le créneau")
+      toast.error(adminText(error.message || "Impossible de créer le créneau"))
     } finally {
       setSubmitting(false)
     }
-  }, [fetchBootstrap, interviews, selectedCampaign, slotForm])
+  }, [fetchBootstrap, interviews, selectedCampaign, slotForm, adminText])
 
   const handleUpdateSlotAssignments = useCallback(async (slotIds, payload) => {
     const ids = Array.isArray(slotIds) ? slotIds : [slotIds]
     if (ids.length === 0) {
-      toast.error("Veuillez sélectionner au moins un créneau")
+      toast.error(adminText("Veuillez sélectionner au moins un créneau"))
       return
     }
 
@@ -357,21 +361,21 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
         throw new Error(failedResult.error || "Erreur lors de la mise à jour des créneaux")
       }
 
-      toast.success(ids.length > 1 ? "Affectations des créneaux mises à jour" : "Affectations du créneau mises à jour")
+      toast.success((ids.length > 1 ? adminText("Affectations des créneaux mises à jour") : adminText("Affectations du créneau mises à jour")))
       await fetchBootstrap()
       return results.map((result) => result.data)
     } catch (error) {
       console.error(error)
-      toast.error(error.message || "Impossible de mettre à jour les créneaux")
+      toast.error(adminText(error.message || "Impossible de mettre à jour les créneaux"))
       throw error
     } finally {
       setSubmitting(false)
     }
-  }, [fetchBootstrap, interviews])
+  }, [fetchBootstrap, interviews, adminText])
 
   const handleSeedEvaluations = useCallback(async () => {
     if (!selectedCampaign) {
-      toast.error("Veuillez sélectionner une campagne")
+      toast.error(adminText("Veuillez sélectionner une campagne"))
       return
     }
 
@@ -386,17 +390,17 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
         throw new Error(result.error || "Erreur lors de la génération des fiches")
       }
 
-      toast.success(result.message || "Fiches d'entretien générées")
+      toast.success(adminText(result.message || "Fiches d'entretien générées"))
       await fetchBootstrap()
       await fetchEvaluations()
       return result.data || true
     } catch (error) {
       console.error(error)
-      toast.error(error.message || "Impossible de générer les fiches")
+      toast.error(adminText(error.message || "Impossible de générer les fiches"))
     } finally {
       setSubmitting(false)
     }
-  }, [candidatesPerSlot, fetchBootstrap, fetchEvaluations, interviews, planningMode, selectedCampaign])
+  }, [candidatesPerSlot, fetchBootstrap, fetchEvaluations, interviews, planningMode, selectedCampaign, adminText])
 
   const handleUpdateEvaluation = useCallback(async (evaluationId, payload) => {
     try {
@@ -406,26 +410,26 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
         throw new Error(result.error || "Erreur lors de la mise à jour de la fiche")
       }
 
-      toast.success("Fiche d'entretien mise à jour")
+      toast.success(adminText("Fiche d'entretien mise à jour"))
       await Promise.all([fetchBootstrap(), fetchEvaluations()])
       return result.data
     } catch (error) {
       console.error(error)
-      toast.error(error.message || "Impossible de mettre à jour la fiche")
+      toast.error(adminText(error.message || "Impossible de mettre à jour la fiche"))
       throw error
     } finally {
       setSubmitting(false)
     }
-  }, [fetchBootstrap, fetchEvaluations, interviews])
+  }, [fetchBootstrap, fetchEvaluations, interviews, adminText])
 
   const handleBulkUpdateFinalStatus = useCallback(async (evaluationIds, finalStatus) => {
     const ids = Array.isArray(evaluationIds) ? evaluationIds.filter(Boolean) : []
     if (ids.length === 0) {
-      toast.error("Veuillez sélectionner au moins un candidat")
+      toast.error(adminText("Veuillez sélectionner au moins un candidat"))
       return
     }
     if (!finalStatus || finalStatus === "en_attente") {
-      toast.error("Veuillez choisir une décision finale")
+      toast.error(adminText("Veuillez choisir une décision finale"))
       return
     }
 
@@ -441,17 +445,17 @@ export default function useCompetencesInterviews({ filterBySelectedCampaign = tr
         throw new Error(failedResult.error || "Erreur lors de la décision groupée")
       }
 
-      toast.success(`${ids.length} décision(s) mise(s) à jour`)
+      toast.success(adminText("{value0} décision(s) mise(s) à jour", { value0: ids.length }))
       await Promise.all([fetchBootstrap(), fetchEvaluations()])
       return results.map((result) => result.data)
     } catch (error) {
       console.error(error)
-      toast.error(error.message || "Impossible d'enregistrer les décisions")
+      toast.error(adminText(error.message || "Impossible d'enregistrer les décisions"))
       throw error
     } finally {
       setSubmitting(false)
     }
-  }, [fetchBootstrap, fetchEvaluations, interviews])
+  }, [fetchBootstrap, fetchEvaluations, interviews, adminText])
 
   return {
     loading,

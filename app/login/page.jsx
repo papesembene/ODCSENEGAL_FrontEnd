@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "@/components/ui/interactive-link"
@@ -8,6 +10,8 @@ import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react"
 
 // Icônes SVG inline
 export default function LoginPage() {
+  const text = usePlatformText()
+
   const router = useRouter()
   const { login, isLoading: authLoading, error: authError } = useAuth()
 
@@ -105,7 +109,7 @@ export default function LoginPage() {
         <div className="absolute inset-0 flex items-center justify-center p-8">
           <img
             src="/images/background-login.jpg"
-            alt="Connexion"
+            alt={text("Connexion")}
             className="w-auto h-auto max-w-full max-h-full object-contain"
             style={{ filter: "drop-shadow(0px 10px 15px rgba(0, 0, 0, 0.1))" }}
           />
@@ -118,11 +122,10 @@ export default function LoginPage() {
         <div className="absolute inset-0 flex items-center justify-center z-20">
           <div className="text-center p-8">
             <h1 className="text-4xl font-bold mb-4 text-white">
-              Bienvenue sur <span className="text-[#ff7900]">Espace Connect</span>
+              {text("Bienvenue sur")}{" "}<span className="text-[#ff7900]">{text("Espace Connect")}</span>
             </h1>
             <p className="text-xl max-w-md text-white">
-              Connectez-vous pour accéder à votre espace personnel et profiter de tous nos services.
-            </p>
+              {text("Connectez-vous pour accéder à votre espace personnel et profiter de tous nos services.")}</p>
           </div>
         </div>
       </div>
@@ -131,27 +134,27 @@ export default function LoginPage() {
         <div className="w-full max-w-md animate-fadeIn">
           {/* Mobile logo/header */}
           <div className="lg:hidden text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">Bienvenue</h1>
-            <p className="text-gray-600 mt-2">Connectez-vous pour continuer</p>
+            <h1 className="text-3xl font-bold text-gray-900">{text("Bienvenue")}</h1>
+            <p className="text-gray-600 mt-2">{text("Connectez-vous pour continuer")}</p>
           </div>
 
           {/* Form container */}
           <div className="bg-white rounded-xl p-8 shadow-xl border border-gray-200">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">Connexion</h2>
-              <p className="text-gray-600 mt-1">Entrez vos identifiants pour vous connecter</p>
+              <h2 className="text-2xl font-bold text-gray-900">{text("Connexion")}</h2>
+              <p className="text-gray-600 mt-1">{text("Entrez vos identifiants pour vous connecter")}</p>
             </div>
 
             {error && (
               <div className="mb-6 bg-red-50 border border-red-200 text-red-700 p-3 rounded-md flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 mt-0.5" />
-                <p>{error}</p>
+                <p>{text(error)}</p>
               </div>
             )}
 
             {success && (
               <div className="mb-6 bg-green-50 border border-green-200 text-green-700 p-3 rounded-md">
-                <p>Connexion réussie! Redirection en cours...</p>
+                <p>{text("Connexion réussie! Redirection en cours...")}</p>
               </div>
             )}
 
@@ -173,17 +176,15 @@ export default function LoginPage() {
                   }`}
                   disabled={isLoading || success || authLoading}
                 />
-                {emailError && <p className="text-red-500 text-sm mt-1">{emailError}</p>}
+                {emailError && <p className="text-red-500 text-sm mt-1">{text(emailError)}</p>}
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                    Mot de passe
-                  </label>
+                    {text("Mot de passe")}</label>
                   <Link href="/forgot-password" className="text-sm text-[#ff7900] hover:text-[#ff9a40] hover:underline">
-                    Mot de passe oublié?
-                  </Link>
+                    {text("Mot de passe oublié?")}</Link>
                 </div>
                 <div className="relative">
                   <input
@@ -207,7 +208,7 @@ export default function LoginPage() {
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                {passwordError && <p className="text-red-500 text-sm mt-1">{passwordError}</p>}
+                {passwordError && <p className="text-red-500 text-sm mt-1">{text(passwordError)}</p>}
               </div>
 
               <div className="flex items-start space-x-2 pt-2">
@@ -222,14 +223,12 @@ export default function LoginPage() {
                   />
                 </div>
                 <label htmlFor="terms" className="text-sm text-gray-700">
-                  J'accepte les{" "}
+                  {text("J'accepte les")}{text(" ")}
                   <Link href="/terms" className="text-[#ff7900] hover:text-[#ff9a40] hover:underline">
-                    conditions générales
-                  </Link>{" "}
-                  et la{" "}
+                    {text("conditions générales")}</Link>{text(" ")}
+                  {text("et la")}{text(" ")}
                   <Link href="/privacy" className="text-[#ff7900] hover:text-[#ff9a40] hover:underline">
-                    politique de confidentialité
-                  </Link>
+                    {text("politique de confidentialité")}</Link>
                 </label>
               </div>
 
@@ -241,8 +240,7 @@ export default function LoginPage() {
                 {isLoading || authLoading ? (
                   <span className="flex items-center justify-center">
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Connexion en cours...
-                  </span>
+                    {text("Connexion en cours...")}</span>
                 ) : (
                   "Se connecter"
                 )}
@@ -250,10 +248,9 @@ export default function LoginPage() {
 
               <div className="text-center mt-6">
                 <p className="text-gray-600 text-sm">
-                  Vous n'avez pas de compte?{" "}
+                  {text("Vous n'avez pas de compte?")}{text(" ")}
                   <Link href="/register" className="text-[#ff7900] hover:text-[#ff9a40] hover:underline font-medium">
-                    Créer un compte
-                  </Link>
+                    {text("Créer un compte")}</Link>
                 </p>
               </div>
             </form>

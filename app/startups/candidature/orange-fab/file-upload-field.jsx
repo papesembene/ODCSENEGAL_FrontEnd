@@ -1,3 +1,6 @@
+"use client"
+
+import useStartupText from "@/app/startups/use-startup-text"
 import { AlertCircle, FileText, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -19,10 +22,12 @@ export default function FileUploadField({
   accept,
   helperText,
 }) {
+  const text = useStartupText()
+
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="text-sm font-medium leading-none">
-        {label} {required ? <span className="text-red-500">*</span> : null}
+        {text(label)} {required ? <span className="text-red-500">*</span> : null}
       </label>
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-center w-full">
@@ -36,20 +41,19 @@ export default function FileUploadField({
               {file ? (
                 <>
                   <FileText className="w-8 h-8 mb-3 text-green-500" />
-                  <p className="mb-2 text-sm text-green-500 font-semibold">Fichier sélectionné</p>
+                  <p className="mb-2 text-sm text-green-500 font-semibold">{text("Fichier sélectionné")}</p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    {file.name} ({formatFileSize(file.size)})
+                    {text(file.name)} ({formatFileSize(file.size)})
                   </p>
                 </>
               ) : (
                 <>
                   <Upload className="w-8 h-8 mb-3 text-gray-500 dark:text-gray-400" />
                   <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-                    <span className="font-semibold">Cliquez pour télécharger</span> ou glissez-déposez
-                  </p>
-                  {helperText ? (
+                    <span className="font-semibold">{text("Cliquez pour télécharger")}</span> {text("ou glissez-déposez")}</p>
+                  {text(helperText ? (
                     <p className="text-xs text-gray-500 dark:text-gray-400">{helperText}</p>
-                  ) : null}
+                  ) : null)}
                 </>
               )}
             </div>
@@ -57,17 +61,16 @@ export default function FileUploadField({
           </label>
         </div>
 
-        {error ? (
+        {text(error ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
-        ) : null}
+        ) : null)}
 
         {file ? (
           <Button type="button" variant="outline" size="sm" onClick={onClear} className="w-full md:w-auto">
-            Changer de document
-          </Button>
+            {text("Changer de document")}</Button>
         ) : null}
       </div>
     </div>

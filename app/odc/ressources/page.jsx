@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 import { useState } from "react"
 import Link from "@/components/ui/interactive-link"
 import PublicPageHero from "@/components/public-page-hero"
@@ -9,6 +11,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FileText, Video, BookOpen, Globe, Download, ExternalLink, Search, ArrowLeft } from "lucide-react"
 
 export default function RessourcesPage() {
+  const text = usePlatformText()
+
   const [searchQuery, setSearchQuery] = useState("")
 
   const resources = {
@@ -173,20 +177,21 @@ export default function RessourcesPage() {
     return items.filter(
       (item) =>
         item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description.toLowerCase().includes(searchQuery.toLowerCase()),
+        item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        text(item.title).toLowerCase().includes(searchQuery.toLowerCase()) ||
+        text(item.description).toLowerCase().includes(searchQuery.toLowerCase()),
     )
   }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Hero Section */}
-      <PublicPageHero eyebrow="Apprendre à son rythme" title="Ressources Pédagogiques"
-        description="Accédez à notre bibliothèque de ressources pour approfondir vos connaissances et compléter votre formation.">
+      <PublicPageHero eyebrow={text("Apprendre à son rythme")} title={text("Ressources Pédagogiques")}
+        description={text("Accédez à notre bibliothèque de ressources pour approfondir vos connaissances et compléter votre formation.")}>
             <Button asChild variant="ghost" className="text-white hover:bg-white/10">
               <Link href="/competences">
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Retour
-              </Link>
+                {text("Retour")}</Link>
             </Button>
       </PublicPageHero>
 
@@ -197,7 +202,7 @@ export default function RessourcesPage() {
             <Search className="ml-2 h-5 w-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Rechercher une ressource..."
+              placeholder={text("Rechercher une ressource...")}
               className="min-w-0 w-full border-0 bg-transparent px-4 py-2 focus:outline-hidden dark:text-white"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -207,7 +212,7 @@ export default function RessourcesPage() {
                 onClick={() => setSearchQuery("")}
                 className="mr-2 rounded-full p-1 hover:bg-gray-100 dark:hover:bg-gray-700"
               >
-                <span className="sr-only">Effacer</span>
+                <span className="sr-only">{text("Effacer")}</span>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="h-4 w-4 text-gray-400"
@@ -230,48 +235,42 @@ export default function RessourcesPage() {
             <TabsList className="mb-8 grid h-auto w-full grid-cols-2 gap-1 md:grid-cols-4 [&>button]:min-h-11 [&>button]:whitespace-normal [&_svg]:shrink-0">
               <TabsTrigger value="cours" className="flex items-center gap-2">
                 <FileText className="h-4 w-4" />
-                <span>Supports de cours</span>
+                <span>{text("Supports de cours")}</span>
               </TabsTrigger>
               <TabsTrigger value="webinaires" className="flex items-center gap-2">
                 <Video className="h-4 w-4" />
-                <span>Webinaires</span>
+                <span>{text("Webinaires")}</span>
               </TabsTrigger>
               <TabsTrigger value="bibliotheque" className="flex items-center gap-2">
                 <BookOpen className="h-4 w-4" />
-                <span>Bibliothèque</span>
+                <span>{text("Bibliothèque")}</span>
               </TabsTrigger>
               <TabsTrigger value="externes" className="flex items-center gap-2">
                 <Globe className="h-4 w-4" />
-                <span>Ressources externes</span>
+                <span>{text("Ressources externes")}</span>
               </TabsTrigger>
             </TabsList>
 
             {/* Supports de cours */}
             <TabsContent value="cours">
               <div className="rounded-lg border bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Supports de cours</h2>
+                <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">{text("Supports de cours")}</h2>
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse">
                     <thead>
                       <tr className="border-b border-gray-200 dark:border-gray-700">
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
-                          Titre
-                        </th>
+                          {text("Titre")}</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
-                          Description
-                        </th>
+                          {text("Description")}</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
-                          Format
-                        </th>
+                          {text("Format")}</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
-                          Taille
-                        </th>
+                          {text("Taille")}</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
-                          Date
-                        </th>
+                          {text("Date")}</th>
                         <th className="px-4 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
-                          Action
-                        </th>
+                          {text("Action")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -281,17 +280,16 @@ export default function RessourcesPage() {
                           className="border-b border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-700/30"
                         >
                           <td className="px-4 py-4 text-sm font-medium text-gray-900 dark:text-white">
-                            {resource.title}
+                            {text(resource.title)}
                           </td>
-                          <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">{resource.description}</td>
-                          <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">{resource.type}</td>
-                          <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">{resource.size}</td>
-                          <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">{resource.date}</td>
+                          <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">{text(resource.description)}</td>
+                          <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">{text(resource.type)}</td>
+                          <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">{text(resource.size)}</td>
+                          <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">{text(resource.date)}</td>
                           <td className="px-4 py-4 text-sm">
                             <Button asChild variant="outline" size="sm">
                               <a href={resource.link} download>
-                                <Download className="mr-2 h-4 w-4" /> Télécharger
-                              </a>
+                                <Download className="mr-2 h-4 w-4" /> {text("Télécharger")}</a>
                             </Button>
                           </td>
                         </tr>
@@ -300,7 +298,7 @@ export default function RessourcesPage() {
                   </table>
                   {filterResources(resources.cours).length === 0 && (
                     <div className="py-8 text-center text-gray-500 dark:text-gray-400">
-                      Aucun résultat trouvé pour "{searchQuery}"
+                      {text("Aucun résultat trouvé pour \"")}{text(searchQuery)}"
                     </div>
                   )}
                 </div>
@@ -310,7 +308,7 @@ export default function RessourcesPage() {
             {/* Webinaires */}
             <TabsContent value="webinaires">
               <div className="rounded-lg border bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Webinaires et conférences</h2>
+                <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">{text("Webinaires et conférences")}</h2>
                 <div className="grid gap-6 md:grid-cols-2">
                   {filterResources(resources.webinaires).map((webinar, index) => (
                     <Card key={index} className="flex flex-col h-full">
@@ -319,20 +317,20 @@ export default function RessourcesPage() {
                           <div className="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center text-orange-500">
                             <Video size={24} />
                           </div>
-                          <CardTitle>{webinar.title}</CardTitle>
+                          <CardTitle>{text(webinar.title)}</CardTitle>
                         </div>
                       </CardHeader>
                       <CardContent className="grow">
-                        <CardDescription className="text-base mb-4">{webinar.description}</CardDescription>
+                        <CardDescription className="text-base mb-4">{text(webinar.description)}</CardDescription>
                         <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
-                          <span>Durée: {webinar.duration}</span>
-                          <span>Date: {webinar.date}</span>
+                          <span>{text("Durée:")}{" "}{text(webinar.duration)}</span>
+                          <span>{text("Date:")}{" "}{text(webinar.date)}</span>
                         </div>
                       </CardContent>
                       <CardFooter>
                         <Button asChild>
                           <Link href={webinar.link}>
-                            Regarder <Video className="ml-2 h-4 w-4" />
+                            {text("Regarder")}{" "}<Video className="ml-2 h-4 w-4" />
                           </Link>
                         </Button>
                       </CardFooter>
@@ -341,7 +339,7 @@ export default function RessourcesPage() {
                 </div>
                 {filterResources(resources.webinaires).length === 0 && (
                   <div className="py-8 text-center text-gray-500 dark:text-gray-400">
-                    Aucun résultat trouvé pour "{searchQuery}"
+                    {text("Aucun résultat trouvé pour \"")}{text(searchQuery)}"
                   </div>
                 )}
               </div>
@@ -350,7 +348,7 @@ export default function RessourcesPage() {
             {/* Bibliothèque */}
             <TabsContent value="bibliotheque">
               <div className="rounded-lg border bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Bibliothèque</h2>
+                <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">{text("Bibliothèque")}</h2>
                 <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                   {filterResources(resources.bibliotheque).map((book, index) => (
                     <div
@@ -359,16 +357,16 @@ export default function RessourcesPage() {
                     >
                       <div className="flex h-48 items-center justify-center bg-gray-100 p-4 dark:bg-gray-900">
                         <div className="w-24 h-36 bg-linear-to-br/srgb from-orange-500 to-orange-600 rounded-md flex items-center justify-center text-white font-bold p-2 text-center shadow-md">
-                          {book.title}
+                          {text(book.title)}
                         </div>
                       </div>
                       <div className="flex flex-1 flex-col p-4">
-                        <h3 className="mb-1 font-bold text-gray-900 dark:text-white">{book.title}</h3>
-                        <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">par {book.author}</p>
-                        <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">{book.description}</p>
+                        <h3 className="mb-1 font-bold text-gray-900 dark:text-white">{text(book.title)}</h3>
+                        <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">{text("par")}{" "}{book.author}</p>
+                        <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">{text(book.description)}</p>
                         <div className="mt-auto">
                           <div className="mb-2 flex items-center justify-between">
-                            <span className="text-xs text-gray-500 dark:text-gray-400">{book.category}</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">{text(book.category)}</span>
                             <span
                               className={`rounded-full px-2 py-1 text-xs ${
                                 book.available
@@ -376,7 +374,7 @@ export default function RessourcesPage() {
                                   : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
                               }`}
                             >
-                              {book.available ? "Disponible" : "Emprunté"}
+                              {text(book.available ? "Disponible" : "Emprunté")}
                             </span>
                           </div>
                           <Button
@@ -384,7 +382,7 @@ export default function RessourcesPage() {
                             className="w-full"
                             disabled={!book.available}
                           >
-                            {book.available ? "Réserver" : "Indisponible"}
+                            {text(book.available ? "Réserver" : "Indisponible")}
                           </Button>
                         </div>
                       </div>
@@ -393,7 +391,7 @@ export default function RessourcesPage() {
                 </div>
                 {filterResources(resources.bibliotheque).length === 0 && (
                   <div className="py-8 text-center text-gray-500 dark:text-gray-400">
-                    Aucun résultat trouvé pour "{searchQuery}"
+                    {text("Aucun résultat trouvé pour \"")}{text(searchQuery)}"
                   </div>
                 )}
               </div>
@@ -402,7 +400,7 @@ export default function RessourcesPage() {
             {/* Ressources externes */}
             <TabsContent value="externes">
               <div className="rounded-lg border bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">Ressources externes</h2>
+                <h2 className="mb-6 text-2xl font-bold text-gray-900 dark:text-white">{text("Ressources externes")}</h2>
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {filterResources(resources.externes).map((resource, index) => (
                     <div
@@ -415,11 +413,11 @@ export default function RessourcesPage() {
                         </div>
                       </div>
                       <div className="flex-1">
-                        <h3 className="mb-1 font-bold text-gray-900 dark:text-white">{resource.title}</h3>
-                        <p className="mb-3 text-sm text-gray-600 dark:text-gray-300">{resource.description}</p>
+                        <h3 className="mb-1 font-bold text-gray-900 dark:text-white">{text(resource.title)}</h3>
+                        <p className="mb-3 text-sm text-gray-600 dark:text-gray-300">{text(resource.description)}</p>
                         <div className="flex items-center justify-between">
                           <span className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300">
-                            {resource.category}
+                            {text(resource.category)}
                           </span>
                           <a
                             href={resource.link}
@@ -427,7 +425,7 @@ export default function RessourcesPage() {
                             rel="noopener noreferrer"
                             className="flex items-center text-sm font-medium text-[#ff7900] hover:text-[#e66f00] dark:text-orange-400 dark:hover:text-orange-300"
                           >
-                            Visiter <ExternalLink className="ml-1 h-3 w-3" />
+                            {text("Visiter")}{" "}<ExternalLink className="ml-1 h-3 w-3" />
                           </a>
                         </div>
                       </div>
@@ -436,7 +434,7 @@ export default function RessourcesPage() {
                 </div>
                 {filterResources(resources.externes).length === 0 && (
                   <div className="py-8 text-center text-gray-500 dark:text-gray-400">
-                    Aucun résultat trouvé pour "{searchQuery}"
+                    {text("Aucun résultat trouvé pour \"")}{text(searchQuery)}"
                   </div>
                 )}
               </div>
@@ -449,14 +447,12 @@ export default function RessourcesPage() {
       <section className="bg-gray-100 py-12 dark:bg-gray-800">
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Besoin d'aide ?</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{text("Besoin d'aide ?")}</h2>
             <p className="mt-4 text-gray-600 dark:text-gray-300">
-              Notre équipe est disponible pour vous aider à trouver les ressources dont vous avez besoin pour votre
-              apprentissage.
-            </p>
+              {text("Notre équipe est disponible pour vous aider à trouver les ressources dont vous avez besoin pour votre apprentissage.")}</p>
             <div className="mt-6">
               <Button asChild>
-                <Link href="/odc/contact">Contacter l'équipe pédagogique</Link>
+                <Link href="/odc/contact">{text("Contacter l'équipe pédagogique")}</Link>
               </Button>
             </div>
           </div>

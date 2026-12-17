@@ -3,6 +3,14 @@ export function validateEmail(email) {
   return emailRegex.test(email)
 }
 
+export function validateStartupPhone(value, countryCode) {
+  if (!value.trim()) return "Le téléphone est obligatoire"
+  if (countryCode === "+220") {
+    return /^(?:[2-9]\d{6}|8[367]\d{7})$/.test(value) ? null : "Saisissez un numéro gambien valide à 7 ou 9 chiffres"
+  }
+  return value.length < 8 ? "Le téléphone doit contenir au moins 8 chiffres" : null
+}
+
 export function validateApplicationFileType(file, allowedFileTypes, allowedExtensions) {
   const fileExtension = `.${file.name.split(".").pop().toLowerCase()}`
   return Object.keys(allowedFileTypes).includes(file.type) || allowedExtensions.includes(fileExtension)

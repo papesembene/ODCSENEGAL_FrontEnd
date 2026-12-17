@@ -1,3 +1,6 @@
+"use client"
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useState } from "react"
 import { ClipboardList, Plus } from "lucide-react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
@@ -12,6 +15,8 @@ import { useTrainingCatalog } from "@/components/trainings/training-catalog-prov
 import CatalogFeedback from "@/components/trainings/catalog-feedback"
 
 export function InterviewCampaignDialog({ interviews, formation: selectedFormation, open, onOpenChange, onCreated }) {
+  const adminText = useAdminText()
+
   const catalog = useTrainingCatalog()
   const { candidatures } = useAdminApi()
   const [sourceCampaigns, setSourceCampaigns] = useState([])
@@ -44,8 +49,8 @@ export function InterviewCampaignDialog({ interviews, formation: selectedFormati
   }, [candidatures, open])
 
   return (
-    <InterviewFormDialog open={open} onOpenChange={onOpenChange} title="Nouvelle campagne d'entretien"
-      description="Une campagne regroupe les entretiens d'un référentiel et sa grille d'évaluation."
+    <InterviewFormDialog open={open} onOpenChange={onOpenChange} title={adminText("Nouvelle campagne d'entretien")}
+      description={adminText("Une campagne regroupe les entretiens d'un référentiel et sa grille d'évaluation.")}
       submitting={interviews.submitting} submitDisabled={!canSubmit} onSubmit={async () => {
         if (!canSubmit) return null
         const campaign = await interviews.handleCreateCampaign()
@@ -53,42 +58,43 @@ export function InterviewCampaignDialog({ interviews, formation: selectedFormati
         return campaign
       }} submitLabel="Créer la campagne">
       <div className="space-y-1.5">
-        <Label htmlFor="campaign-name">Nom de la campagne</Label>
+        <Label htmlFor="campaign-name">{adminText("Nom de la campagne")}</Label>
         <Input id="campaign-name" required maxLength={200} value={interviews.campaignForm.name}
-          onChange={(event) => update("name", event.target.value)} placeholder="Ex. Entretiens Dev Web Mobile - Promotion 2026" />
+          onChange={(event) => update("name", event.target.value)} placeholder={adminText("Ex. Entretiens Dev Web Mobile - Promotion 2026")} />
       </div>
       <CatalogFeedback />
-      <InterviewSelect id="campaign-formation" label="Référentiel" value={formation}
+      <InterviewSelect id="campaign-formation" label={adminText("Référentiel")} value={formation}
         onChange={(value) => interviews.setCampaignForm((previous) => ({
           ...previous, formation: value, candidature_campaign_id: "",
         }))} options={selectedFormation ? catalog.allOptions : catalog.options} disabled={Boolean(selectedFormation)} />
-      <InterviewSelect id="campaign-source" label="Campagne de candidature" value={interviews.campaignForm.candidature_campaign_id}
+      <InterviewSelect id="campaign-source" label={adminText("Campagne de candidature")} value={interviews.campaignForm.candidature_campaign_id}
         onChange={(value) => update("candidature_campaign_id", value)} options={sourceOptions}
-        placeholder={sourceLoading ? "Chargement…" : "Choisir une campagne"}
+        placeholder={(sourceLoading ? adminText("Chargement…") : adminText("Choisir une campagne"))}
         disabled={!formation || sourceLoading || !sourceOptions.length} />
-      {sourceError ? <p className="text-sm text-destructive" role="alert">{sourceError}</p> : null}
+      {(sourceError ? <p className="text-sm text-destructive" role="alert">{sourceError}</p> : null)}
       {formation && !sourceLoading && !sourceError && !sourceOptions.length ? (
-        <p className="text-sm text-muted-foreground">Aucune campagne de candidature publiée ou archivée pour ce référentiel.</p>
+        <p className="text-sm text-muted-foreground">{adminText("Aucune campagne de candidature publiée ou archivée pour ce référentiel.")}</p>
       ) : null}
       <div className="space-y-1.5">
-        <Label htmlFor="campaign-description">Description <span className="font-normal text-muted-foreground">(facultative)</span></Label>
+        <Label htmlFor="campaign-description">{adminText("Description")}{" "}<span className="font-normal text-muted-foreground">{adminText("(facultative)")}</span></Label>
         <Textarea id="campaign-description" value={interviews.campaignForm.description} rows={3}
-          onChange={(event) => update("description", event.target.value)} placeholder="Précisions utiles pour cette campagne" />
+          onChange={(event) => update("description", event.target.value)} placeholder={adminText("Précisions utiles pour cette campagne")} />
       </div>
     </InterviewFormDialog>
   )
 }
 
 export default function InterviewCampaignPanel({ interviews, onCreate }) {
+  const adminText = useAdminText()
+
   if (!interviews.selectedCampaign) {
     return (
       <div className="flex flex-col items-center rounded-lg border border-dashed px-6 py-14 text-center">
         <ClipboardList className="mb-4 h-8 w-8 text-muted-foreground" aria-hidden="true" />
-        <h2 className="text-lg font-semibold">Préparez votre première campagne</h2>
+        <h2 className="text-lg font-semibold">{adminText("Préparez votre première campagne")}</h2>
         <p className="mb-5 mt-2 max-w-md text-sm text-muted-foreground">
-          Choisissez un référentiel, définissez ses critères, puis organisez les créneaux.
-        </p>
-        <Button onClick={onCreate}><Plus className="mr-2 h-4 w-4" />Créer une campagne</Button>
+          {adminText("Choisissez un référentiel, définissez ses critères, puis organisez les créneaux.")}</p>
+        <Button onClick={onCreate}><Plus className="mr-2 h-4 w-4" />{adminText("Créer une campagne")}</Button>
       </div>
     )
   }

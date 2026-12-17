@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation"
 import { ArrowRight, Loader2, Lock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useCandidatureStatus } from "./candidature-status-provider"
+import useCandidatureTranslations from "@/app/odc/candidatures/hooks/use-candidature-translations"
 
 export default function CandidatureButton({ label = "Postuler", eyebrow, className }) {
+  const { t } = useCandidatureTranslations()
   const availability = useCandidatureStatus()
   const [checking, setChecking] = useState(false)
   const [isNavigating, startNavigation] = useTransition()
@@ -33,7 +35,7 @@ export default function CandidatureButton({ label = "Postuler", eyebrow, classNa
       aria-busy={busy}
       onClick={apply}
     >
-      <span>{eyebrow && <small>{eyebrow}</small>}{busy ? "Vérification en cours…" : availability.canApply ? label : availability.label}</span>
+      <span>{eyebrow && <small>{t(eyebrow)}</small>}{t(busy ? "Vérification en cours…" : availability.canApply ? label : availability.label)}</span>
       <Icon size={20} className={busy ? "animate-spin motion-reduce:animate-none" : undefined} aria-hidden="true" />
     </button>
   )

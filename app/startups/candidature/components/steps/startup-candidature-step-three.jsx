@@ -1,3 +1,6 @@
+"use client"
+
+import useStartupText from "@/app/startups/use-startup-text"
 import { AlertCircle, ArrowLeft, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -20,13 +23,15 @@ export default function StartupCandidatureStepThree({
   handleRadioChange,
   onPrevious,
 }) {
+  const text = useStartupText()
+
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-medium">Informations sur le produit/service</h3>
+      <h3 className="text-lg font-medium">{text("Informations sur le produit/service")}</h3>
 
       <div className="space-y-2">
         <Label htmlFor="productName">
-          Nom du produit/service <span className="text-red-500">*</span>
+          {text("Nom du produit/service")}<span className="text-red-500">*</span>
         </Label>
         <Input
           id="productName"
@@ -40,14 +45,14 @@ export default function StartupCandidatureStepThree({
         {errors.productName ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.productName}</AlertDescription>
+            <AlertDescription>{text(errors.productName)}</AlertDescription>
           </Alert>
         ) : null}
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="productDescription">
-          Description du produit/service <span className="text-red-500">*</span>
+          {text("Description du produit/service")}<span className="text-red-500">*</span>
         </Label>
         <Textarea
           id="productDescription"
@@ -62,14 +67,14 @@ export default function StartupCandidatureStepThree({
         {errors.productDescription ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.productDescription}</AlertDescription>
+            <AlertDescription>{text(errors.productDescription)}</AlertDescription>
           </Alert>
         ) : null}
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="activityDescription">
-          Description de l'activité <span className="text-red-500">*</span>
+          {text("Description de l'activité")}<span className="text-red-500">*</span>
         </Label>
         <Textarea
           id="activityDescription"
@@ -84,14 +89,14 @@ export default function StartupCandidatureStepThree({
         {errors.activityDescription ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.activityDescription}</AlertDescription>
+            <AlertDescription>{text(errors.activityDescription)}</AlertDescription>
           </Alert>
         ) : null}
       </div>
 
       <div className="space-y-2">
         <Label>
-          Avez-vous un produit ou un service fonctionnel ? <span className="text-red-500">*</span>
+          {text("Avez-vous un produit ou un service fonctionnel ?")}<span className="text-red-500">*</span>
         </Label>
         <RadioGroup
           value={formData.hasWorkingProduct}
@@ -100,17 +105,17 @@ export default function StartupCandidatureStepThree({
         >
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="Oui" id="product-yes" />
-            <Label htmlFor="product-yes">Oui</Label>
+            <Label htmlFor="product-yes">{text("Oui")}</Label>
           </div>
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="Non" id="product-no" />
-            <Label htmlFor="product-no">Non</Label>
+            <Label htmlFor="product-no">{text("Non")}</Label>
           </div>
         </RadioGroup>
         {errors.hasWorkingProduct ? (
           <Alert variant="destructive" className="mt-2 py-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertDescription>{errors.hasWorkingProduct}</AlertDescription>
+            <AlertDescription>{text(errors.hasWorkingProduct)}</AlertDescription>
           </Alert>
         ) : null}
       </div>
@@ -123,7 +128,7 @@ export default function StartupCandidatureStepThree({
           required
         />
         <Label htmlFor="acceptTerms" className="text-sm">
-          J'ai lu et accepté le{" "}
+          {text("J'ai lu et accepté le")}{" "}
           <StartupRegulationDialog isOpen={isRegulationOpen} onOpenChange={setIsRegulationOpen} />
           . <span className="text-red-500">*</span>
         </Label>
@@ -131,14 +136,13 @@ export default function StartupCandidatureStepThree({
       {errors.acceptTerms ? (
         <Alert variant="destructive" className="mt-2 py-2">
           <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{errors.acceptTerms}</AlertDescription>
+          <AlertDescription>{text(errors.acceptTerms)}</AlertDescription>
         </Alert>
       ) : null}
 
       <div className="flex justify-between">
         <Button type="button" variant="outline" onClick={onPrevious}>
-          <ArrowLeft className="mr-2 h-4 w-4" /> Précédent
-        </Button>
+          <ArrowLeft className="mr-2 h-4 w-4" /> {text("Précédent")}</Button>
         <Button type="submit" disabled={isSubmitting} className="bg-orange-500 transition-colors hover:bg-orange-600">
           {isSubmitting ? (
             <>
@@ -155,11 +159,10 @@ export default function StartupCandidatureStepThree({
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 ></path>
               </svg>
-              Envoi en cours...
-            </>
+              {text("Envoi en cours...")}</>
           ) : (
             <>
-              Soumettre ma candidature <ArrowRight className="ml-2 h-4 w-4" />
+              {text("Soumettre ma candidature")}<ArrowRight className="ml-2 h-4 w-4" />
             </>
           )}
         </Button>

@@ -4,6 +4,7 @@ import { API_BASE_URL } from "../constants"
 import { createInitialGroup, createInitialInvitationDetails } from "../helpers"
 
 export function createGroupHandlers({
+  translate = (value, values) => value.replace(/\{(\w+)\}/g, (match, key) => values?.[key] ?? match),
   fetchTestGroups,
   invitationDetails,
   newGroup,
@@ -28,11 +29,11 @@ export function createGroupHandlers({
   const handleCreateGroup = async () => {
     try {
       if (!newGroup.name || !newGroup.formation || !newGroup.test_date || !newGroup.test_time) {
-        toast.error("Veuillez remplir tous les champs")
+        toast.error(translate("Veuillez remplir tous les champs"))
         return
       }
       if (selectedCandidatesForGroup.length === 0) {
-        toast.error("Veuillez sélectionner des candidats")
+        toast.error(translate("Veuillez sélectionner des candidats"))
         return
       }
 
@@ -49,17 +50,17 @@ export function createGroupHandlers({
       const result = await response.json()
 
       if (!result.success) {
-        toast.error(result.error || "Erreur création groupe")
+        toast.error(translate(result.error || "Erreur création groupe"))
         return
       }
 
-      toast.success("Groupe créé !")
+      toast.success(translate("Groupe créé !"))
       setShowCreateGroupDialog(false)
       fetchTestGroups()
       setNewGroup(createInitialGroup())
       setSelectedCandidatesForGroup([])
     } catch {
-      toast.error("Erreur création groupe")
+      toast.error(translate("Erreur création groupe"))
     }
   }
 
@@ -117,7 +118,7 @@ export function createGroupHandlers({
 
   const handleConfirmAndSendInvitations = async () => {
     if (!invitationDetails.test_id || !invitationDetails.test_date || !invitationDetails.test_time) {
-      toast.error("Veuillez remplir tous les champs")
+      toast.error(translate("Veuillez remplir tous les champs"))
       return
     }
 
@@ -131,7 +132,7 @@ export function createGroupHandlers({
       })
 
       if (!(await updateResponse.json()).success) {
-        toast.error("Erreur mise à jour groupe")
+        toast.error(translate("Erreur mise à jour groupe"))
         return
       }
 
@@ -145,13 +146,13 @@ export function createGroupHandlers({
       const sendResult = await sendResponse.json()
 
       if (sendResult.queued && sendResponse.ok) {
-        toast.info(sendResult.message || "Invitations en attente d'envoi")
+        toast.info(translate(sendResult.message || "Invitations en attente d'envoi"))
       } else if (sendResult.success) {
-        toast.success(sendResult.message || `Invitations envoyées à ${sendResult.data?.sent || 0} candidats`)
+        toast.success(sendResult.message ? translate(sendResult.message) : translate("Invitations envoyées à {value0} candidats", { value0: sendResult.data?.sent || 0 }))
       } else if (sendResponse.status === 207) {
-        toast.warning(sendResult.message || `Invitations partiellement envoyées : ${sendResult.data?.sent || 0} succès`)
+        toast.warning(sendResult.message ? translate(sendResult.message) : translate("Invitations partiellement envoyées : {value0} succès", { value0: sendResult.data?.sent || 0 }))
       } else {
-        toast.error(sendResult.error || sendResult.message || "Erreur d'envoi")
+        toast.error(translate(sendResult.error || sendResult.message || "Erreur d'envoi"))
       }
 
       if (sendResponse.ok && !sendResult.queued) {
@@ -159,7 +160,7 @@ export function createGroupHandlers({
       }
       fetchTestGroups()
     } catch {
-      toast.error("Erreur invitations")
+      toast.error(translate("Erreur invitations"))
     } finally {
       setSendingInvitations(false)
     }
@@ -180,7 +181,7 @@ export function createGroupHandlers({
         headers: getAdminAuthHeaders(),
       })
       if ((await response.json()).success) {
-        toast.success(`Groupe "${groupToDelete.name}" supprimé`)
+        toast.success(translate('Groupe "{value0}" supprimé', { value0: groupToDelete.name }))
         fetchTestGroups()
         setTimeout(() => {
           setShowDeleteGroupDialog(false)
@@ -215,7 +216,7 @@ export function createGroupHandlers({
         setGroupCandidatesDetails(result.data?.candidates || [])
       }
     } catch {
-      toast.error("Erreur chargement candidats")
+      toast.error(translate("Erreur chargement candidats"))
     } finally {
       setLoadingGroupCandidates(false)
     }

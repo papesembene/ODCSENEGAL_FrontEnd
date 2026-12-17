@@ -1,3 +1,6 @@
+"use client"
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { RefreshCw, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,6 +17,8 @@ export default function CompetencesAutoGroupDialog({
   onClose,
   onCreate,
 }) {
+  const adminText = useAdminText()
+
   if (!open || !selectedFormationData) return null
 
   const availableCandidates = eligibleCandidates.filter((candidate) => !assignedCandidateIds.includes(candidate.id))
@@ -25,17 +30,17 @@ export default function CompetencesAutoGroupDialog({
       <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg dark:bg-gray-800">
         <div className="space-y-4">
           <div>
-            <h3 className="text-lg font-bold">Créer des groupes automatiquement</h3>
+            <h3 className="text-lg font-bold">{adminText("Créer des groupes automatiquement")}</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              {availableCandidates.length} candidat(s) disponible(s) pour {selectedFormationData.name}
+              {availableCandidates.length} {adminText("candidat(s) disponible(s) pour")}{" "}{selectedFormationData.name}
             </p>
             {assignedCandidateIds.length > 0 ? (
-              <p className="mt-1 text-xs text-orange-600">({alreadyAssignedCount} déjà assigné(s) à un groupe)</p>
+              <p className="mt-1 text-xs text-orange-600">({alreadyAssignedCount} {adminText("déjà assigné(s) à un groupe)")}</p>
             ) : null}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="groupSize">Nombre de personnes par groupe</Label>
+            <Label htmlFor="groupSize">{adminText("Nombre de personnes par groupe")}</Label>
             <Input
               id="groupSize"
               type="number"
@@ -50,16 +55,16 @@ export default function CompetencesAutoGroupDialog({
                   setGroupSize(parseInt(value))
                 }
               }}
-              placeholder="Ex: 50"
+              placeholder={adminText("Ex: 50")}
             />
             <p className="text-xs text-muted-foreground">
-              {groupSize > 0 ? `Nombre de groupes qui seront créés : ${totalGroups}` : "Entrez le nombre de personnes par groupe"}
+              {(groupSize > 0 ? adminText("Nombre de groupes qui seront créés : {value0}", { value0: totalGroups }) : adminText("Entrez le nombre de personnes par groupe"))}
             </p>
           </div>
 
           {groupSize > 0 && availableCandidates.length > 0 ? (
             <div className="rounded-md bg-blue-50 p-4 dark:bg-blue-900/20">
-              <h4 className="mb-2 text-sm font-medium">Aperçu de la répartition :</h4>
+              <h4 className="mb-2 text-sm font-medium">{adminText("Aperçu de la répartition :")}</h4>
               <div className="space-y-1 text-sm">
                 {Array.from({ length: totalGroups }, (_, i) => {
                   const start = i * groupSize
@@ -68,9 +73,9 @@ export default function CompetencesAutoGroupDialog({
                   return (
                     <div key={i} className="flex justify-between">
                       <span>
-                        Groupe {i + 1}/{totalGroups}
+                        {adminText("Groupe")}{" "}{i + 1}/{totalGroups}
                       </span>
-                      <span className="font-medium">{count} candidat(s)</span>
+                      <span className="font-medium">{count} {adminText("candidat(s)")}</span>
                     </div>
                   )
                 })}
@@ -80,15 +85,12 @@ export default function CompetencesAutoGroupDialog({
 
           <div className="rounded-md bg-yellow-50 p-3 dark:bg-yellow-900/20">
             <p className="text-xs text-yellow-800 dark:text-yellow-200">
-              ⚠️ Chaque candidat sera assigné à un seul groupe. Une fois créés, les groupes apparaîtront dans Admin → Tests en ligne →
-              Groupes.
-            </p>
+              {adminText("⚠️ Chaque candidat sera assigné à un seul groupe. Une fois créés, les groupes apparaîtront dans Admin → Tests en ligne → Groupes.")}</p>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={onClose} disabled={creatingGroups}>
-              Annuler
-            </Button>
+              {adminText("Annuler")}</Button>
             <Button
               onClick={onCreate}
               disabled={creatingGroups || groupSize < 1 || groupSize > 1000}
@@ -97,12 +99,11 @@ export default function CompetencesAutoGroupDialog({
               {creatingGroups ? (
                 <>
                   <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                  Création en cours...
-                </>
+                  {adminText("Création en cours...")}</>
               ) : (
                 <>
                   <Users className="mr-2 h-4 w-4" />
-                  {groupSize > 0 ? `Créer ${totalGroups} groupe(s)` : "Créer les groupes"}
+                  {(groupSize > 0 ? adminText("Créer {value0} groupe(s)", { value0: totalGroups }) : adminText("Créer les groupes"))}
                 </>
               )}
             </Button>

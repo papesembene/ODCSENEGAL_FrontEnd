@@ -41,6 +41,7 @@ export const REGIONS_DATA = {
 
 export const COUNTRY_CODES = [
   { code: "+221", country: "Sénégal", flag: "🇸🇳" },
+  { code: "+220", country: "Gambie", flag: "🇬🇲" },
   { code: "+33", country: "France", flag: "🇫🇷" },
   { code: "+1", country: "États-Unis", flag: "🇺🇸" },
   { code: "+44", country: "Royaume-Uni", flag: "🇬🇧" },

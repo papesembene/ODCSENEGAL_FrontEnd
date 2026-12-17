@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 import { useState, useRef } from 'react'
 import { FiUpload, FiX } from 'react-icons/fi'
 
@@ -10,6 +12,8 @@ const FileUploadModal = ({
   fileTypes = ['*/*'], 
   title = "Upload File" 
 }) => {
+  const text = usePlatformText()
+
   const [file, setFile] = useState(null)
   const fileInputRef = useRef()
 
@@ -33,9 +37,10 @@ const FileUploadModal = ({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl p-6 w-full max-w-md">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-semibold">{title}</h3>
+          <h3 className="text-lg font-semibold">{text(title)}</h3>
           <button 
             onClick={onClose} 
+            aria-label={text("Fermer")}
             className="text-gray-500 hover:text-gray-700"
           >
             <FiX size={20} />
@@ -48,10 +53,10 @@ const FileUploadModal = ({
         >
           <FiUpload className="mx-auto text-gray-400 mb-2" size={24} />
           <p className="text-gray-600">
-            {file ? file.name : 'Cliquez pour sélectionner un fichier'}
+            {file ? file.name : text('Cliquez pour sélectionner un fichier')}
           </p>
           <p className="text-sm text-gray-500 mt-1">
-            Types supportés: {fileTypes.join(', ')}
+            {text("Types supportés:")}{" "}{text(fileTypes.join(', '))}
           </p>
           <input
             type="file"
@@ -67,8 +72,7 @@ const FileUploadModal = ({
             onClick={onClose}
             className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            Annuler
-          </button>
+            {text("Annuler")}</button>
           <button
             onClick={handleSubmit}
             disabled={!file}
@@ -76,8 +80,7 @@ const FileUploadModal = ({
               file ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-gray-200 text-gray-500 cursor-not-allowed'
             }`}
           >
-            Upload
-          </button>
+            {text("Upload")}</button>
         </div>
       </div>
     </div>

@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useMemo, useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
 
@@ -127,6 +129,8 @@ export default function CompetencesInterviewScorecardEditor({
   locked = false,
   onSave,
 }) {
+  const adminText = useAdminText()
+
   const [draft, setDraft] = useState(normalizeScorecard(selectedCampaign?.scorecard_config))
 
   useEffect(() => {
@@ -175,21 +179,19 @@ export default function CompetencesInterviewScorecardEditor({
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <CardTitle role="heading" aria-level={2} className="text-lg">Critères du référentiel</CardTitle>
+            <CardTitle role="heading" aria-level={2} className="text-lg">{adminText("Critères du référentiel")}</CardTitle>
             <CardDescription>
-              Cette grille sera utilisée uniquement pour la campagne {selectedCampaign.name}.
+              {adminText("Cette grille sera utilisée uniquement pour la campagne")}{" "}{selectedCampaign.name}.
             </CardDescription>
           </div>
           <Badge variant={criterionCount ? "outline" : "destructive"}>
-            {criterionCount} critère(s)
-          </Badge>
+            {criterionCount} {adminText("critère(s)")}</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
         {locked ? (
           <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
-            Cette grille est verrouillée car des candidats sont déjà planifiés dans la campagne.
-          </p>
+            {adminText("Cette grille est verrouillée car des candidats sont déjà planifiés dans la campagne.")}</p>
         ) : null}
         {SECTIONS.map((sectionDefinition) => {
           const section = draft.sections[sectionDefinition.key]
@@ -199,10 +201,9 @@ export default function CompetencesInterviewScorecardEditor({
             <div key={sectionDefinition.key} className="space-y-4 rounded-lg border p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-semibold">{sectionDefinition.label}</h3>
+                  <h3 className="font-semibold">{adminText(sectionDefinition.label)}</h3>
                   <p className="text-sm text-muted-foreground">
-                    {editableCriteria.length} critère(s) métier. Le nom, le commentaire et la décision sont automatiques.
-                  </p>
+                    {editableCriteria.length} {adminText("critère(s) métier. Le nom, le commentaire et la décision sont automatiques.")}</p>
                 </div>
                 <Button
                   type="button"
@@ -217,21 +218,19 @@ export default function CompetencesInterviewScorecardEditor({
                   disabled={locked}
                 >
                   <Plus className="mr-2 h-4 w-4" />
-                  Ajouter un critère
-                </Button>
+                  {adminText("Ajouter un critère")}</Button>
               </div>
 
               {editableCriteria.length === 0 ? (
                 <p className="rounded-md bg-muted/40 p-3 text-sm text-muted-foreground">
-                  Aucun critère métier dans cette section.
-                </p>
+                  {adminText("Aucun critère métier dans cette section.")}</p>
               ) : (
                 <div className="space-y-3">
                   {editableCriteria.map(({ criterion, index: criterionIndex }) => (
                     <div key={criterion.key} className="space-y-4 rounded-md border bg-muted/20 p-4">
                       <div className="grid gap-4 lg:grid-cols-[1fr_220px_auto]">
                         <div className="space-y-2">
-                          <Label>Libellé</Label>
+                          <Label>{adminText("Libellé")}</Label>
                           <Input
                             value={criterion.label}
                             onChange={(event) =>
@@ -241,7 +240,7 @@ export default function CompetencesInterviewScorecardEditor({
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Type</Label>
+                          <Label>{adminText("Type")}</Label>
                           <Select
                             value={criterion.type}
                             onValueChange={(type) =>
@@ -257,7 +256,7 @@ export default function CompetencesInterviewScorecardEditor({
                             <SelectContent>
                               {CRITERION_TYPES.map((type) => (
                                 <SelectItem key={type.value} value={type.value}>
-                                  {type.label}
+                                  {adminText(type.label)}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -275,7 +274,7 @@ export default function CompetencesInterviewScorecardEditor({
                               }))
                             }
                             disabled={locked}
-                            aria-label="Supprimer le critère"
+                            aria-label={adminText("Supprimer le critère")}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -285,7 +284,7 @@ export default function CompetencesInterviewScorecardEditor({
                       {criterion.type === "number" ? (
                         <div className="grid gap-4 sm:grid-cols-2">
                           <div className="space-y-2">
-                            <Label>Note minimale</Label>
+                            <Label>{adminText("Note minimale")}</Label>
                             <Input
                               type="number"
                               value={criterion.min ?? 0}
@@ -298,7 +297,7 @@ export default function CompetencesInterviewScorecardEditor({
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Note maximale</Label>
+                            <Label>{adminText("Note maximale")}</Label>
                             <Input
                               type="number"
                               value={criterion.max ?? 20}
@@ -315,10 +314,9 @@ export default function CompetencesInterviewScorecardEditor({
 
                       <div className="flex items-center justify-between rounded-md border px-3 py-2">
                         <div>
-                          <p className="text-sm font-medium">Champ obligatoire</p>
+                          <p className="text-sm font-medium">{adminText("Champ obligatoire")}</p>
                           <p className="text-xs text-muted-foreground">
-                            La section ne sera complète qu’après son renseignement.
-                          </p>
+                            {adminText("La section ne sera complète qu’après son renseignement.")}</p>
                         </div>
                         <Switch
                           checked={Boolean(criterion.required)}
@@ -338,10 +336,9 @@ export default function CompetencesInterviewScorecardEditor({
 
         <div className="space-y-3 rounded-lg border p-4">
           <div>
-            <h3 className="font-semibold">Aperçu de la fiche</h3>
+            <h3 className="font-semibold">{adminText("Aperçu de la fiche")}</h3>
             <p className="text-sm text-muted-foreground">
-              Les colonnes ci-dessous seront utilisées pour les candidats de ce référentiel.
-            </p>
+              {adminText("Les colonnes ci-dessous seront utilisées pour les candidats de ce référentiel.")}</p>
           </div>
 
           <div className="overflow-x-auto rounded-lg border">
@@ -372,13 +369,12 @@ export default function CompetencesInterviewScorecardEditor({
                     if (criteria.length === 0) {
                       return [
                         <TableHead key={`${sectionDefinition.key}-empty`} className="text-center text-muted-foreground">
-                          Aucun critère
-                        </TableHead>,
+                          {adminText("Aucun critère")}</TableHead>,
                       ]
                     }
                     return criteria.map((criterion) => (
                       <TableHead key={`${sectionDefinition.key}-${criterion.key}`}>
-                        {criterion.label}
+                        {adminText(criterion.label)}
                       </TableHead>
                     ))
                   })}
@@ -388,8 +384,7 @@ export default function CompetencesInterviewScorecardEditor({
                 <TableRow>
                   {CANDIDATE_PREVIEW_COLUMNS.map((column) => (
                     <TableCell key={column} className="text-muted-foreground">
-                      Exemple
-                    </TableCell>
+                      {adminText("Exemple")}</TableCell>
                   ))}
                   {SECTIONS.flatMap((sectionDefinition) => {
                     const criteria = getPreviewCriteria(draft.sections[sectionDefinition.key])
@@ -402,7 +397,7 @@ export default function CompetencesInterviewScorecardEditor({
                     }
                     return criteria.map((criterion) => (
                       <TableCell key={`${sectionDefinition.key}-${criterion.key}`} className="text-muted-foreground">
-                        {criterion.type === "checkbox" ? "Oui / Non" : criterion.type === "number" ? "Note" : "Texte"}
+                        {(criterion.type === "checkbox" ? adminText("Oui / Non") : criterion.type === "number" ? adminText("Note") : adminText("Texte"))}
                       </TableCell>
                     ))
                   })}
@@ -414,8 +409,7 @@ export default function CompetencesInterviewScorecardEditor({
 
         <div className="flex justify-end">
           <Button onClick={() => onSave(draft)} disabled={submitting || locked}>
-            Enregistrer les critères
-          </Button>
+            {adminText("Enregistrer les critères")}</Button>
         </div>
       </CardContent>
     </Card>

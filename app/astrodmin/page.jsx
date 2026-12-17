@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,6 +14,8 @@ import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react"
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "")
 
 export default function AdminLogin() {
+  const adminText = useAdminText()
+
   const router = useRouter()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -148,24 +152,24 @@ export default function AdminLogin() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">Administration</CardTitle>
-          <CardDescription className="text-center">Connectez-vous pour accéder au tableau de bord</CardDescription>
+          <CardTitle className="text-2xl font-bold text-center">{adminText("Administration")}</CardTitle>
+          <CardDescription className="text-center">{adminText("Connectez-vous pour accéder au tableau de bord")}</CardDescription>
         </CardHeader>
         <CardContent>
           {error && (
             <Alert variant="destructive" className="mb-4">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{error}</AlertDescription>
+              <AlertDescription>{adminText(error)}</AlertDescription>
             </Alert>
           )}
           <form onSubmit={handleSubmit}>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{adminText("Email")}</Label>
                 <Input
                   id="email"
                   type="email"
-                  placeholder="votre.email@orange.com"
+                  placeholder={adminText("votre.email@orange.com")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className={validationErrors.email ? "border-red-500" : ""}
@@ -173,7 +177,7 @@ export default function AdminLogin() {
                 {validationErrors.email && <p className="text-sm text-red-500">{validationErrors.email}</p>}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Mot de passe</Label>
+                <Label htmlFor="password">{adminText("Mot de passe")}</Label>
                 <div className="relative">
                   <Input
                     id="password"
@@ -185,11 +189,11 @@ export default function AdminLogin() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                    aria-label={(showPassword ? adminText("Masquer le mot de passe") : adminText("Afficher le mot de passe"))}
                     aria-pressed={showPassword}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {(showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />)}
                   </button>
                 </div>
                 {validationErrors.password && <p className="text-sm text-red-500">{validationErrors.password}</p>}
@@ -198,10 +202,9 @@ export default function AdminLogin() {
                 {loading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Connexion en cours...
-                  </>
+                    {adminText("Connexion en cours...")}</>
                 ) : (
-                  "Se connecter"
+                  adminText("Se connecter")
                 )}
               </Button>
             </div>

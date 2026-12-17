@@ -1,3 +1,7 @@
+"use client"
+
+import { useLocale } from "next-intl"
+import useAdminText from "@/components/i18n/use-admin-text"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -13,9 +17,11 @@ const getVisiblePages = (totalPages, currentPage) => {
 }
 
 export function PageSizeSelector({ value, onChange }) {
+  const adminText = useAdminText()
+
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm text-muted-foreground">Afficher</span>
+      <span className="text-sm text-muted-foreground">{adminText("Afficher")}</span>
       <Select
         value={value.toString()}
         onValueChange={(nextValue) => {
@@ -33,12 +39,14 @@ export function PageSizeSelector({ value, onChange }) {
           ))}
         </SelectContent>
       </Select>
-      <span className="text-sm text-muted-foreground">par page</span>
+      <span className="text-sm text-muted-foreground">{adminText("par page")}</span>
     </div>
   )
 }
 
 export function PaginationControls({ page, itemsPerPage, totalItems, itemLabel, onPageChange, disabled = false }) {
+  const adminText = useAdminText()
+
   const totalPages = Math.ceil(totalItems / itemsPerPage)
 
   if (!totalItems) {
@@ -48,12 +56,11 @@ export function PaginationControls({ page, itemsPerPage, totalItems, itemLabel, 
   return (
     <div className="flex items-center justify-between mt-4">
       <div className="text-sm text-muted-foreground">
-        Affichage de {Math.min((page - 1) * itemsPerPage + 1, totalItems)} à {Math.min(page * itemsPerPage, totalItems)} sur {totalItems} {itemLabel}
+        {adminText("Affichage de")}{" "}{Math.min((page - 1) * itemsPerPage + 1, totalItems)} à {Math.min(page * itemsPerPage, totalItems)} {adminText("sur")}{" "}{totalItems} {itemLabel}
       </div>
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" onClick={() => onPageChange(Math.max(1, page - 1))} disabled={disabled || page === 1}>
-          Précédent
-        </Button>
+          {adminText("Précédent")}</Button>
         <div className="flex gap-1">
           {getVisiblePages(totalPages, page).map((visiblePage) => (
             <Button
@@ -74,49 +81,53 @@ export function PaginationControls({ page, itemsPerPage, totalItems, itemLabel, 
           onClick={() => onPageChange(Math.min(totalPages, page + 1))}
           disabled={disabled || page >= totalPages}
         >
-          Suivant
-        </Button>
+          {adminText("Suivant")}</Button>
       </div>
     </div>
   )
 }
 
 export function GroupStatusBadge({ status, emailSent }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   if (status === "pending") {
-    return <Badge variant="secondary">En attente</Badge>
+    return <Badge variant="secondary">{adminText("En attente")}</Badge>
   }
 
   if (status === "scheduled" && emailSent) {
     return (
       <Badge variant="outline" className="mr-2">
         <CheckCircle className="h-3 w-3 mr-1" />
-        Envoyé le {new Date(emailSent).toLocaleDateString("fr-FR")}
+        {adminText("Envoyé le")}{" "}{new Date(emailSent).toLocaleDateString(locale === "en" ? "en-GB" : "fr-FR")}
       </Badge>
     )
   }
 
   if (status === "scheduled") {
-    return <Badge className="bg-blue-500">Planifié</Badge>
+    return <Badge className="bg-blue-500">{adminText("Planifié")}</Badge>
   }
 
   if (status === "completed") {
-    return <Badge className="bg-green-500">Terminé</Badge>
+    return <Badge className="bg-green-500">{adminText("Terminé")}</Badge>
   }
 
   if (status === "cancelled") {
-    return <Badge variant="destructive">Annulé</Badge>
+    return <Badge variant="destructive">{adminText("Annulé")}</Badge>
   }
 
   return <Badge variant="outline">{status}</Badge>
 }
 
 export function ResultStatusBadge({ status }) {
+  const adminText = useAdminText()
+
   if (status === "selected") {
     return (
       <Badge className="bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400">
         <CheckCircle className="h-3 w-3 mr-1" />
-        Passe en entretien
-      </Badge>
+        {adminText("Passe en entretien")}</Badge>
     )
   }
 
@@ -124,16 +135,14 @@ export function ResultStatusBadge({ status }) {
     return (
       <Badge className="bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400">
         <XCircle className="h-3 w-3 mr-1" />
-        Rejeté
-      </Badge>
+        {adminText("Rejeté")}</Badge>
     )
   }
 
   return (
     <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400">
       <Clock className="h-3 w-3 mr-1" />
-      En attente
-    </Badge>
+      {adminText("En attente")}</Badge>
   )
 }
 
@@ -150,12 +159,14 @@ export function ConfirmationDialog({
   confirmLabel,
   loadingLabel,
 }) {
+  const adminText = useAdminText()
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{adminText(title)}</DialogTitle>
+          <DialogDescription>{adminText(description)}</DialogDescription>
         </DialogHeader>
 
         {details}
@@ -166,10 +177,9 @@ export function ConfirmationDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={onCancel} disabled={isLoading}>
-            Annuler
-          </Button>
+            {adminText("Annuler")}</Button>
           <Button variant="destructive" onClick={onConfirm} disabled={isLoading}>
-            {isLoading ? (
+            {(isLoading ? (
               <>
                 <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                 {loadingLabel}
@@ -179,7 +189,7 @@ export function ConfirmationDialog({
                 <Trash className="mr-2 h-4 w-4" />
                 {confirmLabel}
               </>
-            )}
+            ))}
           </Button>
         </DialogFooter>
       </DialogContent>

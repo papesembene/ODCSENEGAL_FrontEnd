@@ -1,5 +1,7 @@
 "use client"
 
+
+import useStartupText from "@/app/startups/use-startup-text"
 import { useState } from "react"
 import Link from "@/components/ui/interactive-link"
 import Image from "next/image"
@@ -11,6 +13,8 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 export default function ArchivesPage() {
+  const text = useStartupText()
+
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedYear, setSelectedYear] = useState("2023")
   const [selectedCategory, setSelectedCategory] = useState("all")
@@ -157,15 +161,12 @@ export default function ArchivesPage() {
         <Button asChild variant="ghost" className="mb-4">
           <Link href="/startups/evenements">
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Retour aux événements
-          </Link>
+            {text("Retour aux événements")}</Link>
         </Button>
         <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-          Archives des événements
-        </h1>
+          {text("Archives des événements")}</h1>
         <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">
-          Découvrez tous les événements passés organisés par Orange Startup Studio.
-        </p>
+          {text("Découvrez tous les événements passés organisés par Orange Startup Studio.")}</p>
       </div>
 
       {/* Filters */}
@@ -173,7 +174,7 @@ export default function ArchivesPage() {
         <div>
           <Input
             type="text"
-            placeholder="Rechercher un événement..."
+            placeholder={text("Rechercher un événement...")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full"
@@ -182,12 +183,12 @@ export default function ArchivesPage() {
         <div>
           <Select value={selectedYear} onValueChange={setSelectedYear}>
             <SelectTrigger>
-              <SelectValue placeholder="Année" />
+              <SelectValue placeholder={text("Année")} />
             </SelectTrigger>
             <SelectContent>
               {years.map(year => (
                 <SelectItem key={year} value={year}>
-                  {year === "all" ? "Toutes les années" : year}
+                  {text(year === "all" ? "Toutes les années" : year)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -196,12 +197,12 @@ export default function ArchivesPage() {
         <div>
           <Select value={selectedCategory} onValueChange={setSelectedCategory}>
             <SelectTrigger>
-              <SelectValue placeholder="Catégorie" />
+              <SelectValue placeholder={text("Catégorie")} />
             </SelectTrigger>
             <SelectContent>
               {categories.map(category => (
                 <SelectItem key={category} value={category}>
-                  {category === "all" ? "Toutes les catégories" : category}
+                  {text(category === "all" ? "Toutes les catégories" : category)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -222,30 +223,30 @@ export default function ArchivesPage() {
               />
               <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t/srgb from-black/70 to-transparent p-4">
                 <Badge className={getCategoryColor(event.category)}>
-                  {event.category}
+                  {text(event.category)}
                 </Badge>
               </div>
             </div>
             <CardHeader>
-              <CardTitle>{event.title}</CardTitle>
+              <CardTitle>{text(event.title)}</CardTitle>
               <CardDescription className="flex flex-col space-y-1">
                 <div className="flex items-center space-x-2">
                   <Calendar className="h-4 w-4 text-gray-500" />
-                  <span>{event.date}</span>
+                  <span>{text.date(event.date)}</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <MapPin className="h-4 w-4 text-gray-500" />
-                  <span>{event.location}</span>
+                  <span>{text(event.location)}</span>
                 </div>
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600 dark:text-gray-300">{event.description}</p>
+              <p className="text-gray-600 dark:text-gray-300">{text(event.description)}</p>
             </CardContent>
             <CardFooter>
               <Button asChild variant="outline" className="w-full">
                 <Link href={event.link}>
-                  Voir le récap <ArrowLeft className="ml-2 h-4 w-4" />
+                  {text("Voir le récap")}<ArrowLeft className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
             </CardFooter>
@@ -258,11 +259,9 @@ export default function ArchivesPage() {
         <div className="text-center py-12">
           <Calendar className="mx-auto h-12 w-12 text-gray-400" />
           <h3 className="mt-4 text-lg font-medium text-gray-900 dark:text-white">
-            Aucun événement trouvé
-          </h3>
+            {text("Aucun événement trouvé")}</h3>
           <p className="mt-2 text-gray-600 dark:text-gray-300">
-            Essayez de modifier vos critères de recherche.
-          </p>
+            {text("Essayez de modifier vos critères de recherche.")}</p>
         </div>
       )}
     </div>

@@ -1,3 +1,6 @@
+"use client"
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useTestResults } from "./use-test-results"
 import { useTestSessions } from "./use-test-sessions"
@@ -34,6 +37,8 @@ import {
 } from "./test-management-actions"
 
 export const useTestsManagement = (router, activeTab = "overview") => {
+  const adminText = useAdminText()
+
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -119,12 +124,12 @@ export const useTestsManagement = (router, activeTab = "overview") => {
   const [showCandidateSelection, setShowCandidateSelection] = useState(false)
 
   const fetchTests = useCallback(async () => {
-    await fetchTestsData({ setLoading, setRefreshing, setTestsData })
-  }, [])
+    await fetchTestsData({ translate: adminText, setLoading, setRefreshing, setTestsData })
+  }, [adminText])
 
   const fetchStatistics = useCallback(async () => {
-    await fetchStatisticsData({ setStatistics })
-  }, [])
+    await fetchStatisticsData({ translate: adminText, setStatistics })
+  }, [adminText])
 
   const fetchResults = useCallback(async () => {
     reloadResults()
@@ -133,10 +138,11 @@ export const useTestsManagement = (router, activeTab = "overview") => {
 
   const fetchTestGroups = useCallback(async () => {
     await fetchTestGroupsData({
+      translate: adminText,
       groupFormationFilter,
       setTestGroups,
     })
-  }, [groupFormationFilter])
+  }, [groupFormationFilter, adminText])
 
   const handleMarkSessionForReschedule = useCallback(async (session) => {
     if (!session?.id) {
@@ -151,18 +157,18 @@ export const useTestsManagement = (router, activeTab = "overview") => {
       const result = await response.json()
 
       if (!response.ok || !result.success) {
-        toast.error(result.error || "Impossible de marquer cette session à reprogrammer")
+        toast.error(adminText(result.error || "Impossible de marquer cette session à reprogrammer"))
         return
       }
 
-      toast.success("Candidat marqué à reprogrammer")
+      toast.success(adminText("Candidat marqué à reprogrammer"))
       await fetchTestSessions()
       await fetchTestGroups()
     } catch (error) {
       console.warn("Erreur reprogrammation session:", error)
-      toast.error("Impossible de marquer cette session à reprogrammer")
+      toast.error(adminText("Impossible de marquer cette session à reprogrammer"))
     }
-  }, [fetchTestGroups, fetchTestSessions])
+  }, [fetchTestGroups, fetchTestSessions, adminText])
 
   const fetchAvailableCandidates = useCallback(async (filters = {}) => {
     return fetchAvailableCandidatesData({
@@ -191,6 +197,7 @@ export const useTestsManagement = (router, activeTab = "overview") => {
   }, [activeTab, resultsView, isAuthenticated, fetchTestGroups])
 
   const questionHandlers = createQuestionHandlers({
+    translate: adminText,
     currentQuestion,
     editingQuestionIndex,
     newTest,
@@ -201,6 +208,7 @@ export const useTestsManagement = (router, activeTab = "overview") => {
   })
 
   const testHandlers = createTestHandlers({
+    translate: adminText,
     editingTest,
     fetchTests,
     newTest,
@@ -227,7 +235,7 @@ export const useTestsManagement = (router, activeTab = "overview") => {
       })
       const result = await response.json()
       if (result.success) {
-        toast.success(`Test "${testToDelete.title}" supprimé`)
+        toast.success(adminText("Test \"{value0}\" supprimé", { value0: testToDelete.title }))
         fetchTests()
         setTimeout(() => {
           setShowDeleteTestDialog(false)
@@ -235,17 +243,18 @@ export const useTestsManagement = (router, activeTab = "overview") => {
           setDeletingTest(false)
         }, 500)
       } else {
-        toast.error(result.error || "Erreur de suppression")
+        toast.error(adminText(result.error || "Erreur de suppression"))
         setDeletingTest(false)
       }
     } catch (error) {
       console.error("Erreur:", error)
-      toast.error("Erreur de suppression")
+      toast.error(adminText("Erreur de suppression"))
       setDeletingTest(false)
     }
   }
 
   const groupHandlers = createGroupHandlers({
+    translate: adminText,
     fetchTestGroups,
     invitationDetails,
     newGroup,
@@ -269,6 +278,7 @@ export const useTestsManagement = (router, activeTab = "overview") => {
   })
 
   const resultHandlers = createResultHandlers({
+    translate: adminText,
     resultRequestRef,
     emailResultsType,
     customResultsMessage,

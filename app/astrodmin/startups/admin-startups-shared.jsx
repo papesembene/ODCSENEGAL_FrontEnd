@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { Calendar } from "lucide-react"
 import { ResponsiveContainer } from "recharts"
 import { Button } from "@/components/ui/button"
@@ -7,14 +9,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 export function SummaryCard({ description, progressClassName, progressValue, title, value }) {
+  const adminText = useAdminText()
+
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <CardTitle className="text-sm font-medium">{adminText(title)}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
-        <p className="text-xs text-muted-foreground">{description}</p>
+        <p className="text-xs text-muted-foreground">{adminText(description)}</p>
         <div className="mt-4 h-1 w-full bg-gray-200 dark:bg-gray-700">
           <div className={`h-1 ${progressClassName}`} style={{ width: `${progressValue}%` }}></div>
         </div>
@@ -34,15 +38,17 @@ export function ChartContainer({ children }) {
 }
 
 export function FilterSelect({ onValueChange, options, placeholder, value }) {
+  const adminText = useAdminText()
+
   return (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="w-[130px]">
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={adminText(placeholder)} />
       </SelectTrigger>
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
-            {option.label}
+            {adminText(option.label)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -51,24 +57,26 @@ export function FilterSelect({ onValueChange, options, placeholder, value }) {
 }
 
 export function ProgramCard({ acceptanceRate, activeCount, description, pendingCount, title }) {
+  const adminText = useAdminText()
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardTitle>{adminText(title)}</CardTitle>
+        <CardDescription>{adminText(description)}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Startups actives</span>
+            <span className="text-sm font-medium">{adminText("Startups actives")}</span>
             <span className="text-sm">{activeCount}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Candidatures en attente</span>
+            <span className="text-sm font-medium">{adminText("Candidatures en attente")}</span>
             <span className="text-sm">{pendingCount}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Taux d&apos;acceptation</span>
+            <span className="text-sm font-medium">{adminText("Taux d&apos;acceptation")}</span>
             <span className="text-sm">{acceptanceRate}%</span>
           </div>
         </div>
@@ -78,13 +86,15 @@ export function ProgramCard({ acceptanceRate, activeCount, description, pendingC
 }
 
 export function ProgramCalendarItem({ date, title, colorClassName }) {
+  const adminText = useAdminText()
+
   return (
     <div className="flex items-center space-x-4">
       <div className={`${colorClassName} rounded-md p-2`}>
         <Calendar className="h-5 w-5" />
       </div>
       <div>
-        <p className="font-medium">{title}</p>
+        <p className="font-medium">{adminText(title)}</p>
         <p className="text-sm text-muted-foreground">{date}</p>
       </div>
     </div>

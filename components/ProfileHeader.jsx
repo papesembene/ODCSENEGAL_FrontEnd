@@ -1,6 +1,11 @@
+"use client"
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 import { FiCamera } from 'react-icons/fi'
 
 const ProfileHeader = ({ user, onEditAvatar, apiUrl }) => {
+  const text = usePlatformText()
+
   const getAvatarUrl = () => {
     if (!user.profile_picture) return null
     if (user.profile_picture.startsWith('http')) return user.profile_picture
@@ -32,6 +37,7 @@ const ProfileHeader = ({ user, onEditAvatar, apiUrl }) => {
           </div>
           <button
             onClick={onEditAvatar}
+            aria-label={text("Modifier la photo de profil")}
             className="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
           >
             <FiCamera className="text-orange-500" />
@@ -43,9 +49,9 @@ const ProfileHeader = ({ user, onEditAvatar, apiUrl }) => {
           {user.first_name} {user.last_name}
         </h1>
         <p className="text-orange-100">
-          {user.profile_type === 'student' && 'Étudiant'}
+          {user.profile_type === 'student' && text('Étudiant')}
           {user.profile_type === 'startup' && 'Startup'}
-          {user.profile_type === 'corporate' && 'Entreprise'}
+          {user.profile_type === 'corporate' && text('Entreprise')}
         </p>
       </div>
     </div>

@@ -1,3 +1,6 @@
+"use client"
+
+import useSecondaryText from "@/components/i18n/use-secondary-text"
 
 
 
@@ -5,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { MapPin, Phone, Mail, Clock } from "lucide-react"
  
 export default function ContactPage() {
+  const text = useSecondaryText()
+
   
  
   return (
@@ -12,37 +17,34 @@ export default function ContactPage() {
       <div className="mx-auto max-w-5xl">
         <div className="text-center">
           <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-            Contactez-nous
-          </h1>
+            {text("Contactez-nous")}</h1>
           <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">
-            Vous avez des questions ou souhaitez en savoir plus sur nos programmes ? N'hésitez pas à nous contacter.
-          </p>
+            {text("Vous avez des questions ou souhaitez en savoir plus sur nos programmes ? N'hésitez pas à nous contacter.")}</p>
         </div>
  
         <div className="mt-12 flex justify-center">
           <div className="w-full max-w-2xl">
             <Card>
               <CardHeader>
-                <CardTitle>Nos coordonnées</CardTitle>
-                <CardDescription>Plusieurs façons de nous joindre</CardDescription>
+                <CardTitle>{text("Nos coordonnées")}</CardTitle>
+                <CardDescription>{text("Plusieurs façons de nous joindre")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="flex items-start space-x-4">
                   <MapPin className="h-6 w-6 text-orange-1" />
                   <div>
-                    <h3 className="font-semibold">Adresse</h3>
+                    <h3 className="font-semibold">{text("Adresse")}</h3>
                     <p className="text-gray-600 dark:text-gray-300">
                       Orange Digital Center
                       <br />
-                      Dakar, Sénégal
-                    </p>
+                      {text("Dakar, Sénégal")}</p>
                   </div>
                 </div>
 
                 <div className="flex items-start space-x-4">
                   <Phone className="h-6 w-6 text-orange-1" />
                   <div>
-                    <h3 className="font-semibold">Téléphone</h3>
+                    <h3 className="font-semibold">{text("Téléphone")}</h3>
                     <p className="text-gray-600 dark:text-gray-300">+221 33 839 21 00</p>
                   </div>
                 </div>
@@ -58,16 +60,12 @@ export default function ContactPage() {
                 <div className="flex items-start space-x-4">
                   <Clock className="h-6 w-6 text-orange-1" />
                   <div>
-                    <h3 className="font-semibold">Horaires d'ouverture</h3>
+                    <h3 className="font-semibold">{text("Horaires d'ouverture")}</h3>
                     <p className="text-gray-600 dark:text-gray-300">
-                      Lundi - jeudi: 8h - 16h 45
-                      <br />
-                      Vendredi: 8h - 13h 30
-                      <br />
-                      Samedi: 9h - 13h 30
-                      <br />
-                      Dimanche: Fermé
-                    </p>
+                      {text("Lundi - jeudi: 8h - 16h 45")}<br />
+                      {text("Vendredi: 8h - 13h 30")}<br />
+                      {text("Samedi: 9h - 13h 30")}<br />
+                      {text("Dimanche: Fermé")}</p>
                   </div>
                 </div>
               </CardContent>
@@ -83,7 +81,7 @@ export default function ContactPage() {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="dark:grayscale-[50%] dark:opacity-90"
-                title="Localisation Orange Digital Center"
+                title={text("Localisation Orange Digital Center")}
               />
             </div>
           </div>

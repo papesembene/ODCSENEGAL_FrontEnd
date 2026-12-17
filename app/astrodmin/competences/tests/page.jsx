@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import TrainingName from "@/components/trainings/training-name"
 
 import { useState } from "react"
@@ -41,6 +43,8 @@ import {
 } from "./test-components"
 
 export default function TestsManagementPage() {
+  const adminText = useAdminText()
+
   const router = useRouter()
   const [activeTab, setActiveTab] = useState("overview")
 
@@ -50,7 +54,7 @@ export default function TestsManagementPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
         <RefreshCw className="h-12 w-12 animate-spin text-orange-500" />
-        <p className="text-muted-foreground animate-pulse font-medium">Chargement de votre espace sécurisé...</p>
+        <p className="text-muted-foreground animate-pulse font-medium">{adminText("Chargement de votre espace sécurisé...")}</p>
       </div>
     )
   }
@@ -63,12 +67,12 @@ export default function TestsManagementPage() {
     )
 
     if (!violations || count === 0) {
-      return <Badge variant="outline" className="text-green-600 border-green-200">Aucune</Badge>
+      return <Badge variant="outline" className="text-green-600 border-green-200">{adminText("Aucune")}</Badge>
     }
 
-    if (count < 3) return <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">Faible ({count})</Badge>
-    if (count < 6) return <Badge className="bg-orange-100 text-orange-800 border-orange-200">Moyenne ({count})</Badge>
-    return <Badge variant="destructive">Élevée ({count})</Badge>
+    if (count < 3) return <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">{adminText("Faible (")}{count})</Badge>
+    if (count < 6) return <Badge className="bg-orange-100 text-orange-800 border-orange-200">{adminText("Moyenne (")}{count})</Badge>
+    return <Badge variant="destructive">{adminText("Élevée (")}{count})</Badge>
   }
 
   return (
@@ -81,38 +85,33 @@ export default function TestsManagementPage() {
           </div>
           <div>
             <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-linear-to-r/srgb from-gray-900 to-gray-600 dark:from-white dark:to-gray-400">
-              Gestion des Tests
-            </h1>
+              {adminText("Gestion des Tests")}</h1>
             <p className="text-muted-foreground font-medium flex items-center gap-2">
               <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-              Console d'administration ODC
-            </p>
+              {adminText("Console d'administration ODC")}</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button variant="outline" onClick={m.fetchTests} className="rounded-xl border-2 hover:bg-gray-50 transition-all font-semibold" disabled={m.refreshing}>
             <RefreshCw className={`mr-2 h-4 w-4 ${m.refreshing ? "animate-spin" : ""}`} />
-            Actualiser
-          </Button>
+            {adminText("Actualiser")}</Button>
           <Button onClick={() => m.setShowCreateGroupDialog(true)} variant="secondary" className="rounded-xl font-bold transition-all shadow-sm">
             <Plus className="mr-2 h-5 w-5" />
-            Créer un groupe
-          </Button>
+            {adminText("Créer un groupe")}</Button>
           <Button onClick={() => { m.setEditingTest(null); m.setShowCreateDialog(true); }} className="bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold px-6 transition-all shadow-md hover:shadow-lg active:scale-95">
             <Plus className="mr-2 h-5 w-5" />
-            Nouveau test
-          </Button>
+            {adminText("Nouveau test")}</Button>
         </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8">
         <div className="sticky top-0 z-10 py-2 bg-gray-50/80 dark:bg-gray-950/80 backdrop-blur-md rounded-xl px-2">
           <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5 h-auto gap-1 p-1.5 bg-gray-200/50 dark:bg-gray-800/50 rounded-xl lg:h-14">
-            <TabsTrigger value="overview" className="rounded-lg font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all h-11">Tableau de bord</TabsTrigger>
-            <TabsTrigger value="tests" className="rounded-lg font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all h-11">Mes Tests</TabsTrigger>
-            <TabsTrigger value="groups" className="rounded-lg font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all h-11">Groupes & Sessions</TabsTrigger>
-            <TabsTrigger value="sessions" className="rounded-lg font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all h-11">Sessions</TabsTrigger>
-            <TabsTrigger value="results" className="rounded-lg font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all h-11">Résultats</TabsTrigger>
+            <TabsTrigger value="overview" className="rounded-lg font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all h-11">{adminText("Tableau de bord")}</TabsTrigger>
+            <TabsTrigger value="tests" className="rounded-lg font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all h-11">{adminText("Mes Tests")}</TabsTrigger>
+            <TabsTrigger value="groups" className="rounded-lg font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all h-11">{adminText("Groupes & Sessions")}</TabsTrigger>
+            <TabsTrigger value="sessions" className="rounded-lg font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all h-11">{adminText("Sessions")}</TabsTrigger>
+            <TabsTrigger value="results" className="rounded-lg font-bold data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm transition-all h-11">{adminText("Résultats")}</TabsTrigger>
           </TabsList>
         </div>
 
@@ -279,40 +278,40 @@ export default function TestsManagementPage() {
 
       <ImportDialog
         open={m.showImportQuestionsDialog} onOpenChange={m.setShowImportQuestionsDialog}
-        title="Importer des questions"
-        description="Chargez un fichier CSV pour ajouter des questions au test."
+        title={adminText("Importer des questions")}
+        description={adminText("Chargez un fichier CSV pour ajouter des questions au test.")}
         onImport={m.handleImportQuestionsFromExcel}
         templateUrl="/templates/questions_template.csv" templateName="modele_questions.csv"
       />
 
       <ImportDialog
         open={m.showImportResultsDialog} onOpenChange={m.setShowImportResultsDialog}
-        title="Importer des résultats"
-        description="Chargez un fichier CSV pour importer des résultats de tests externes."
+        title={adminText("Importer des résultats")}
+        description={adminText("Chargez un fichier CSV pour importer des résultats de tests externes.")}
         onImport={m.handleImportResultsFromExcel}
         templateUrl="/templates/results_template.csv" templateName="modele_resultats.csv"
       />
 
       <ConfirmationDialog
         open={m.showDeleteTestDialog} onOpenChange={m.setShowDeleteTestDialog}
-        title="Confirmer la suppression" description="Êtes-vous sûr de vouloir supprimer ce test ?"
+        title={adminText("Confirmer la suppression")} description={adminText("Êtes-vous sûr de vouloir supprimer ce test ?")}
         details={m.testToDelete && (
           <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-md">
-            <h4 className="font-medium mb-2">{m.testToDelete.title}</h4>
+            <h4 className="font-medium mb-2">{adminText(m.testToDelete.title)}</h4>
             <div className="text-sm space-y-1">
-              <p><strong>Référentiel :</strong> <TrainingName value={m.testToDelete.referentiel} /></p>
-              <p><strong>Durée :</strong> {m.testToDelete.duration} minutes</p>
+              <p><strong>{adminText("Référentiel :")}</strong> <TrainingName value={m.testToDelete.referentiel} /></p>
+              <p><strong>{adminText("Durée :")}</strong> {m.testToDelete.duration} {adminText("minutes")}</p>
             </div>
           </div>
         )}
         warningText="⚠️ Cette action est irréversible. Le test sera supprimé."
         isLoading={m.deletingTest} onCancel={() => m.setShowDeleteTestDialog(false)}
-        onConfirm={m.handleConfirmDeleteTest} confirmLabel="Supprimer" loadingLabel="Suppression..."
+        onConfirm={m.handleConfirmDeleteTest} confirmLabel={adminText("Supprimer")} loadingLabel={adminText("Suppression...")}
       />
 
       <ConfirmationDialog
         open={m.showDeleteGroupDialog} onOpenChange={m.setShowDeleteGroupDialog}
-        title="Confirmer la suppression" description="Êtes-vous sûr de vouloir supprimer ce groupe ?"
+        title={adminText("Confirmer la suppression")} description={adminText("Êtes-vous sûr de vouloir supprimer ce groupe ?")}
         details={m.groupToDelete && (
           <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-md">
             <h4 className="font-medium mb-2">{m.groupToDelete.name}</h4>
@@ -320,7 +319,7 @@ export default function TestsManagementPage() {
         )}
         warningText="⚠️ Cette action est irréversible."
         isLoading={m.deletingGroup} onCancel={() => m.setShowDeleteGroupDialog(false)}
-        onConfirm={m.handleConfirmDeleteGroup} confirmLabel="Supprimer" loadingLabel="Suppression..."
+        onConfirm={m.handleConfirmDeleteGroup} confirmLabel={adminText("Supprimer")} loadingLabel={adminText("Suppression...")}
       />
 
     </div>

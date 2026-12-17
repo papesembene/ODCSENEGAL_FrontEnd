@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 import { useEffect } from "react"
 import { toast } from "sonner"
 import { writeStoredJsonValue } from "./test-candidate-session-storage"
@@ -25,6 +27,8 @@ export function useBeforeUnloadProtection({ testStarted, testCompleted }) {
 }
 
 export function useVisibilityWarning({ testStarted, testCompleted }) {
+  const text = usePlatformText()
+
   useEffect(() => {
     if (typeof document === "undefined") {
       return
@@ -32,7 +36,7 @@ export function useVisibilityWarning({ testStarted, testCompleted }) {
 
     const handleVisibility = () => {
       if (document.hidden && testStarted && !testCompleted) {
-        toast.warning("Veuillez rester sur l'onglet du test.")
+        toast.warning(text("Veuillez rester sur l'onglet du test."))
       }
     }
 

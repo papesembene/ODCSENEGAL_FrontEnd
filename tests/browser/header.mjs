@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 
 const baseUrl = process.env.ODC_BROWSER_BASE_URL || "http://127.0.0.1:3101"
 const output = process.env.ODC_SCREENSHOT_DIR
@@ -44,6 +44,7 @@ try {
   for (const width of [320, 390, 1440]) {
     for (const reducedMotion of ["no-preference", "reduce"]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion })
+      await setFrenchLocale(context, baseUrl)
       const page = await context.newPage()
       const errors = []
       page.on("pageerror", (error) => errors.push(error.message))

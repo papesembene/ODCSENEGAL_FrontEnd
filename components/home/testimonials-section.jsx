@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePublicText from "@/components/i18n/use-public-text"
 import { ArrowLeft, ArrowRight, Quote } from "lucide-react"
 import SectionHeading from "./section-heading"
 import useSoftCarousel from "./use-soft-carousel"
@@ -21,18 +23,20 @@ const TESTIMONIALS = [
 ]
 
 export default function TestimonialsSection() {
+  const text = usePublicText()
+
   const { current, requested, leaving, move } = useSoftCarousel(TESTIMONIALS.length)
 
   return (
     <section className={`${styles.section} ${styles.testimonialsSection}`} aria-labelledby="testimonials-title" data-testimonials-section="">
       <div className={`${styles.container} ${styles.testimonialsLayout}`}>
         <div>
-          <SectionHeading id="testimonials-title" eyebrow="Celles et ceux qui l'ont vécu" title={<>Des compétences.<br />Et bien plus encore.</>} />
-          <p className={styles.sectionDescription}>Derrière chaque parcours, une histoire. Nos alumni racontent leur expérience.</p>
-          <div className={styles.quoteControls} role="group" aria-label="Navigation des témoignages">
-            <button type="button" onClick={() => move(-1)} aria-label="Témoignage précédent"><ArrowLeft size={20} aria-hidden="true" /></button>
+          <SectionHeading id="testimonials-title" eyebrow="Celles et ceux qui l'ont vécu" title={<>{text("Des compétences.")}<br />{text("Et bien plus encore.")}</>} />
+          <p className={styles.sectionDescription}>{text("Derrière chaque parcours, une histoire. Nos alumni racontent leur expérience.")}</p>
+          <div className={styles.quoteControls} role="group" aria-label={text("Navigation des témoignages")}>
+            <button type="button" onClick={() => move(-1)} aria-label={text("Témoignage précédent")}><ArrowLeft size={20} aria-hidden="true" /></button>
             <span>{String(requested + 1).padStart(2, "0")} / {String(TESTIMONIALS.length).padStart(2, "0")}</span>
-            <button type="button" onClick={() => move(1)} aria-label="Témoignage suivant"><ArrowRight size={20} aria-hidden="true" /></button>
+            <button type="button" onClick={() => move(1)} aria-label={text("Témoignage suivant")}><ArrowRight size={20} aria-hidden="true" /></button>
           </div>
         </div>
         <div className={styles.testimonialStage} data-testimonial-stage="" data-reveal="quote"
@@ -42,10 +46,10 @@ export default function TestimonialsSection() {
               data-active={current === index} data-quote-phase={leaving ? "leaving" : "entering"}
               aria-hidden={current !== index}>
               <Quote size={64} aria-hidden="true" />
-              <blockquote>{testimonial.content}</blockquote>
+              <blockquote>{text(testimonial.content)}</blockquote>
               <figcaption>
                 <span className={styles.avatar} aria-hidden="true">{testimonial.initials}</span>
-                <span><strong>{testimonial.author}</strong><small>{testimonial.role}</small></span>
+                <span><strong>{testimonial.author}</strong><small>{text(testimonial.role)}</small></span>
               </figcaption>
             </figure>
           ))}

@@ -1,3 +1,6 @@
+"use client"
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 
 import Link from "@/components/ui/interactive-link"
 import { Button } from "@/components/ui/button"
@@ -7,16 +10,17 @@ import PublicPageHero from "@/components/public-page-hero"
 import Image from "next/image"
 
 export default function ProgrammesPage() {
+  const text = usePlatformText()
+
   return (
     <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
       {/* Hero Section */}
-      <PublicPageHero eyebrow="Formation et accompagnement" title="Notre chaîne de valeur"
-        description="Découvrez nos différents programmes d'accompagnement et de formation pour développer les compétences numériques au Sénégal.">
+      <PublicPageHero eyebrow={text("Formation et accompagnement")} title={text("Notre chaîne de valeur")}
+        description={text("Découvrez nos différents programmes d'accompagnement et de formation pour développer les compétences numériques au Sénégal.")}>
             <Button asChild variant="secondary" className="bg-white">
               <Link href="/competences">
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Retour
-              </Link>
+                {text("Retour")}</Link>
             </Button>
       </PublicPageHero>
 
@@ -32,20 +36,15 @@ export default function ProgrammesPage() {
                 <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">ODC Clubs</h2>
               </div>
               <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300 mb-6 md:mb-8">
-                Des communautés d'apprentissage et d'innovation dans les universités sénégalaises.
-              </p>
+                {text("Des communautés d'apprentissage et d'innovation dans les universités sénégalaises.")}</p>
             </AnimatedSection>
 
             <div className="grid lg:grid-cols-2 gap-8 md:gap-12">
               <AnimatedSection delay={0.2}>
                 <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-4">
-                  Communautés d'apprentissage dans les universités
-                </h3>
+                  {text("Communautés d'apprentissage dans les universités")}</h3>
                 <p className="text-gray-700 dark:text-gray-300 mb-6 md:mb-8 text-base md:text-lg leading-relaxed">
-                  Les ODC Clubs sont des communautés d'étudiants passionnés par la technologie, présentes dans plusieurs
-                  universités du Sénégal. Ces clubs permettent aux étudiants de développer leurs compétences numériques,
-                  de collaborer sur des projets innovants et de se connecter avec l'écosystème tech local.
-                </p>
+                  {text("Les ODC Clubs sont des communautés d'étudiants passionnés par la technologie, présentes dans plusieurs universités du Sénégal. Ces clubs permettent aux étudiants de développer leurs compétences numériques, de collaborer sur des projets innovants et de se connecter avec l'écosystème tech local.")}</p>
 
                 <div className="bg-white dark:bg-gray-700 p-4 md:p-6 rounded-xl mb-6 md:mb-8 shadow-md">
                   <div className="flex items-center mb-4">
@@ -53,8 +52,7 @@ export default function ProgrammesPage() {
                       <MapPin className="text-white w-4 h-4 md:w-5 md:h-5" />
                     </div>
                     <h4 className="text-lg md:text-xl font-bold text-gray-900 dark:text-white">
-                      Universités partenaires
-                    </h4>
+                      {text("Universités partenaires")}</h4>
                   </div>
                   <ul className="space-y-3">
                     {[
@@ -67,7 +65,7 @@ export default function ProgrammesPage() {
                         <div className="w-6 h-6 rounded-full bg-orange-100 flex items-center justify-center mr-3 shrink-0 mt-0.5">
                           <span className="text-[#ff7900] font-bold text-sm">•</span>
                         </div>
-                        <span className="text-gray-700 dark:text-gray-300 text-sm md:text-base">{university}</span>
+                        <span className="text-gray-700 dark:text-gray-300 text-sm md:text-base">{text(university)}</span>
                       </li>
                     ))}
                   </ul>
@@ -78,7 +76,7 @@ export default function ProgrammesPage() {
                 <div className="relative w-full">
                   <Image
                     src="/ODCClubs.jpg"
-                    alt="Photo des membres des ODC Clubs"
+                    alt={text("Photo des membres des ODC Clubs")}
                     width={1400}
                     height={1000}
                     className="object-contain rounded-xl"
@@ -102,21 +100,16 @@ export default function ProgrammesPage() {
                 <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">FabLab (Lab-S)</h2>
               </div>
               <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300 mb-6 md:mb-8">
-                Un espace d'innovation, de fabrication numérique et de prototypage ouvert à tous.
-              </p>
+                {text("Un espace d'innovation, de fabrication numérique et de prototypage ouvert à tous.")}</p>
             </AnimatedSection>
 
             <div className="grid lg:grid-cols-2 gap-8 md:gap-12">
               <div className="flex flex-col">
                 <AnimatedSection delay={0.2}>
                   <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-4">
-                    Lab-S : Un centre d'innovation pour tous
-                  </h3>
+                    {text("Lab-S : Un centre d'innovation pour tous")}</h3>
                   <p className="text-gray-700 dark:text-gray-300 mb-6 md:mb-8 text-base md:text-lg leading-relaxed">
-                    Lab-S est un espace dédié à l'apprentissage et à la création, où nous rendons les nouvelles
-                    technologies accessibles à tous. Nous offrons des formations et des ressources pour encourager la
-                    créativité et permettre à chacun de concrétiser ses idées en solutions innovantes.
-                  </p>
+                    {text("Lab-S est un espace dédié à l'apprentissage et à la création, où nous rendons les nouvelles technologies accessibles à tous. Nous offrons des formations et des ressources pour encourager la créativité et permettre à chacun de concrétiser ses idées en solutions innovantes.")}</p>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-6 md:mb-8">
                     {[
@@ -141,10 +134,10 @@ export default function ProgrammesPage() {
                         className="bg-linear-to-br/srgb from-[#ff7900] to-[#e56b00] p-4 md:p-6 rounded-xl text-white h-full"
                       >
                         <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mb-3 md:mb-4">
-                          {feature.icon}
+                          {text(feature.icon)}
                         </div>
-                        <h4 className="text-base md:text-lg font-bold mb-2 leading-tight">{feature.title}</h4>
-                        <p className="text-white/90 text-sm md:text-base">{feature.description}</p>
+                        <h4 className="text-base md:text-lg font-bold mb-2 leading-tight">{text(feature.title)}</h4>
+                        <p className="text-white/90 text-sm md:text-base">{text(feature.description)}</p>
                       </div>
                     ))}
                   </div>
@@ -153,7 +146,7 @@ export default function ProgrammesPage() {
 
               <AnimatedSection delay={0.4} className="flex flex-col h-full">
                 <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl shadow-md mb-6 md:mb-8">
-                  <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-4">Nos équipements</h3>
+                  <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-4">{text("Nos équipements")}</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                     {[
                       "Imprimantes 3D",
@@ -167,18 +160,16 @@ export default function ProgrammesPage() {
                         <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-orange-100 flex items-center justify-center mr-3 shrink-0">
                           <span className="text-[#ff7900] font-bold text-sm">•</span>
                         </div>
-                        <span className="text-gray-700 dark:text-gray-300 text-sm md:text-base">{equipment}</span>
+                        <span className="text-gray-700 dark:text-gray-300 text-sm md:text-base">{text(equipment)}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 <div className="bg-white text-black rounded-xl p-6 md:p-8 max-w-md mx-auto shadow-md">
-                  <h3 className="text-lg md:text-xl font-bold mb-4 md:mb-6">Accéder au FabLab</h3>
+                  <h3 className="text-lg md:text-xl font-bold mb-4 md:mb-6">{text("Accéder au FabLab")}</h3>
                   <p className="text-gray-700 mb-6 md:mb-8 text-sm md:text-base leading-relaxed">
-                    Pour réserver une machine, vous inscrire aux formations ou participer à nos événements, veuillez
-                    visiter notre plateforme dédiée :
-                  </p>
+                    {text("Pour réserver une machine, vous inscrire aux formations ou participer à nos événements, veuillez visiter notre plateforme dédiée :")}</p>
                   <Button asChild className="w-full py-4 md:py-6 bg-black text-white hover:bg-gray-800 text-sm">
                     <a
                       href="https://odcsenegal.fab-manager.com/#!/"
@@ -186,8 +177,7 @@ export default function ProgrammesPage() {
                       rel="noopener noreferrer"
                       className="flex items-center justify-center"
                     >
-                      Accéder au portail du FabLab
-                      <ArrowRight size={16} className="ml-2" />
+                      {text("Accéder au portail du FabLab")}<ArrowRight size={16} className="ml-2" />
                     </a>
                   </Button>
                 </div>
@@ -206,25 +196,18 @@ export default function ProgrammesPage() {
                 <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#ff7900] flex items-center justify-center text-white mr-4 shrink-0">
                   <Lightbulb size={24} className="md:w-8 md:h-8" />
                 </div>
-                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Acculturation numérique : Tech Ki</h2>
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">{text("Acculturation numérique : Tech Ki")}</h2>
               </div>
               <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300 mb-6 md:mb-8">
-                L'acculturation numérique : Tech-ki propose des formations interactives sur l'inclusion numérique : navigation web, outils
-                bureautiques et sécurité en ligne. Elles sont accessibles à tous les niveaux.
-              </p>
+                {text("L'acculturation numérique : Tech-ki propose des formations interactives sur l'inclusion numérique : navigation web, outils bureautiques et sécurité en ligne. Elles sont accessibles à tous les niveaux.")}</p>
             </AnimatedSection>
 
             <div className="grid lg:grid-cols-2 gap-8 md:gap-12">
               <AnimatedSection delay={0.2}>
                 <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-4">
-                  Présentation du programme
-                </h3>
+                  {text("Présentation du programme")}</h3>
                 <p className="text-gray-700 dark:text-gray-300 mb-6 md:mb-8 text-base md:text-lg leading-relaxed">
-                  Le programme Tech-Ki a pour but d'acculturer le maximum de personnes aux technologies numériques, en
-                  offrant des sessions de formation dynamiques et accessibles. Notre objectif est de démystifier la
-                  technologie et de permettre à chacun de développer des compétences numériques essentielles pour
-                  réussir dans le monde moderne.
-                </p>
+                  {text("Le programme Tech-Ki a pour but d'acculturer le maximum de personnes aux technologies numériques, en offrant des sessions de formation dynamiques et accessibles. Notre objectif est de démystifier la technologie et de permettre à chacun de développer des compétences numériques essentielles pour réussir dans le monde moderne.")}</p>
 
                 <div className="grid grid-cols-1 mb-2 md:mb-4 md:grid-cols-3 gap-4 md:gap-3">
                   {[
@@ -251,16 +234,16 @@ export default function ProgrammesPage() {
                       className="bg-linear-to-br/srgb from-[#ff7900] to-[#e56b00] p-3 md:p-4 rounded-xl text-white h-full"
                     >
                       <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mb-3 md:mb-4">
-                        {feature.icon}
+                        {text(feature.icon)}
                       </div>
                       <h4
                         className={`text-base md:text-lg font-bold mb-2 leading-tight ${
                           feature.title === "Accompagnement" ? "md:-ml-4" : ""
                         }`}
                       >
-                        {feature.title}
+                        {text(feature.title)}
                       </h4>
-                      <p className="text-white/90 text-sm md:text-base">{feature.description}</p>
+                      <p className="text-white/90 text-sm md:text-base">{text(feature.description)}</p>
                     </div>
                   ))}
                 </div>
@@ -269,7 +252,7 @@ export default function ProgrammesPage() {
               <AnimatedSection delay={0.4}>
                 <div className="p-4 md:p-4 rounded-xl text-black h-full flex flex-col justify-between">
                   <div className="bg-white p-4 md:p-4 rounded-lg shadow-md ">
-                    <h4 className="text-lg md:text-xl font-bold mb-3">Impact du programme</h4>
+                    <h4 className="text-lg md:text-xl font-bold mb-3">{text("Impact du programme")}</h4>
                     <div className="grid grid-cols-2 gap-3 md:gap-4 mb-4">
                       {[
                         { label: "Régions couvertes", value: "14" },
@@ -278,8 +261,8 @@ export default function ProgrammesPage() {
                         { label: "Taux d'insertion", value: "99%" },
                       ].map((item, index) => (
                         <div key={index} className="bg-orange-50 p-3 md:p-4 rounded-lg text-center">
-                          <div className="text-2xl md:text-3xl font-bold text-[#ff7900] mb-1">{item.value}</div>
-                          <p className="text-black/80 text-xs md:text-sm">{item.label}</p>
+                          <div className="text-2xl md:text-3xl font-bold text-[#ff7900] mb-1">{text(item.value)}</div>
+                          <p className="text-black/80 text-xs md:text-sm">{text(item.label)}</p>
                         </div>
                       ))}
                     </div>
@@ -287,12 +270,9 @@ export default function ProgrammesPage() {
 
                   <div className="bg-white p-4 md:p-4 shadow-md rounded-lg">
                     <h4 className="text-lg md:text-xl font-bold mb-3">
-                      Développez vos compétences numériques avec Tech-Ki
-                    </h4>
+                      {text("Développez vos compétences numériques avec Tech-Ki")}</h4>
                     <p className="text-black/80 mb-4 md:mb-6 text-sm md:text-base">
-                      Rejoignez Tech-Ki pour apprendre à maîtriser les outils numériques, développer votre confiance et
-                      transformer durablement votre vie personnelle et professionnelle grâce aux compétences digitales.
-                    </p>
+                      {text("Rejoignez Tech-Ki pour apprendre à maîtriser les outils numériques, développer votre confiance et transformer durablement votre vie personnelle et professionnelle grâce aux compétences digitales.")}</p>
                   </div>
                 </div>
               </AnimatedSection>

@@ -24,6 +24,7 @@
     "test:trainings": "node tests/browser/training-catalog.mjs",
     "test:candidature-form": "node tests/browser/candidature-form.mjs",
     "test:candidates": "node tests/browser/competences-candidates.mjs",
+    "test:languages": "node tests/browser/languages.mjs",
     "clean": "rm -rf .next && rm -rf node_modules/.cache",
     "clean:win": "if exist .next rmdir /s /q .next && if exist node_modules\\.cache rmdir /s /q node_modules\\.cache"
   },
@@ -74,6 +75,7 @@
     "lucide-react": "^0.454.0",
     "next": "15.5.28",
     "next-auth": "^4.24.11",
+    "next-intl": "4.16.4",
     "next-themes": "^0.4.4",
     "react": "^18.2.0",
     "react-chartjs-2": "^5.3.0",

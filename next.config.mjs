@@ -1,5 +1,6 @@
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import createNextIntlPlugin from "next-intl/plugin"
 
 let userConfig = undefined
 try {
@@ -18,6 +19,8 @@ const configDir = path.dirname(fileURLToPath(import.meta.url))
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Browser validation must not share generated files with a running development server.
+  distDir: process.env.ODC_BROWSER_BUILD === "1" ? ".next-browser-check" : ".next",
   output: "standalone",
   poweredByHeader: false,
   outputFileTracingRoot: configDir,
@@ -67,4 +70,5 @@ if (userConfig) {
   }
 }
 
-export default nextConfig
+const withNextIntl = createNextIntlPlugin("./i18n/request.js")
+export default withNextIntl(nextConfig)

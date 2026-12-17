@@ -217,7 +217,7 @@ export function isSectionTreated(evaluation, sectionKey, scorecardConfig) {
     || Boolean(getSectionOwnerLabel(evaluation, sectionKey))
 }
 
-export function getTreatmentInfo(evaluation, roles, scorecardConfig) {
+export function getTreatmentInfo(evaluation, roles, scorecardConfig, translate = (value, values) => value.replace(/\{(\w+)\}/g, (match, key) => values?.[key] ?? match)) {
   const roleKeys = getRoleKeys(roles)
   if (roleKeys.length === 0) {
     return { status: "none", label: "-", owner: "" }
@@ -225,10 +225,10 @@ export function getTreatmentInfo(evaluation, roles, scorecardConfig) {
 
   const pendingRole = roleKeys.find((sectionKey) => !isSectionTreated(evaluation, sectionKey, scorecardConfig))
   if (pendingRole) {
-    return { status: "todo", label: "À traiter", owner: "" }
+    return { status: "todo", label: translate("À traiter"), owner: "" }
   }
 
   const owner = roleKeys.map((sectionKey) => getSectionOwnerLabel(evaluation, sectionKey)).find(Boolean)
-  return { status: "done", label: owner ? `Traité par ${owner}` : "Traité", owner }
+  return { status: "done", label: owner ? translate("Traité par {value0}", { value0: owner }) : translate("Traité"), owner }
 }
 

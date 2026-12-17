@@ -10,6 +10,7 @@ import {
 } from "../helpers"
 
 export function createTestHandlers({
+  translate = (value) => value,
   editingTest,
   fetchTests,
   newTest,
@@ -26,7 +27,7 @@ export function createTestHandlers({
     const reader = new FileReader()
     reader.onload = async (loadEvent) => {
       try {
-        toast.success(`Fichier ${file.name} importé. Traitement en cours...`)
+        toast.success(translate("Fichier {value0} importé. Traitement en cours...", { value0: file.name }))
         const importedResults = parseImportedResultsCsv(loadEvent.target.result)
         let successCount = 0
         let errorCount = 0
@@ -46,18 +47,18 @@ export function createTestHandlers({
         }
 
         fetchTests()
-        toast.success(`${successCount} résultat(s) importé(s). ${errorCount} échec(s).`)
+        toast.success(translate("{value0} résultat(s) importé(s). {value1} échec(s).", { value0: successCount, value1: errorCount }))
         setShowImportResultsDialog(false)
       } catch (error) {
         console.error("Erreur d'import:", error)
-        toast.error("Erreur lors de l'import")
+        toast.error(translate("Erreur lors de l'import"))
       }
     }
 
     if (file.name.endsWith(".csv")) {
       reader.readAsText(file)
     } else {
-      toast.error("Veuillez sélectionner un fichier CSV")
+      toast.error(translate("Veuillez sélectionner un fichier CSV"))
     }
   }
 
@@ -73,6 +74,7 @@ export function createTestHandlers({
       passingScore: test.passingScore,
       candidatesGroup: test.candidatesGroup || "",
       description: test.description || "",
+      ...(test.translations ? { translations: structuredClone(test.translations) } : {}),
       questions: test.questions || [],
     })
     setShowCreateDialog(true)
@@ -81,11 +83,11 @@ export function createTestHandlers({
   const handleCreateTest = async () => {
     try {
       if (!newTest.title || !newTest.referentiel || !newTest.scheduledDate || !newTest.scheduledTime) {
-        toast.error("Veuillez remplir tous les champs obligatoires")
+        toast.error(translate("Veuillez remplir tous les champs obligatoires"))
         return
       }
       if (newTest.questions.length === 0) {
-        toast.error("Veuillez ajouter au moins une question")
+        toast.error(translate("Veuillez ajouter au moins une question"))
         return
       }
 
@@ -93,6 +95,12 @@ export function createTestHandlers({
         ...newTest,
         totalQuestions: newTest.questions.length,
         updatedBy: localStorage.getItem("admin_email"),
+      }
+      if (testData.translations) {
+        const english = testData.translations.en || {}
+        const cleanEnglish = Object.fromEntries(Object.entries(english).filter(([, value]) => typeof value === "string" && value.trim())
+          .map(([key, value]) => [key, value.trim()]))
+        testData.translations = Object.keys(cleanEnglish).length ? { en: cleanEnglish } : {}
       }
 
       const url = editingTest ? `${API_BASE_URL}/api/admin/tests/${editingTest.id}` : `${API_BASE_URL}/api/admin/tests`
@@ -115,11 +123,11 @@ export function createTestHandlers({
       })
 
       if (!result.success) {
-        toast.error(result.error || "Erreur lors de la sauvegarde")
+        toast.error(translate(result.error || "Erreur lors de la sauvegarde"))
         return
       }
 
-      toast.success(editingTest ? "Test modifié !" : "Test créé !")
+      toast.success(translate(editingTest ? "Test modifié !" : "Test créé !"))
       setEditingTest(null)
       setShowCreateDialog(false)
       fetchTests()
@@ -127,7 +135,7 @@ export function createTestHandlers({
       setCurrentQuestion(createInitialQuestion())
     } catch (error) {
       console.error(error)
-      toast.error(error.message || "Erreur lors de la sauvegarde du test")
+      toast.error(translate(error.message || "Erreur lors de la sauvegarde du test"))
     }
   }
 
@@ -143,18 +151,18 @@ export function createTestHandlers({
 
       const result = await response.json()
       if (response.ok && result.success) {
-        toast.success(`Test ${newStatus === "active" ? "activé" : "désactivé"}`)
+        toast.success(translate(newStatus === "active" ? "Test activé" : "Test désactivé"))
         fetchTests()
       } else {
-        toast.error(result.error || "Erreur statut")
+        toast.error(translate(result.error || "Erreur statut"))
       }
     } catch {
-      toast.error("Erreur statut")
+      toast.error(translate("Erreur statut"))
     }
   }
 
   const handleCopyTestLink = (testId) => {
-    navigator.clipboard.writeText(getTestUrl(testId)).then(() => toast.success("Lien copié !"))
+    navigator.clipboard.writeText(getTestUrl(testId)).then(() => toast.success(translate("Lien copié !")))
   }
 
   const handleOpenTest = (testId) => window.open(getTestUrl(testId), "_blank")

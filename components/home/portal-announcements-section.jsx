@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePublicText from "@/components/i18n/use-public-text"
 import Link from "@/components/ui/interactive-link"
 import { ArrowRight, Megaphone } from "lucide-react"
 import useHomeContent from "./use-home-content"
@@ -8,16 +10,18 @@ import CandidatureButton from "@/components/candidatures/candidature-button"
 import { isFormationApplicationLink } from "@/lib/candidature-availability"
 
 export default function PortalAnnouncementsSection() {
+  const text = usePublicText()
+
   const announcements = useHomeContent("info")
   const announcement = announcements[0]
   if (!announcement) return null
 
   return (
-    <section className={styles.announcement} aria-label="Information du centre">
+    <section className={styles.announcement} aria-label={text("Information du centre")}>
       <div className={`${styles.container} ${styles.announcementInner}`}>
         <Megaphone size={22} aria-hidden="true" />
         <div>
-          <p className={styles.announcementTitle}>{announcement.title}</p>
+          <p className={styles.announcementTitle}>{text(announcement.title)}</p>
           {announcement.summary && <p className={styles.announcementSummary}>{announcement.summary}</p>}
         </div>
         {announcement.linkUrl && announcement.linkLabel && (

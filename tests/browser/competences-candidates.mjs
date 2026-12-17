@@ -1,13 +1,13 @@
 // Synthetic data and intercepted API calls only: no real candidates or emails.
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 import trainingDefaults from "../../data/training-defaults.js"
 import { DEFAULT_TRAINING_SITES } from "../../lib/training-eligibility.js"
 
 const baseUrl = process.env.ODC_BROWSER_BASE_URL || "http://127.0.0.1:3101"
 const admin = { id: "admin", email: "admin@example.org", admin_type: "super_admin" }
-const activeCampaign = { id: "a".repeat(24), title: "Campagne en cours", promotion: "2026", isOpen: true }
+const activeCampaign = { id: "a".repeat(24), title: "Campagne en cours", promotion: "2026", formation: "all", isOpen: true }
 const pastCampaign = { id: "b".repeat(24), title: "Campagne précédente", isOpen: false }
 const candidates = Array.from({ length: 45 }, (_, index) => ({
   id: String(index + 1).padStart(24, "0"), first_name: index === 0 ? "\u00c9milie" : `Candidat ${index + 1}`, last_name: "Diop",
@@ -62,6 +62,7 @@ try {
   browser = await chromium.launch({ headless: true,
     ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) })
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  await setFrenchLocale(context, baseUrl)
   await context.route("**/*", (route) => new URL(route.request().url()).origin === new URL(baseUrl).origin
     ? route.continue() : route.abort())
   await context.addInitScript((user) => {
@@ -92,13 +93,14 @@ try {
     const requestedFormation = url.searchParams.get("desired_training")
     const formation = trainingCatalogue.find((training) => [training.code, training.value, training.title, ...training.aliases].includes(requestedFormation))?.code || requestedFormation
     const campaign = url.searchParams.get("campaign")
-    const scopedCandidates = [...candidates, pastCandidate].filter((candidate) => !campaign || candidate.candidature_campaign_id === campaign)
+    const scopedCandidates = [...candidates, pastCandidate].filter((candidate) =>
+      !campaign || candidate.candidature_campaign_id === (campaign === "edition" ? activeCampaign.id : campaign))
     const filtered = scopedCandidates.filter((candidate) => (!site || site === "all" || candidate.training_site === site)
       && (!formation || formation === "all" || candidate.desired_training === formation)
       && (eligibility === "all" || eligibilityOf(candidate) === eligibility)
       && search.split(/\s+/).every((term) => normalize(`${candidate.first_name} ${candidate.last_name} ${candidate.email} ${candidate.phone}`).includes(term)))
     if (url.pathname === "/api/admin/candidatures") {
-      assert.equal(campaign, campaignOpen ? activeCampaign.id : null)
+      assert.equal(campaign, "edition")
       if (!url.searchParams.has("page")) return route.fulfill({ headers, json: { success: true, data: filtered, total: filtered.length } })
       const number = Number(url.searchParams.get("page"))
       const size = Number(url.searchParams.get("per_page"))
@@ -108,7 +110,7 @@ try {
       data = { success: true, data: filtered.slice((number - 1) * size, number * size), total: filtered.length,
         pagination: { page: number, per_page: size, total: filtered.length, total_pages: Math.ceil(filtered.length / size) } }
     } else if (url.pathname.endsWith("/candidatures/dashboard")) {
-      assert.equal(campaign, campaignOpen ? activeCampaign.id : null)
+      assert.equal(campaign, "edition")
       if (holdSummary) await new Promise((resolve) => { releaseSummary = resolve })
       data.data = { stats: { total: candidates.length, femmes: candidates.length, hommes: 0, acceptes: 0, enAttente: candidates.length, refuses: 0 },
         formations: Object.fromEntries(trainingCatalogue.map((training) => {
@@ -117,7 +119,7 @@ try {
         })),
         daily: [{ date: "22/10", applications: candidates.length }], nationalities: [{ name: "Senegalaise", value: candidates.length }] }
     } else if (url.pathname.endsWith("/candidatures/export")) {
-      assert.equal(campaign, activeCampaign.id)
+      assert.equal(campaign, "edition")
       exports.push(Object.fromEntries(url.searchParams))
       assert.equal(url.searchParams.has("page"), false)
       return route.fulfill({ headers, contentType: "text/csv; charset=utf-8",
@@ -146,8 +148,9 @@ try {
     throw error
   })
   assert.equal(await panel.getByRole("row").count(), 21)
-  assert.equal(requests.at(-1).eligibility, "all", "The directory initially shows every candidate without inventing an age restriction")
-  assert.equal(await panel.getByRole("combobox", { name: "Éligibilité par âge", exact: true }).innerText(), "Tous les candidats")
+  assert.equal(requests.at(-1).eligibility, "eligible", "The directory initially shows candidates whose age meets their training requirements")
+  assert.equal(await panel.getByRole("combobox", { name: "Éligibilité par âge", exact: true }).innerText(), "Âge : conforme au référentiel")
+  await panel.getByText("48 candidat(s) au total", { exact: true }).waitFor()
   assert.equal(details.length, 0)
   holdSummary = false
   releaseSummary?.()
@@ -202,10 +205,10 @@ try {
   await page.getByRole("heading", { name: /milie/ }).waitFor()
   assert.deepEqual(details, [candidates[0].id])
   console.log("Search and lazy details verified")
-  // Reload with no saved filter to validate complete CSV and XLSX downloads.
+  // Reload to validate that CSV and XLSX exports follow the default age filter.
   await page.reload({ waitUntil: "networkidle" })
   await page.getByRole("button", { name: "Exporter", exact: true }).click()
-  await page.getByText("Export : tous les candidats", { exact: true }).waitFor()
+  await page.getByText("Export : âge conforme au référentiel", { exact: true }).waitFor()
   await page.keyboard.press("Escape")
   await page.getByRole("tab", { name: "Candidats", exact: true }).click()
   await row("\u00c9milie Diop").waitFor()
@@ -214,11 +217,12 @@ try {
   await page.getByRole("menuitem", { name: "Exporter en CSV", exact: true }).click()
   let csv = ""
   for await (const chunk of await (await csvDownload).createReadStream()) csv += chunk.toString()
-  assert.equal(csv.trim().split("\n").length, 55)
+  assert.equal(csv.trim().split("\n").length, 49)
   assert.ok(csv.includes("candidate45@example.org"))
   assert.ok(csv.includes("Tech,Quarante"))
   assert.ok(csv.includes("Startup,Quarante"))
-  assert.ok(csv.includes("Cyber,RegleManquante"))
+  assert.ok(!csv.includes("Cyber,RegleManquante"))
+  assert.ok(!csv.includes("Web,TrenteEtUn"))
   await page.getByRole("button", { name: "Exporter", exact: true }).click()
   const xlsxDownload = page.waitForEvent("download")
   await page.getByRole("menuitem", { name: "Exporter en Excel", exact: true }).click()
@@ -228,9 +232,9 @@ try {
   const chunks = []
   for await (const chunk of await xlsx.createReadStream()) chunks.push(chunk)
   const book = XLSX.read(Buffer.concat(chunks), { type: "buffer" })
-  assert.equal(XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]]).length, 54)
+  assert.equal(XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]]).length, 48)
   assert.equal(exports.length, 2)
-  assert.ok(exports.every((filters) => !filters.eligibility || filters.eligibility === "all"), "The default CSV and XLSX exports include all candidates")
+  assert.ok(exports.every((filters) => filters.eligibility === "eligible"), "Default CSV and XLSX exports include all age-compliant candidates across every page")
   await panel.getByRole("combobox", { name: "Éligibilité par âge", exact: true }).click()
   await page.getByRole("option", { name: "À vérifier", exact: true }).click()
   await row("Date Manquante").waitFor()
@@ -270,13 +274,15 @@ try {
   await page.getByRole("button", { name: "Actualiser", exact: true }).click()
   await row("Date Manquante").waitFor()
   campaignOpen = false
-  const unscopedSummary = page.waitForResponse((response) => {
+  const currentEditionSummary = page.waitForResponse((response) => {
     const url = new URL(response.url())
-    return url.pathname.endsWith("/candidatures/dashboard") && !url.searchParams.has("campaign") && response.ok()
+    return url.pathname.endsWith("/candidatures/dashboard") && url.searchParams.get("campaign") === "edition" && response.ok()
   })
   await page.getByRole("button", { name: "Actualiser", exact: true }).click()
-  await page.getByText("Toutes les campagnes", { exact: true }).waitFor()
-  await unscopedSummary
+  await page.getByText("Édition en cours", { exact: true }).waitFor()
+  await currentEditionSummary
+  await row("Date Manquante").waitFor()
+  assert.equal(await row("Ancien Diop").count(), 0, "Keep the current edition scoped after registrations close")
   assert.deepEqual(errors, [])
   console.log("PASS: candidats pagines, recherche serveur, remise a zero de page, details a la demande, exports CSV/XLSX complets et reprise apres erreur")
   await context.close()

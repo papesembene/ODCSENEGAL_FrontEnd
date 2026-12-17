@@ -1,5 +1,7 @@
 "use client"
 
+
+import useStartupText from "@/app/startups/use-startup-text"
 import { AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import useEventsPage from "./hooks/use-events-page"
@@ -14,6 +16,8 @@ import {
 } from "./events-page-sections"
 
 export default function EvenementsPage() {
+  const text = useStartupText()
+
   const eventsPage = useEventsPage()
 
   return (
@@ -24,7 +28,7 @@ export default function EvenementsPage() {
         <div className="mt-8 rounded-md border border-red-200 bg-red-50 p-4 text-red-700">
           <div className="flex items-start gap-2">
             <AlertCircle className="mt-0.5 h-4 w-4" />
-            <p>{eventsPage.error}</p>
+            <p>{text(eventsPage.error)}</p>
           </div>
         </div>
       ) : null}

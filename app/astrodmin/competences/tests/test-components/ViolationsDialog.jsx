@@ -1,3 +1,7 @@
+"use client"
+
+import { useLocale } from "next-intl"
+import useAdminText from "@/components/i18n/use-admin-text"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -107,6 +111,10 @@ export function ViolationsDialog({
   onOpenChange,
   selectedResultViolations,
 }) {
+  const locale = useLocale()
+
+  const adminText = useAdminText()
+
   if (!selectedResultViolations) return null
 
   const { result, violations } = selectedResultViolations
@@ -117,9 +125,9 @@ export function ViolationsDialog({
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            Infractions détectées - {result?.candidate?.name || result?.candidateName}
+            {adminText("Infractions détectées -")}{" "}{result?.candidate?.name || result?.candidateName}
           </DialogTitle>
-          <DialogDescription>Historique des violations détectées pendant le test</DialogDescription>
+          <DialogDescription>{adminText("Historique des violations détectées pendant le test")}</DialogDescription>
         </DialogHeader>
 
         {violations && (
@@ -127,7 +135,7 @@ export function ViolationsDialog({
             {/* Résumé des infractions */}
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Résumé des infractions</CardTitle>
+                <CardTitle className="text-lg">{adminText("Résumé des infractions")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -135,25 +143,25 @@ export function ViolationsDialog({
                     <div className="text-2xl font-bold text-red-600">
                       {totalViolations}
                     </div>
-                    <div className="text-xs text-muted-foreground mt-1">Total</div>
+                    <div className="text-xs text-muted-foreground mt-1">{adminText("Total")}</div>
                   </div>
                   <div className="text-center p-3 bg-orange-50 dark:bg-orange-900/10 rounded-lg">
                     <div className="text-2xl font-bold text-orange-600">
                       {counters.tab_switch}
                     </div>
-                    <div className="text-xs text-muted-foreground mt-1">Changements onglet</div>
+                    <div className="text-xs text-muted-foreground mt-1">{adminText("Changements onglet")}</div>
                   </div>
                   <div className="text-center p-3 bg-yellow-50 dark:bg-yellow-900/10 rounded-lg">
                     <div className="text-2xl font-bold text-yellow-600">
                       {counters.copy}
                     </div>
-                    <div className="text-xs text-muted-foreground mt-1">Tentatives copie</div>
+                    <div className="text-xs text-muted-foreground mt-1">{adminText("Tentatives copie")}</div>
                   </div>
                   <div className="text-center p-3 bg-purple-50 dark:bg-purple-900/10 rounded-lg">
                     <div className="text-2xl font-bold text-purple-600">
                       {otherCount}
                     </div>
-                    <div className="text-xs text-muted-foreground mt-1">Autres</div>
+                    <div className="text-xs text-muted-foreground mt-1">{adminText("Autres")}</div>
                   </div>
                 </div>
               </CardContent>
@@ -162,7 +170,7 @@ export function ViolationsDialog({
             {/* Statistiques détaillées */}
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Statistiques par type</CardTitle>
+                <CardTitle className="text-lg">{adminText("Statistiques par type")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
@@ -183,7 +191,7 @@ export function ViolationsDialog({
                       <div key={stat.key} className="flex items-center justify-between p-2 border rounded">
                         <div className="flex items-center space-x-2">
                           <StatIcon className={`h-5 w-5 ${statConfig?.color || "text-gray-600"}`} />
-                          <span className="font-medium">{stat.label}</span>
+                          <span className="font-medium">{adminText(stat.label)}</span>
                         </div>
                         <Badge variant="outline" className={statConfig?.color}>
                           {counters[stat.key] || 0}
@@ -199,8 +207,7 @@ export function ViolationsDialog({
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg">
-                  Historique chronologique ({violations.violations?.length || 0} événements)
-                </CardTitle>
+                  {adminText("Historique chronologique (")}{violations.violations?.length || 0} {adminText("événements)")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2 max-h-96 overflow-y-auto">
@@ -214,7 +221,7 @@ export function ViolationsDialog({
                       }
                       const TypeIcon = typeInfo.icon
 
-                      const timestamp = violation.timestamp ? new Date(violation.timestamp).toLocaleString("fr-FR") : "N/A"
+                      const timestamp = violation.timestamp ? new Date(violation.timestamp).toLocaleString(locale === "en" ? "en-GB" : "fr-FR") : "N/A"
                       const elapsedTime = violation.elapsedTime
                         ? `${Math.floor(violation.elapsedTime / 60000)}:${String(Math.floor((violation.elapsedTime % 60000) / 1000)).padStart(2, "0")}`
                         : "N/A"
@@ -224,14 +231,14 @@ export function ViolationsDialog({
                           <TypeIcon className="h-6 w-6 shrink-0 text-gray-700 dark:text-gray-200" />
                           <div className="flex-1">
                             <div className="flex items-center space-x-2 mb-1">
-                              <Badge className={typeInfo.badgeClassName}>{typeInfo.label}</Badge>
+                              <Badge className={typeInfo.badgeClassName}>{adminText(typeInfo.label)}</Badge>
                               <span className="text-xs text-muted-foreground">{timestamp}</span>
                             </div>
-                            <p className="text-sm text-muted-foreground">{violation.message || "Aucun message"}</p>
+                            <p className="text-sm text-muted-foreground">{violation.message || adminText("Aucun message")}</p>
                             <div className="flex items-center space-x-4 mt-1 text-xs">
                               <span className="inline-flex items-center gap-1">
                                 <Clock3 className="h-3.5 w-3.5" />
-                                Temps écoulé: <strong>{elapsedTime}</strong>
+                                {adminText("Temps écoulé:")}{" "}<strong>{elapsedTime}</strong>
                               </span>
                             </div>
                           </div>
@@ -239,7 +246,7 @@ export function ViolationsDialog({
                       )
                     })
                   ) : (
-                    <div className="text-center text-muted-foreground py-8">Aucune violation enregistrée</div>
+                    <div className="text-center text-muted-foreground py-8">{adminText("Aucune violation enregistrée")}</div>
                   )}
                 </div>
               </CardContent>
@@ -249,8 +256,7 @@ export function ViolationsDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Fermer
-          </Button>
+            {adminText("Fermer")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

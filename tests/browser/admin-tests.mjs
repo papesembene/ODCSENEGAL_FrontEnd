@@ -1,7 +1,7 @@
 // Isolated browser checks: no real email, candidate or backend is contacted.
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 import trainingDefaults from "../../data/training-defaults.js"
 import { DEFAULT_TRAINING_SITES } from "../../lib/training-eligibility.js"
 
@@ -21,6 +21,7 @@ try {
   browser = await chromium.launch({ headless: true,
     ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) })
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+  await setFrenchLocale(context, baseUrl)
   await context.addInitScript((user) => {
     localStorage.setItem("admin_token", "mock-browser-token")
     localStorage.setItem("admin_type", user.admin_type)
@@ -127,11 +128,11 @@ try {
   await first.getByTitle("Voir les réponses détaillées").click()
   await page.getByRole("dialog").getByText("Réponses aux questions", { exact: true }).waitFor()
   assert.deepEqual(detailRequests, [results[0].id])
-  await page.getByRole("dialog").getByRole("button", { name: "Fermer", exact: true }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Fermer", exact: true }).first().click()
   await second.getByTitle("Voir les infractions").click()
   await page.getByRole("dialog").getByText("Résumé des infractions", { exact: true }).waitFor()
   assert.equal(violationReads, 1)
-  await page.getByRole("dialog").getByRole("button", { name: "Fermer", exact: true }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Fermer", exact: true }).first().click()
   await first.getByRole("checkbox").click()
   await page.getByRole("button", { name: "Notifier la sélection (1)", exact: true }).click()
   const dialog = page.getByRole("dialog")
@@ -147,7 +148,7 @@ try {
   assert.equal(await dialog.getByRole("button", { name: "Envoyer", exact: true }).isDisabled(), true)
   assert.equal(emails.length, 2)
   assert.deepEqual(emails[1], { resultIds: [results[0].id], emailType: "results_notification", customMessage: "" })
-  await dialog.getByRole("button", { name: "Fermer", exact: true }).click()
+  await dialog.getByRole("button", { name: "Fermer", exact: true }).first().click()
   await panel.getByRole("button", { name: "Suivant", exact: true }).click()
   await row("Candidat 21").waitFor()
   assert.equal(await row("Candidat 1").count(), 0)

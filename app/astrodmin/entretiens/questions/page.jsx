@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useMemo, useState } from "react"
 import { RefreshCw } from "lucide-react"
 
@@ -27,6 +29,8 @@ function getSlotRoles(slot, adminId) {
 }
 
 export default function AdminInterviewQuestionsPage() {
+  const adminText = useAdminText()
+
   const interviews = useCompetencesInterviews()
   const [currentAdmin, setCurrentAdmin] = useState({ id: "", scope: "" })
 
@@ -72,17 +76,15 @@ export default function AdminInterviewQuestionsPage() {
   return (
     <div className="space-y-6 p-4 pt-4 sm:p-6 sm:pt-6 md:p-8">
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Questions d&apos;entretien</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{adminText("Questions d&apos;entretien")}</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          Préparez les questions et les réponses attendues par référentiel. Les filtreurs les verront ensuite dans leur tableau d&apos;entretien.
-        </p>
+          {adminText("Préparez les questions et les réponses attendues par référentiel. Les filtreurs les verront ensuite dans leur tableau d&apos;entretien.")}</p>
       </div>
 
       {visibleCampaigns.length === 0 ? (
         <Card>
           <CardContent className="p-6 text-sm text-muted-foreground">
-            Aucune campagne disponible pour la gestion des questions. Cette page est réservée aux validateurs affectés à au moins un créneau.
-          </CardContent>
+            {adminText("Aucune campagne disponible pour la gestion des questions. Cette page est réservée aux validateurs affectés à au moins un créneau.")}</CardContent>
         </Card>
       ) : (
         <CompetencesInterviewFilterQuestionsEditor

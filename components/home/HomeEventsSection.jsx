@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePublicText from "@/components/i18n/use-public-text"
 import { useState } from "react"
 import Image from "next/image"
 import Link from "@/components/ui/interactive-link"
@@ -14,6 +16,8 @@ import { ArrowRight, Calendar, Clock, MapPin, Check } from "lucide-react"
 import { EventDetails } from "@/app/startups/evenements/eventComponents/EventDetailsDialog"
 
 export default function HomeEventsSection({ upcomingEvents }) {
+  const text = usePublicText()
+
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [showRegistration, setShowRegistration] = useState(false)
   const [formData, setFormData] = useState({
@@ -113,7 +117,7 @@ export default function HomeEventsSection({ upcomingEvents }) {
                 </div>
               </div>
               <CardHeader>
-                <CardTitle>{event.title}</CardTitle>
+                <CardTitle>{text(event.title)}</CardTitle>
                 <CardDescription className="flex flex-col space-y-1">
                   <div className="flex items-center space-x-2">
                     <Calendar className="h-4 w-4 text-gray-500" />
@@ -138,7 +142,7 @@ export default function HomeEventsSection({ upcomingEvents }) {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-600 dark:text-gray-300 line-clamp-3">{event.description}</p>
+                <p className="text-gray-600 dark:text-gray-300 line-clamp-3">{text(event.description)}</p>
               </CardContent>
               <CardFooter className="flex justify-between">
                 <Button variant="outline" onClick={() => setSelectedEvent(event)}>

@@ -37,6 +37,7 @@ export const EMPTY_PORTAL_CONTENT_FORM = {
   status: "draft",
   startsAt: "",
   endsAt: "",
+  translations: {},
 }
 
 export function formatPortalContentDate(value) {
@@ -73,5 +74,6 @@ export function normalizePortalContentForm(content) {
     status: content.status || "draft",
     startsAt: content.startsAt ? content.startsAt.slice(0, 16) : "",
     endsAt: content.endsAt ? content.endsAt.slice(0, 16) : "",
+    translations: structuredClone(content.translations || {}),
   }
 }

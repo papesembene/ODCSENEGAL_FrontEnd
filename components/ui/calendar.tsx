@@ -3,6 +3,9 @@
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { DayPicker } from "react-day-picker"
+import { useLocale } from "next-intl"
+import useSiteText from "@/components/i18n/use-site-text"
+import { fr, enGB } from "date-fns/locale"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
@@ -15,6 +18,8 @@ function Calendar({
   showOutsideDays = true,
   ...props
 }: CalendarProps) {
+  const locale = useLocale()
+  const text = useSiteText()
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
@@ -58,6 +63,16 @@ function Calendar({
         IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
       }}
       {...props}
+      locale={locale === "en" ? enGB : fr}
+      labels={{
+        labelMonthDropdown: () => text("Mois"),
+        labelYearDropdown: () => text("Année"),
+        labelPrevious: () => text("Mois précédent"),
+        labelNext: () => text("Mois suivant"),
+        labelWeekNumber: (number) => `${text("Semaine")} ${number}`,
+        labelWeekday: (day) => day.toLocaleDateString(locale === "en" ? "en-GB" : "fr-FR", { weekday: "long" }),
+        ...props.labels,
+      }}
     />
   )
 }

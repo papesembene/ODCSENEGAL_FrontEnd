@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -30,6 +32,8 @@ import { toast } from "sonner"
 import { getAdminAuthHeaders } from "@/app/utils/admin-auth"
 
 export default function EventsManagementPage() {
+  const adminText = useAdminText()
+
   const router = useRouter()
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -80,7 +84,7 @@ export default function EventsManagementPage() {
       }
     } catch (error) {
       console.error("Erreur lors du chargement des événements:", error)
-      toast.error("Erreur lors du chargement des événements")
+      toast.error(adminText("Erreur lors du chargement des événements"))
     } finally {
       setLoading(false)
       setRefreshing(false)
@@ -104,7 +108,7 @@ export default function EventsManagementPage() {
   const handleSubmit = async () => {
     // Validation
     if (!formData.title || !formData.date || !formData.time) {
-      toast.error("Veuillez remplir tous les champs obligatoires")
+      toast.error(adminText("Veuillez remplir tous les champs obligatoires"))
       return
     }
 
@@ -123,13 +127,13 @@ export default function EventsManagementPage() {
       const result = await response.json()
       
       if (result.success) {
-        toast.success(editingEvent ? "Événement modifié avec succès" : "Événement créé avec succès")
+        toast.success((editingEvent ? adminText("Événement modifié avec succès") : adminText("Événement créé avec succès")))
         setShowDialog(false)
         resetForm()
         fetchEvents()
       }
     } catch (error) {
-      toast.error("Erreur lors de l'enregistrement de l'événement")
+      toast.error(adminText("Erreur lors de l'enregistrement de l'événement"))
     }
   }
 
@@ -160,11 +164,11 @@ export default function EventsManagementPage() {
       const result = await response.json()
       
       if (result.success) {
-        toast.success("Événement supprimé avec succès")
+        toast.success(adminText("Événement supprimé avec succès"))
         fetchEvents()
       }
     } catch (error) {
-      toast.error("Erreur lors de la suppression de l'événement")
+      toast.error(adminText("Erreur lors de la suppression de l'événement"))
     }
   }
 
@@ -182,11 +186,11 @@ export default function EventsManagementPage() {
 
   const getStatusBadge = (status) => {
     if (status === "upcoming") {
-      return <Badge className="bg-green-100 text-green-800">À venir</Badge>
+      return <Badge className="bg-green-100 text-green-800">{adminText("À venir")}</Badge>
     } else if (status === "completed") {
-      return <Badge className="bg-gray-100 text-gray-800">Terminé</Badge>
+      return <Badge className="bg-gray-100 text-gray-800">{adminText("Terminé")}</Badge>
     }
-    return <Badge>En cours</Badge>
+    return <Badge>{adminText("En cours")}</Badge>
   }
 
   const filteredEvents = eventsData.filter(event => {
@@ -219,23 +223,20 @@ export default function EventsManagementPage() {
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Gestion des Événements</h1>
+          <h1 className="text-3xl font-bold">{adminText("Gestion des Événements")}</h1>
           <p className="text-muted-foreground mt-1">
-            Créez et gérez les événements de l'Orange Digital Center
-          </p>
+            {adminText("Créez et gérez les événements de l'Orange Digital Center")}</p>
         </div>
         <div className="flex space-x-2">
           <Button variant="outline" onClick={fetchEvents} disabled={refreshing}>
             <RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-            Actualiser
-          </Button>
+            {adminText("Actualiser")}</Button>
           <Button onClick={() => {
             resetForm()
             setShowDialog(true)
           }}>
             <Plus className="mr-2 h-4 w-4" />
-            Créer un événement
-          </Button>
+            {adminText("Créer un événement")}</Button>
         </div>
       </div>
 
@@ -243,7 +244,7 @@ export default function EventsManagementPage() {
       <div className="grid gap-4 md:grid-cols-4 mb-8">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Événements</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("Total Événements")}</CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -253,7 +254,7 @@ export default function EventsManagementPage() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">À venir</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("À venir")}</CardTitle>
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -263,7 +264,7 @@ export default function EventsManagementPage() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Terminés</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("Terminés")}</CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -273,7 +274,7 @@ export default function EventsManagementPage() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Participants</CardTitle>
+            <CardTitle className="text-sm font-medium">{adminText("Participants")}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -286,12 +287,12 @@ export default function EventsManagementPage() {
       <Card>
         <CardHeader>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <CardTitle>Liste des événements</CardTitle>
+            <CardTitle>{adminText("Liste des événements")}</CardTitle>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
               <div className="relative">
                 <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Rechercher..."
+                  placeholder={adminText("Rechercher...")}
                   className="pl-8 w-full sm:w-64"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -299,26 +300,26 @@ export default function EventsManagementPage() {
               </div>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
                 <SelectTrigger className="w-full sm:w-[140px]">
-                  <SelectValue placeholder="Catégorie" />
+                  <SelectValue placeholder={adminText("Catégorie")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Toutes</SelectItem>
-                  <SelectItem value="Workshop">Workshop</SelectItem>
-                  <SelectItem value="Masterclass">Masterclass</SelectItem>
-                  <SelectItem value="Conférence">Conférence</SelectItem>
-                  <SelectItem value="Pitch">Pitch</SelectItem>
-                  <SelectItem value="Networking">Networking</SelectItem>
-                  <SelectItem value="Hackathon">Hackathon</SelectItem>
+                  <SelectItem value="all">{adminText("Toutes")}</SelectItem>
+                  <SelectItem value="Workshop">{adminText("Workshop")}</SelectItem>
+                  <SelectItem value="Masterclass">{adminText("Masterclass")}</SelectItem>
+                  <SelectItem value="Conférence">{adminText("Conférence")}</SelectItem>
+                  <SelectItem value="Pitch">{adminText("Pitch")}</SelectItem>
+                  <SelectItem value="Networking">{adminText("Networking")}</SelectItem>
+                  <SelectItem value="Hackathon">{adminText("Hackathon")}</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-full sm:w-[140px]">
-                  <SelectValue placeholder="Statut" />
+                  <SelectValue placeholder={adminText("Statut")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tous</SelectItem>
-                  <SelectItem value="upcoming">À venir</SelectItem>
-                  <SelectItem value="completed">Terminé</SelectItem>
+                  <SelectItem value="all">{adminText("Tous")}</SelectItem>
+                  <SelectItem value="upcoming">{adminText("À venir")}</SelectItem>
+                  <SelectItem value="completed">{adminText("Terminé")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -329,13 +330,13 @@ export default function EventsManagementPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Événement</TableHead>
-                  <TableHead>Catégorie</TableHead>
-                  <TableHead>Date & Heure</TableHead>
-                  <TableHead>Lieu</TableHead>
-                  <TableHead>Participants</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{adminText("Événement")}</TableHead>
+                  <TableHead>{adminText("Catégorie")}</TableHead>
+                  <TableHead>{adminText("Date & Heure")}</TableHead>
+                  <TableHead>{adminText("Lieu")}</TableHead>
+                  <TableHead>{adminText("Participants")}</TableHead>
+                  <TableHead>{adminText("Statut")}</TableHead>
+                  <TableHead className="text-right">{adminText("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -343,13 +344,13 @@ export default function EventsManagementPage() {
                   <TableRow>
                     <TableCell colSpan={7} className="text-center py-8">
                       <Calendar className="h-12 w-12 mx-auto text-muted-foreground mb-2" />
-                      <p className="text-muted-foreground">Aucun événement trouvé</p>
+                      <p className="text-muted-foreground">{adminText("Aucun événement trouvé")}</p>
                     </TableCell>
                   </TableRow>
                 ) : (
                   filteredEvents.map((event) => (
                     <TableRow key={event.id}>
-                      <TableCell className="font-medium">{event.title}</TableCell>
+                      <TableCell className="font-medium">{adminText(event.title)}</TableCell>
                       <TableCell>
                         <Badge className={getCategoryColor(event.category)}>
                           {event.category}
@@ -411,27 +412,26 @@ export default function EventsManagementPage() {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {editingEvent ? "Modifier l'événement" : "Créer un nouvel événement"}
+              {(editingEvent ? adminText("Modifier l'événement") : adminText("Créer un nouvel événement"))}
             </DialogTitle>
             <DialogDescription>
-              Remplissez les informations de l'événement
-            </DialogDescription>
+              {adminText("Remplissez les informations de l'événement")}</DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="title">Titre de l'événement *</Label>
+              <Label htmlFor="title">{adminText("Titre de l'événement *")}</Label>
               <Input
                 id="title"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="Ex: Workshop Design Thinking"
+                placeholder={adminText("Ex: Workshop Design Thinking")}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="date">Date *</Label>
+                <Label htmlFor="date">{adminText("Date *")}</Label>
                 <Input
                   id="date"
                   type="date"
@@ -441,7 +441,7 @@ export default function EventsManagementPage() {
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="time">Heure *</Label>
+                <Label htmlFor="time">{adminText("Heure *")}</Label>
                 <Input
                   id="time"
                   type="time"
@@ -452,18 +452,18 @@ export default function EventsManagementPage() {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="location">Lieu *</Label>
+              <Label htmlFor="location">{adminText("Lieu *")}</Label>
               <Input
                 id="location"
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                placeholder="Orange Digital Center Dakar"
+                placeholder={adminText("Orange Digital Center Dakar")}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="category">Catégorie *</Label>
+                <Label htmlFor="category">{adminText("Catégorie *")}</Label>
                 <Select 
                   value={formData.category} 
                   onValueChange={(value) => setFormData({ ...formData, category: value })}
@@ -472,18 +472,18 @@ export default function EventsManagementPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Workshop">Workshop</SelectItem>
-                    <SelectItem value="Masterclass">Masterclass</SelectItem>
-                    <SelectItem value="Conférence">Conférence</SelectItem>
-                    <SelectItem value="Pitch">Pitch</SelectItem>
-                    <SelectItem value="Networking">Networking</SelectItem>
-                    <SelectItem value="Hackathon">Hackathon</SelectItem>
+                    <SelectItem value="Workshop">{adminText("Workshop")}</SelectItem>
+                    <SelectItem value="Masterclass">{adminText("Masterclass")}</SelectItem>
+                    <SelectItem value="Conférence">{adminText("Conférence")}</SelectItem>
+                    <SelectItem value="Pitch">{adminText("Pitch")}</SelectItem>
+                    <SelectItem value="Networking">{adminText("Networking")}</SelectItem>
+                    <SelectItem value="Hackathon">{adminText("Hackathon")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="maxParticipants">Nombre de participants max *</Label>
+                <Label htmlFor="maxParticipants">{adminText("Nombre de participants max *")}</Label>
                 <Input
                   id="maxParticipants"
                   type="number"
@@ -494,22 +494,22 @@ export default function EventsManagementPage() {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="image">URL de l'image (optionnel)</Label>
+              <Label htmlFor="image">{adminText("URL de l'image (optionnel)")}</Label>
               <Input
                 id="image"
                 value={formData.image}
                 onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                placeholder="https://example.com/image.jpg"
+                placeholder={adminText("https://example.com/image.jpg")}
               />
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="description">Description *</Label>
+              <Label htmlFor="description">{adminText("Description *")}</Label>
               <Textarea
                 id="description"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Description de l'événement..."
+                placeholder={adminText("Description de l'événement...")}
                 rows={4}
               />
             </div>
@@ -517,8 +517,7 @@ export default function EventsManagementPage() {
             <Alert>
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
-                Les informations de l'événement seront visibles par tous les utilisateurs de la plateforme.
-              </AlertDescription>
+                {adminText("Les informations de l'événement seront visibles par tous les utilisateurs de la plateforme.")}</AlertDescription>
             </Alert>
           </div>
 
@@ -527,10 +526,9 @@ export default function EventsManagementPage() {
               setShowDialog(false)
               resetForm()
             }}>
-              Annuler
-            </Button>
+              {adminText("Annuler")}</Button>
             <Button onClick={handleSubmit}>
-              {editingEvent ? "Enregistrer les modifications" : "Créer l'événement"}
+              {(editingEvent ? adminText("Enregistrer les modifications") : adminText("Créer l'événement"))}
             </Button>
           </DialogFooter>
         </DialogContent>

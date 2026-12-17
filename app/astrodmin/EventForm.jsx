@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
@@ -23,6 +25,8 @@ import {
 import { toast } from '@/components/ui/use-toast'
 
 export default function EventForm({ onSuccess }) {
+  const adminText = useAdminText()
+
   const [date, setDate] = useState(new Date())
   const [loading, setLoading] = useState(false)
   const { register, handleSubmit, reset } = useForm()
@@ -78,13 +82,13 @@ export default function EventForm({ onSuccess }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-4">
       <div>
-        <label className="block text-sm font-medium mb-1">Titre *</label>
+        <label className="block text-sm font-medium mb-1">{adminText("Titre *")}</label>
         <Input {...register('title', { required: true })} />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1">Date *</label>
+          <label className="block text-sm font-medium mb-1">{adminText("Date *")}</label>
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -92,7 +96,7 @@ export default function EventForm({ onSuccess }) {
                 className="w-full justify-start text-left font-normal"
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
-                {date ? format(date, 'PPP') : <span>Choisir une date</span>}
+                {date ? format(date, 'PPP') : <span>{adminText("Choisir une date")}</span>}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0">
@@ -107,27 +111,27 @@ export default function EventForm({ onSuccess }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Heure</label>
+          <label className="block text-sm font-medium mb-1">{adminText("Heure")}</label>
           <Input type="time" {...register('time')} defaultValue="14:00" />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Lieu</label>
+        <label className="block text-sm font-medium mb-1">{adminText("Lieu")}</label>
         <Input {...register('location')} defaultValue="Orange Digital Center, Dakar" />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1">Catégorie *</label>
+          <label className="block text-sm font-medium mb-1">{adminText("Catégorie *")}</label>
           <Select {...register('category', { required: true })} defaultValue="workshop">
             <SelectTrigger>
-              <SelectValue placeholder="Sélectionnez une catégorie" />
+              <SelectValue placeholder={adminText("Sélectionnez une catégorie")} />
             </SelectTrigger>
             <SelectContent>
               {categories.map((cat) => (
                 <SelectItem key={cat.value} value={cat.value}>
-                  {cat.label}
+                  {adminText(cat.label)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -135,23 +139,23 @@ export default function EventForm({ onSuccess }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Participants estimés</label>
+          <label className="block text-sm font-medium mb-1">{adminText("Participants estimés")}</label>
           <Input type="number" {...register('attendees')} defaultValue="20" />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Image (URL)</label>
+        <label className="block text-sm font-medium mb-1">{adminText("Image (URL)")}</label>
         <Input {...register('image')} defaultValue="/images/event-default.jpg" />
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Description *</label>
+        <label className="block text-sm font-medium mb-1">{adminText("Description *")}</label>
         <Textarea {...register('description', { required: true })} rows={4} />
       </div>
 
       <Button type="submit" className="mt-4" disabled={loading}>
-        {loading ? "En cours..." : "Créer l'événement"}
+        {(loading ? adminText("En cours...") : adminText("Créer l'événement"))}
       </Button>
     </form>
   )

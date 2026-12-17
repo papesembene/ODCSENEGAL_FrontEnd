@@ -1,5 +1,7 @@
 "use client"
 
+
+import usePlatformText from "@/components/i18n/use-platform-text"
 import { useState } from "react"
 import Link from "@/components/ui/interactive-link"
 import Image from "next/image"
@@ -92,6 +94,8 @@ type OffreEmploiDetailPageProps = {
 }
 
 export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDetailPageProps) {
+  const text = usePlatformText()
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
 
@@ -129,7 +133,7 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
   // Formater la date
   const formatDate = (dateString: string) => {
     const options: Intl.DateTimeFormatOptions = { year: "numeric", month: "long", day: "numeric" }
-    return new Date(dateString).toLocaleDateString("fr-FR", options)
+    return new Date(dateString).toLocaleDateString(text.dateLocale, options)
   }
 
   // Calculer le temps restant
@@ -156,8 +160,7 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
           >
             <Link href="/emplois" className="flex items-center">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Retour aux offres
-            </Link>
+              {text("Retour aux offres")}</Link>
           </Button>
         </div>
 
@@ -176,10 +179,10 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
                   />
                 </div>
                 <div>
-                  <h1 className="mb-2 text-3xl font-bold">{offreEmploi.titre}</h1>
+                  <h1 className="mb-2 text-3xl font-bold">{text(offreEmploi.titre)}</h1>
                   <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
                     <Building className="h-4 w-4" />
-                    <span>{offreEmploi.entreprise}</span>
+                    <span>{text(offreEmploi.entreprise)}</span>
                   </div>
                 </div>
               </div>
@@ -187,35 +190,35 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
               <div className="mb-6 flex flex-wrap gap-4">
                 <div className="flex items-center rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                   <MapPin className="mr-1 h-4 w-4 text-orange-500" />
-                  {offreEmploi.lieu}
+                  {text(offreEmploi.lieu)}
                 </div>
                 <div className="flex items-center rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                   <Briefcase className="mr-1 h-4 w-4 text-orange-500" />
-                  {offreEmploi.type}
+                  {text(offreEmploi.type)}
                 </div>
                 <div className="flex items-center rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                   <Calendar className="mr-1 h-4 w-4 text-orange-500" />
-                  Publié le {formatDate(offreEmploi.datePublication)}
+                  {text("Publié le")}{" "}{text(formatDate(offreEmploi.datePublication))}
                 </div>
                 <div className="flex items-center rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                   <Clock className="mr-1 h-4 w-4 text-orange-500" />
-                  {getTimeRemaining(offreEmploi.dateLimite)}
+                  {text(getTimeRemaining(offreEmploi.dateLimite))}
                 </div>
               </div>
 
               <Tabs defaultValue="description" className="mb-8">
                 <TabsList className="mb-4">
-                  <TabsTrigger value="description">Description</TabsTrigger>
-                  <TabsTrigger value="entreprise">L&apos;entreprise</TabsTrigger>
-                  <TabsTrigger value="processus">Processus</TabsTrigger>
+                  <TabsTrigger value="description">{text("Description")}</TabsTrigger>
+                  <TabsTrigger value="entreprise">{text("L&apos;entreprise")}</TabsTrigger>
+                  <TabsTrigger value="processus">{text("Processus")}</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="description" className="space-y-6">
                   <div>
-                    <h2 className="mb-3 text-xl font-semibold">Description du poste</h2>
-                    <p className="mb-4 text-gray-700 dark:text-gray-300">{offreEmploi.description}</p>
+                    <h2 className="mb-3 text-xl font-semibold">{text("Description du poste")}</h2>
+                    <p className="mb-4 text-gray-700 dark:text-gray-300">{text(offreEmploi.description)}</p>
 
-                    <h3 className="mb-2 text-lg font-medium">Compétences requises</h3>
+                    <h3 className="mb-2 text-lg font-medium">{text("Compétences requises")}</h3>
                     <div className="mb-4 flex flex-wrap gap-2">
                       {offreEmploi.competences.map((competence, i) => (
                         <Badge
@@ -223,37 +226,37 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
                           variant="outline"
                           className="border-orange-500/30 bg-orange-500/5 text-orange-700 dark:text-orange-400"
                         >
-                          {competence}
+                          {text(competence)}
                         </Badge>
                       ))}
                     </div>
 
-                    <h3 className="mb-2 text-lg font-medium">Responsabilités</h3>
+                    <h3 className="mb-2 text-lg font-medium">{text("Responsabilités")}</h3>
                     <ul className="mb-4 space-y-2">
                       {offreEmploi.responsabilites.map((item, i) => (
                         <li key={i} className="flex items-start">
                           <Check className="mr-2 h-5 w-5 text-orange-500 shrink-0 mt-0.5" />
-                          <span className="text-gray-700 dark:text-gray-300">{item}</span>
+                          <span className="text-gray-700 dark:text-gray-300">{text(item)}</span>
                         </li>
                       ))}
                     </ul>
 
-                    <h3 className="mb-2 text-lg font-medium">Profil recherché</h3>
+                    <h3 className="mb-2 text-lg font-medium">{text("Profil recherché")}</h3>
                     <ul className="mb-4 space-y-2">
                       {offreEmploi.profil.map((item, i) => (
                         <li key={i} className="flex items-start">
                           <Check className="mr-2 h-5 w-5 text-orange-500 shrink-0 mt-0.5" />
-                          <span className="text-gray-700 dark:text-gray-300">{item}</span>
+                          <span className="text-gray-700 dark:text-gray-300">{text(item)}</span>
                         </li>
                       ))}
                     </ul>
 
-                    <h3 className="mb-2 text-lg font-medium">Avantages</h3>
+                    <h3 className="mb-2 text-lg font-medium">{text("Avantages")}</h3>
                     <ul className="space-y-2">
                       {offreEmploi.avantages.map((item, i) => (
                         <li key={i} className="flex items-start">
                           <Check className="mr-2 h-5 w-5 text-orange-500 shrink-0 mt-0.5" />
-                          <span className="text-gray-700 dark:text-gray-300">{item}</span>
+                          <span className="text-gray-700 dark:text-gray-300">{text(item)}</span>
                         </li>
                       ))}
                     </ul>
@@ -262,36 +265,27 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
 
                 <TabsContent value="entreprise" className="space-y-4">
                   <div>
-                    <h2 className="mb-3 text-xl font-semibold">À propos de {offreEmploi.entreprise}</h2>
+                    <h2 className="mb-3 text-xl font-semibold">{text("À propos de")}{" "}{text(offreEmploi.entreprise)}</h2>
                     <p className="mb-4 text-gray-700 dark:text-gray-300">
-                      Orange Digital Center est un écosystème innovant dédié au développement des compétences numériques
-                      et à l'innovation. Notre mission est de former les jeunes aux technologies du numérique et de
-                      soutenir les startups dans leur développement.
-                    </p>
+                      {text("Orange Digital Center est un écosystème innovant dédié au développement des compétences numériques et à l'innovation. Notre mission est de former les jeunes aux technologies du numérique et de soutenir les startups dans leur développement.")}</p>
                     <p className="text-gray-700 dark:text-gray-300">
-                      Nous offrons un environnement de travail stimulant où la créativité, l'innovation et le
-                      développement personnel sont encouragés. Rejoindre notre équipe, c'est participer à la
-                      transformation numérique du Sénégal et de l'Afrique.
-                    </p>
+                      {text("Nous offrons un environnement de travail stimulant où la créativité, l'innovation et le développement personnel sont encouragés. Rejoindre notre équipe, c'est participer à la transformation numérique du Sénégal et de l'Afrique.")}</p>
                   </div>
 
                   <div className="mt-4">
                     <Button asChild variant="outline" className="gap-2">
                       <Link href="#" target="_blank" rel="noopener noreferrer">
                         <ExternalLink className="h-4 w-4" />
-                        Visiter le site web
-                      </Link>
+                        {text("Visiter le site web")}</Link>
                     </Button>
                   </div>
                 </TabsContent>
 
                 <TabsContent value="processus" className="space-y-4">
                   <div>
-                    <h2 className="mb-3 text-xl font-semibold">Processus de recrutement</h2>
+                    <h2 className="mb-3 text-xl font-semibold">{text("Processus de recrutement")}</h2>
                     <p className="mb-4 text-gray-700 dark:text-gray-300">
-                      Notre processus de recrutement est conçu pour évaluer à la fois vos compétences techniques et
-                      votre adéquation avec notre culture d'entreprise.
-                    </p>
+                      {text("Notre processus de recrutement est conçu pour évaluer à la fois vos compétences techniques et votre adéquation avec notre culture d'entreprise.")}</p>
 
                     <div className="space-y-4">
                       {offreEmploi.processRecrutement.map((etape, index) => (
@@ -300,7 +294,7 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
                             {index + 1}
                           </div>
                           <div className="flex-1">
-                            <p className="text-gray-700 dark:text-gray-300">{etape}</p>
+                            <p className="text-gray-700 dark:text-gray-300">{text(etape)}</p>
                           </div>
                         </div>
                       ))}
@@ -320,18 +314,17 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
             >
               <Card className="mb-6">
                 <CardContent className="p-6">
-                  <h3 className="mb-4 text-xl font-semibold">Postuler</h3>
+                  <h3 className="mb-4 text-xl font-semibold">{text("Postuler")}</h3>
 
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button className="w-full bg-orange-500 hover:bg-orange-600">Postuler maintenant</Button>
+                      <Button className="w-full bg-orange-500 hover:bg-orange-600">{text("Postuler maintenant")}</Button>
                     </DialogTrigger>
                     <DialogContent className="sm:max-w-[500px]">
                       <DialogHeader>
-                        <DialogTitle>Postuler pour: {offreEmploi.titre}</DialogTitle>
+                        <DialogTitle>{text("Postuler pour:")}{" "}{text(offreEmploi.titre)}</DialogTitle>
                         <DialogDescription>
-                          Remplissez le formulaire ci-dessous pour soumettre votre candidature.
-                        </DialogDescription>
+                          {text("Remplissez le formulaire ci-dessous pour soumettre votre candidature.")}</DialogDescription>
                       </DialogHeader>
 
                       <Form {...form}>
@@ -342,9 +335,9 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
                               name="nom"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel>Nom</FormLabel>
+                                  <FormLabel>{text("Nom")}</FormLabel>
                                   <FormControl>
-                                    <Input placeholder="Votre nom" {...field} />
+                                    <Input placeholder={text("Votre nom")} {...field} />
                                   </FormControl>
                                   <FormMessage />
                                 </FormItem>
@@ -355,9 +348,9 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
                               name="prenom"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel>Prénom</FormLabel>
+                                  <FormLabel>{text("Prénom")}</FormLabel>
                                   <FormControl>
-                                    <Input placeholder="Votre prénom" {...field} />
+                                    <Input placeholder={text("Votre prénom")} {...field} />
                                   </FormControl>
                                   <FormMessage />
                                 </FormItem>
@@ -384,9 +377,9 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
                             name="telephone"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Téléphone</FormLabel>
+                                <FormLabel>{text("Téléphone")}</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="+221 XX XXX XX XX" {...field} />
+                            <Input placeholder={text("Numéro international (+220, +221…)")} {...field} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -398,10 +391,10 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
                             name="message"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Message de motivation</FormLabel>
+                                <FormLabel>{text("Message de motivation")}</FormLabel>
                                 <FormControl>
                                   <Textarea
-                                    placeholder="Présentez-vous et expliquez pourquoi vous êtes intéressé par ce poste..."
+                                    placeholder={text("Présentez-vous et expliquez pourquoi vous êtes intéressé par ce poste...")}
                                     className="min-h-[100px]"
                                     {...field}
                                   />
@@ -434,18 +427,15 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
                               {isSubmitting ? (
                                 <span className="flex items-center gap-2">
                                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                                  Envoi en cours...
-                                </span>
+                                  {text("Envoi en cours...")}</span>
                               ) : isSuccess ? (
                                 <span className="flex items-center gap-2">
                                   <Check className="h-4 w-4" />
-                                  Candidature envoyée !
-                                </span>
+                                  {text("Candidature envoyée !")}</span>
                               ) : (
                                 <span className="flex items-center gap-2">
                                   <Send className="h-4 w-4" />
-                                  Envoyer ma candidature
-                                </span>
+                                  {text("Envoyer ma candidature")}</span>
                               )}
                             </Button>
                           </DialogFooter>
@@ -457,50 +447,48 @@ export default function OffreEmploiDetailPage({ params: _params }: OffreEmploiDe
                   <div className="mt-4 flex items-center justify-between">
                     <Button variant="outline" size="sm" className="gap-2">
                       <FileText className="h-4 w-4" />
-                      Télécharger PDF
-                    </Button>
+                      {text("Télécharger PDF")}</Button>
                     <Button variant="outline" size="sm" className="gap-2">
                       <Share2 className="h-4 w-4" />
-                      Partager
-                    </Button>
+                      {text("Partager")}</Button>
                   </div>
                 </CardContent>
               </Card>
 
               <Card>
                 <CardContent className="p-6">
-                  <h3 className="mb-4 text-xl font-semibold">Informations</h3>
+                  <h3 className="mb-4 text-xl font-semibold">{text("Informations")}</h3>
 
                   <div className="space-y-4">
                     <div className="flex items-start gap-3">
                       <User className="h-5 w-5 text-orange-500 mt-0.5" />
                       <div>
-                        <p className="font-medium">Recruteur</p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">Service RH - Orange Digital Center</p>
+                        <p className="font-medium">{text("Recruteur")}</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">{text("Service RH - Orange Digital Center")}</p>
                       </div>
                     </div>
 
                     <div className="flex items-start gap-3">
                       <Calendar className="h-5 w-5 text-orange-500 mt-0.5" />
                       <div>
-                        <p className="font-medium">Date limite</p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">{formatDate(offreEmploi.dateLimite)}</p>
+                        <p className="font-medium">{text("Date limite")}</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">{text(formatDate(offreEmploi.dateLimite))}</p>
                       </div>
                     </div>
 
                     <div className="flex items-start gap-3">
                       <Briefcase className="h-5 w-5 text-orange-500 mt-0.5" />
                       <div>
-                        <p className="font-medium">Type de contrat</p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">{offreEmploi.type}</p>
+                        <p className="font-medium">{text("Type de contrat")}</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">{text(offreEmploi.type)}</p>
                       </div>
                     </div>
 
                     <div className="flex items-start gap-3">
                       <MapPin className="h-5 w-5 text-orange-500 mt-0.5" />
                       <div>
-                        <p className="font-medium">Lieu</p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">{offreEmploi.lieu}</p>
+                        <p className="font-medium">{text("Lieu")}</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">{text(offreEmploi.lieu)}</p>
                       </div>
                     </div>
                   </div>

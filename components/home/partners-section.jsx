@@ -1,3 +1,6 @@
+"use client"
+
+import usePublicText from "@/components/i18n/use-public-text"
 import Image from "next/image"
 import SectionHeading from "./section-heading"
 import styles from "./home-sections.module.css"
@@ -22,16 +25,18 @@ const PARTNERS = [
 ]
 
 export default function PartnersSection() {
+  const text = usePublicText()
+
   return (
     <section className={`${styles.section} ${styles.partnersSection}`} aria-labelledby="partners-title">
       <div className={`${styles.container} ${styles.partnersLayout}`}>
         <SectionHeading
           id="partners-title"
           eyebrow="Un écosystème engagé"
-          title="Bien entourés pour aller plus loin."
-          description="Ils nous accompagnent pour donner vie aux ambitions de toute une génération."
+          title={text("Bien entourés pour aller plus loin.")}
+          description={text("Ils nous accompagnent pour donner vie aux ambitions de toute une génération.")}
         />
-        <ul className={styles.partnerGrid} aria-label="Nos partenaires">
+        <ul className={styles.partnerGrid} aria-label={text("Nos partenaires")}>
           {PARTNERS.map(({ name, logo }) => (
             <li key={name} className={styles.partnerLogo} data-reveal="logo" data-motion-profile="partner">
               <Image src={logo} alt={name} width={150} height={72} sizes="(max-width: 480px) 100px, 150px" />

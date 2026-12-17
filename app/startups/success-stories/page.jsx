@@ -1,3 +1,6 @@
+"use client"
+
+import useStartupText from "@/app/startups/use-startup-text"
 import Link from "@/components/ui/interactive-link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -7,6 +10,8 @@ import { Badge } from "@/components/ui/badge"
 import { ArrowRight, ExternalLink, Quote } from "lucide-react"
 
 export default function SuccessStoriesPage() {
+  const text = useStartupText()
+
   const successStories = [
     {
       id: 1,
@@ -161,17 +166,16 @@ export default function SuccessStoriesPage() {
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="mx-auto max-w-3xl text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">Success Stories</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">{text("Success Stories")}</h1>
         <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">
-          Découvrez les parcours inspirants des startups accompagnées par Orange Startup Studio.
-        </p>
+          {text("Découvrez les parcours inspirants des startups accompagnées par Orange Startup Studio.")}</p>
       </div>
 
       <div className="mt-12">
         <Tabs defaultValue="Tous" className="w-full">
           <div className="mb-8 flex flex-col space-y-4">
             <div>
-              <h3 className="mb-2 text-sm font-medium">Filtrer par programme</h3>
+              <h3 className="mb-2 text-sm font-medium">{text("Filtrer par programme")}</h3>
               <TabsList className="h-auto flex-wrap">
                 {programs.map((program) => (
                   <TabsTrigger key={program} value={program} className="mb-2">
@@ -181,11 +185,11 @@ export default function SuccessStoriesPage() {
               </TabsList>
             </div>
             <div>
-              <h3 className="mb-2 text-sm font-medium">Filtrer par secteur</h3>
+              <h3 className="mb-2 text-sm font-medium">{text("Filtrer par secteur")}</h3>
               <TabsList className="h-auto flex-wrap">
                 {sectors.map((sector) => (
                   <TabsTrigger key={sector} value={sector} className="mb-2">
-                    {sector}
+                    {text(sector)}
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -197,7 +201,7 @@ export default function SuccessStoriesPage() {
               {successStories.map((story) => (
                 <Card key={story.id} className="overflow-hidden transition-all hover:shadow-lg">
                   <div className="relative h-48">
-                    <Image src={story.image || "/placeholder.svg"} alt={story.name} fill className="object-cover" />
+                    <Image src={story.image || "/placeholder.svg"} alt={text(story.name)} fill className="object-cover" />
                     <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t/srgb from-black/70 to-transparent p-4">
                       <div className="flex items-center space-x-2">
                         <div className="relative h-10 w-10 overflow-hidden rounded-full bg-white">
@@ -209,7 +213,7 @@ export default function SuccessStoriesPage() {
                           />
                         </div>
                         <div>
-                          <h3 className="font-bold text-white">{story.name}</h3>
+                          <h3 className="font-bold text-white">{text(story.name)}</h3>
                           <div className="flex items-center space-x-2">
                             <Badge className="bg-orange-500 text-white">{story.program}</Badge>
                             <span className="text-xs text-white">{story.year}</span>
@@ -230,22 +234,22 @@ export default function SuccessStoriesPage() {
                       </div>
                       <div>
                         <p className="font-medium">{story.founder}</p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">{story.founderRole}</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{text(story.founderRole)}</p>
                       </div>
                     </div>
 
-                    <p className="text-gray-600 dark:text-gray-300">{story.description}</p>
+                    <p className="text-gray-600 dark:text-gray-300">{text(story.description)}</p>
 
                     <div className="mt-4 rounded-lg bg-gray-50 p-4 dark:bg-gray-800">
                       <div className="flex items-start space-x-2">
                         <Quote className="h-5 w-5 shrink-0 text-orange-500" />
                         <p className="text-sm italic text-gray-600 dark:text-gray-300">
-                          {story.quote.length > 150 ? `${story.quote.substring(0, 150)}...` : story.quote}
+                          {text(story.quote).length > 150 ? `${text(story.quote).substring(0, 150)}...` : text(story.quote)}
                         </p>
                       </div>
                     </div>
 
-                    <h4 className="mt-4 font-semibold">Réalisations clés</h4>
+                    <h4 className="mt-4 font-semibold">{text("Réalisations clés")}</h4>
                     <ul className="mt-2 space-y-1">
                       {story.achievements.slice(0, 2).map((achievement, index) => (
                         <li
@@ -253,27 +257,25 @@ export default function SuccessStoriesPage() {
                           className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300"
                         >
                           <div className="h-1.5 w-1.5 rounded-full bg-orange-500"></div>
-                          <span>{achievement}</span>
+                          <span>{text(achievement)}</span>
                         </li>
                       ))}
                       {story.achievements.length > 2 && (
                         <li className="text-sm text-orange-500">
-                          + {story.achievements.length - 2} autres réalisations
-                        </li>
+                          + {story.achievements.length - 2} {text("autres réalisations")}</li>
                       )}
                     </ul>
 
                     <div className="mt-6 flex items-center justify-between">
                       <Button asChild variant="outline" size="sm">
                         <Link href={story.link}>
-                          Lire l'histoire complète <ArrowRight className="ml-2 h-4 w-4" />
+                          {text("Lire l'histoire complète")}<ArrowRight className="ml-2 h-4 w-4" />
                         </Link>
                       </Button>
                       <Button asChild variant="ghost" size="sm">
                         <Link href={story.website} target="_blank" rel="noopener noreferrer">
                           <ExternalLink className="mr-2 h-4 w-4" />
-                          Site web
-                        </Link>
+                          {text("Site web")}</Link>
                       </Button>
                     </div>
                   </CardContent>
@@ -318,16 +320,13 @@ export default function SuccessStoriesPage() {
         <div className="grid gap-8 md:grid-cols-2">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-              Devenez notre prochaine success story
-            </h2>
+              {text("Devenez notre prochaine success story")}</h2>
             <p className="mt-4 text-gray-600 dark:text-gray-300">
-              Vous avez un projet innovant et ambitieux ? Rejoignez Orange Startup Studio et bénéficiez d'un
-              accompagnement sur mesure pour développer votre startup.
-            </p>
+              {text("Vous avez un projet innovant et ambitieux ? Rejoignez Orange Startup Studio et bénéficiez d'un accompagnement sur mesure pour développer votre startup.")}</p>
             <div className="mt-8">
               <Button asChild>
                 <Link href="/candidatures/fermees">
-                  Postuler maintenant <ArrowRight className="ml-2 h-4 w-4" />
+                  {text("Postuler maintenant")}<ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
             </div>
@@ -335,7 +334,7 @@ export default function SuccessStoriesPage() {
           <div className="relative hidden h-64 overflow-hidden rounded-lg md:block">
             <Image
               src="/placeholder.svg?height=300&width=500"
-              alt="Devenez notre prochaine success story"
+              alt={text("Devenez notre prochaine success story")}
               fill
               className="object-cover"
             />

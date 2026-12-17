@@ -2,7 +2,7 @@
 import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 import defaults from "../../data/training-defaults.js"
 import { DEFAULT_TRAINING_SITES, RESIDENCE_LOCATIONS } from "../../lib/training-eligibility.js"
 
@@ -25,6 +25,7 @@ const back = (page) => page.getByRole("button", { name: "Précédent", exact: tr
 
 async function fixture(width = 1440, height = 1000, options = {}) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" })
+  await setFrenchLocale(context, baseUrl)
   await context.route("**/*", (route) => new URL(route.request().url()).origin === new URL(baseUrl).origin
     ? route.continue() : route.abort())
   const page = await context.newPage()

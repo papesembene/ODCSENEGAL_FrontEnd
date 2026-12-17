@@ -2,7 +2,7 @@
 import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 import trainingDefaults from "../../data/training-defaults.js"
 import { DEFAULT_TRAINING_SITES } from "../../lib/training-eligibility.js"
 
@@ -42,6 +42,7 @@ try {
   for (const width of [390, 1440]) {
     for (const [name, path, selector] of routes) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" })
+      await setFrenchLocale(context, baseUrl)
       if (name === "jury") await context.addInitScript((user) => {
         localStorage.setItem("admin_token", "mock-browser-token")
         localStorage.setItem("admin_type", user.admin_type)

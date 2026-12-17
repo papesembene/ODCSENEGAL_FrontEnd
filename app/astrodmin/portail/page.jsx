@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { Edit, Image as ImageIcon, Megaphone, Newspaper, Plus, RefreshCw } from "lucide-react"
@@ -34,6 +36,8 @@ const SIMPLE_CONTENT_LABELS = {
 }
 
 export default function PortalManagementPage() {
+  const adminText = useAdminText()
+
   const { portalContent } = useAdminApi()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -62,7 +66,7 @@ export default function PortalManagementPage() {
       setItems(response.data || [])
     } catch (fetchError) {
       setError(fetchError.message)
-      toast.error(fetchError.message)
+      toast.error(adminText(fetchError.message))
     } finally {
       setLoading(false)
     }
@@ -98,7 +102,7 @@ export default function PortalManagementPage() {
   const saveContent = async (event, closeDialog) => {
     event.preventDefault()
     if (!formData.title.trim()) {
-      toast.error("Le titre est obligatoire")
+      toast.error(adminText("Le titre est obligatoire"))
       return
     }
 
@@ -106,15 +110,15 @@ export default function PortalManagementPage() {
       setSaving(true)
       if (editingItem?.id) {
         await portalContent.update(editingItem.id, formData)
-        toast.success("Contenu mis à jour")
+        toast.success(adminText("Contenu mis à jour"))
       } else {
         await portalContent.create(formData)
-        toast.success("Contenu créé")
+        toast.success(adminText("Contenu créé"))
       }
       closeDialog(false)
       await fetchContents()
     } catch (submitError) {
-      toast.error(submitError.message)
+      toast.error(adminText(submitError.message))
     } finally {
       setSaving(false)
     }
@@ -130,10 +134,10 @@ export default function PortalManagementPage() {
       const imageUrl = response.data?.imageUrl
       if (imageUrl) {
         updateField("imageUrl", imageUrl)
-        toast.success("Image ajoutée")
+        toast.success(adminText("Image ajoutée"))
       }
     } catch (uploadError) {
-      toast.error(uploadError.message)
+      toast.error(adminText(uploadError.message))
     } finally {
       setUploadingImage(false)
     }
@@ -143,29 +147,27 @@ export default function PortalManagementPage() {
     <div className="container mx-auto space-y-6 px-4 py-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Gestion du portail</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{adminText("Gestion du portail")}</h1>
           <p className="mt-2 text-muted-foreground">
-            Modifiez les zones visibles du portail sans toucher au code.
-          </p>
+            {adminText("Modifiez les zones visibles du portail sans toucher au code.")}</p>
         </div>
         <Button variant="outline" onClick={fetchContents} disabled={loading}>
           <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          Actualiser
-        </Button>
+          {adminText("Actualiser")}</Button>
       </div>
 
       {error && (
         <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription>{adminText(error)}</AlertDescription>
         </Alert>
       )}
 
       <Tabs defaultValue="slides" className="space-y-5">
         <TabsList className="grid h-auto grid-cols-2 gap-2 md:grid-cols-4">
-          <TabsTrigger value="slides">Slides accueil</TabsTrigger>
-          <TabsTrigger value="annonces">Annonces accueil</TabsTrigger>
-          <TabsTrigger value="actualites">Actualités</TabsTrigger>
-          <TabsTrigger value="medias">Médias</TabsTrigger>
+          <TabsTrigger value="slides">{adminText("Slides accueil")}</TabsTrigger>
+          <TabsTrigger value="annonces">{adminText("Annonces accueil")}</TabsTrigger>
+          <TabsTrigger value="actualites">{adminText("Actualités")}</TabsTrigger>
+          <TabsTrigger value="medias">{adminText("Médias")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="slides">
@@ -175,8 +177,8 @@ export default function PortalManagementPage() {
         <TabsContent value="annonces">
           <SimpleContentPanel
             icon={Megaphone}
-            title="Annonces de la page d'accueil"
-            description="Messages courts affichés juste sous le grand slider."
+            title={adminText("Annonces de la page d'accueil")}
+            description={adminText("Messages courts affichés juste sous le grand slider.")}
             items={announcements}
             loading={loading}
             addLabel={SIMPLE_CONTENT_LABELS.info.addLabel}
@@ -188,8 +190,8 @@ export default function PortalManagementPage() {
         <TabsContent value="actualites">
           <SimpleContentPanel
             icon={Newspaper}
-            title="Actualités du portail"
-            description="Nouveautés affichées dans le bandeau d'actualités."
+            title={adminText("Actualités du portail")}
+            description={adminText("Nouveautés affichées dans le bandeau d'actualités.")}
             items={news}
             loading={loading}
             addLabel={SIMPLE_CONTENT_LABELS.news.addLabel}
@@ -218,8 +220,8 @@ export default function PortalManagementPage() {
       <PortalSimpleContentDialog
         open={simpleDialogOpen}
         onOpenChange={setSimpleDialogOpen}
-        title={SIMPLE_CONTENT_LABELS[simpleDialogType].title}
-        description={SIMPLE_CONTENT_LABELS[simpleDialogType].description}
+        title={adminText(SIMPLE_CONTENT_LABELS[simpleDialogType].title)}
+        description={adminText(SIMPLE_CONTENT_LABELS[simpleDialogType].description)}
         formData={formData}
         saving={saving}
         showButtonFields={simpleDialogType === "news"}
@@ -231,6 +233,8 @@ export default function PortalManagementPage() {
 }
 
 function SlidesPanel({ loading, slides, onEdit }) {
+  const adminText = useAdminText()
+
   return (
     <Card>
       <CardHeader>
@@ -239,41 +243,40 @@ function SlidesPanel({ loading, slides, onEdit }) {
             <ImageIcon className="h-5 w-5" />
           </div>
           <div>
-            <CardTitle>Slides de la page d'accueil</CardTitle>
+            <CardTitle>{adminText("Slides de la page d'accueil")}</CardTitle>
             <CardDescription>
-              Images, titres, textes et boutons du grand slider affiché à l'ouverture du portail.
-            </CardDescription>
+              {adminText("Images, titres, textes et boutons du grand slider affiché à l'ouverture du portail.")}</CardDescription>
           </div>
         </div>
       </CardHeader>
       <CardContent>
         {loading ? (
-          <EmptyState message="Chargement des slides..." />
+          <EmptyState message={adminText("Chargement des slides...")} />
         ) : (
           <div className="grid gap-4 lg:grid-cols-3">
             {slides.map((slide, index) => (
               <Card key={slide.id || slide.slotKey || index} className="overflow-hidden">
                 <div className="relative h-44 bg-muted">
-                  <img src={getPublicMediaUrl(slide.imageUrl)} alt={slide.title} className="h-full w-full object-cover" />
+                  <img src={getPublicMediaUrl(slide.imageUrl)} alt={adminText(slide.title)} className="h-full w-full object-cover" />
                   <div className="absolute left-3 top-3 flex gap-2">
                     <Badge variant={slide.isDefaultSlide ? "secondary" : "default"}>
-                      {slide.isDefaultSlide ? "Par défaut" : STATUS_LABELS[slide.status] || "Publié"}
+                      {(slide.isDefaultSlide ? adminText("Par défaut") : adminText(STATUS_LABELS[slide.status]) || adminText("Publié"))}
                     </Badge>
-                    {slide.isPinned && <Badge variant="secondary">Premier</Badge>}
+                    {slide.isPinned && <Badge variant="secondary">{adminText("Premier")}</Badge>}
                   </div>
                 </div>
                 <CardHeader>
-                  <CardTitle className="line-clamp-2 text-base">{slide.title}</CardTitle>
+                  <CardTitle className="line-clamp-2 text-base">{adminText(slide.title)}</CardTitle>
                   <CardDescription className="line-clamp-3">{slide.summary}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="rounded-lg border bg-muted/30 p-3 text-sm">
-                    <div className="font-medium">Bouton</div>
-                    <div className="text-muted-foreground">{slide.linkLabel || "Aucun bouton"}</div>
+                    <div className="font-medium">{adminText("Bouton")}</div>
+                    <div className="text-muted-foreground">{slide.linkLabel || adminText("Aucun bouton")}</div>
                   </div>
                   <Button variant="outline" className="w-full" onClick={() => onEdit(slide)}>
                     <Edit className="mr-2 h-4 w-4" />
-                    {slide.isDefaultSlide ? "Personnaliser ce slide" : "Modifier ce slide"}
+                    {(slide.isDefaultSlide ? adminText("Personnaliser ce slide") : adminText("Modifier ce slide"))}
                   </Button>
                 </CardContent>
               </Card>
@@ -286,6 +289,8 @@ function SlidesPanel({ loading, slides, onEdit }) {
 }
 
 function SimpleContentPanel({ icon: Icon, title, description, items, loading, addLabel, onAdd, onEdit }) {
+  const adminText = useAdminText()
+
   return (
     <Card>
       <CardHeader>
@@ -295,8 +300,8 @@ function SimpleContentPanel({ icon: Icon, title, description, items, loading, ad
               <Icon className="h-5 w-5" />
             </div>
             <div>
-              <CardTitle>{title}</CardTitle>
-              <CardDescription>{description}</CardDescription>
+              <CardTitle>{adminText(title)}</CardTitle>
+              <CardDescription>{adminText(description)}</CardDescription>
             </div>
           </div>
           <Button onClick={onAdd} className="bg-orange-500 text-black hover:bg-orange-600">
@@ -307,26 +312,25 @@ function SimpleContentPanel({ icon: Icon, title, description, items, loading, ad
       </CardHeader>
       <CardContent>
         {loading ? (
-          <EmptyState message="Chargement..." />
+          <EmptyState message={adminText("Chargement...")} />
         ) : items.length === 0 ? (
-          <EmptyState message="Aucun élément publié ou en brouillon pour le moment." />
+          <EmptyState message={adminText("Aucun élément publié ou en brouillon pour le moment.")} />
         ) : (
           <div className="grid gap-3">
             {items.map((item) => (
               <div key={item.id} className="flex flex-col justify-between gap-3 rounded-xl border p-4 sm:flex-row sm:items-center">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold">{item.title}</h3>
+                    <h3 className="font-semibold">{adminText(item.title)}</h3>
                     <Badge variant={item.status === "published" ? "default" : "secondary"}>
-                      {STATUS_LABELS[item.status] || item.status}
+                      {adminText(STATUS_LABELS[item.status]) || item.status}
                     </Badge>
                   </div>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{item.summary || "Aucun texte"}</p>
+                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{item.summary || adminText("Aucun texte")}</p>
                 </div>
                 <Button variant="outline" onClick={() => onEdit(item)}>
                   <Edit className="mr-2 h-4 w-4" />
-                  Modifier
-                </Button>
+                  {adminText("Modifier")}</Button>
               </div>
             ))}
           </div>
@@ -337,27 +341,28 @@ function SimpleContentPanel({ icon: Icon, title, description, items, loading, ad
 }
 
 function MediaPanel({ items, loading }) {
+  const adminText = useAdminText()
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Médias utilisés sur le portail</CardTitle>
+        <CardTitle>{adminText("Médias utilisés sur le portail")}</CardTitle>
         <CardDescription>
-          Aperçu des images utilisées par les slides et contenus publiés.
-        </CardDescription>
+          {adminText("Aperçu des images utilisées par les slides et contenus publiés.")}</CardDescription>
       </CardHeader>
       <CardContent>
         {loading ? (
-          <EmptyState message="Chargement des médias..." />
+          <EmptyState message={adminText("Chargement des médias...")} />
         ) : items.length === 0 ? (
-          <EmptyState message="Aucune image personnalisée pour le moment." />
+          <EmptyState message={adminText("Aucune image personnalisée pour le moment.")} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {items.map((item) => (
               <div key={item.id} className="overflow-hidden rounded-xl border">
-                <img src={getPublicMediaUrl(item.imageUrl)} alt={item.title} className="h-36 w-full object-cover" />
+                <img src={getPublicMediaUrl(item.imageUrl)} alt={adminText(item.title)} className="h-36 w-full object-cover" />
                 <div className="p-3">
-                  <p className="line-clamp-1 text-sm font-medium">{item.title}</p>
-                  <p className="text-xs text-muted-foreground">{item.type === "banner" ? "Slide accueil" : "Contenu portail"}</p>
+                  <p className="line-clamp-1 text-sm font-medium">{adminText(item.title)}</p>
+                  <p className="text-xs text-muted-foreground">{(item.type === "banner" ? adminText("Slide accueil") : adminText("Contenu portail"))}</p>
                 </div>
               </div>
             ))}
@@ -369,9 +374,11 @@ function MediaPanel({ items, loading }) {
 }
 
 function EmptyState({ message }) {
+  const adminText = useAdminText()
+
   return (
     <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-      {message}
+      {adminText(message)}
     </div>
   )
 }

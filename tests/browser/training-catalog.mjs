@@ -1,7 +1,7 @@
 // Synthetic API only. No real users, candidates, database or email are touched.
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 import defaults from "../../data/training-defaults.js"
 import { RESIDENCE_LOCATIONS } from "../../data/residence-locations.js"
 import { DEFAULT_TRAINING_SITES } from "../../lib/training-eligibility.js"
@@ -21,6 +21,7 @@ let sites = structuredClone(DEFAULT_TRAINING_SITES)
 
 async function fixture(profile = user, width = 1440) {
   const context = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: "reduce" })
+  await setFrenchLocale(context, baseUrl)
   await context.addInitScript((admin) => {
     localStorage.setItem("admin_token", "mock-training-token")
     localStorage.setItem("admin_type", admin.admin_type)

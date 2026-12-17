@@ -201,3 +201,4 @@ tsconfig.tsbuildinfo
 *.key
 *.p12
 *.pfx
+.next-browser-check/

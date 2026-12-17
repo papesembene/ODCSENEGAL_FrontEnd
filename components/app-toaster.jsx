@@ -1,9 +1,11 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import useSiteText from "@/components/i18n/use-site-text"
 import { Toaster as Sonner } from "sonner"
 
 export default function AppToaster() {
+  const text = useSiteText()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -16,6 +18,7 @@ export default function AppToaster() {
 
   return (
     <Sonner
+      containerAriaLabel={text("Notifications")}
       theme="light"
       position="top-right"
       richColors

@@ -3,6 +3,8 @@ import { RESIDENCE_LOCATIONS } from "../../../data/residence-locations.js"
 
 export const countryCodes = [
   { country: "Sénégal", abbr: "SN", code: "+221", format: "XX XXX XX XX", digits: 9, pattern: /^[7-9]\d{8}$/ },
+  // PURA/ITU 2026: nine-digit mobile numbers coexist with seven-digit numbers.
+  { country: "Gambie", abbr: "GM", code: "+220", format: "XX XXX XXXX / XXX XXXX", digits: 9, allowedDigits: [7, 9], pattern: /^(?:[2-9]\d{6}|8[367]\d{7})$/ },
   { country: "Maroc", abbr: "MA", code: "+212", format: "XX XXX XXXX", digits: 9, pattern: /^[5-9]\d{8}$/ },
   { country: "Côte d'Ivoire", abbr: "CI", code: "+225", format: "XX XXX XXXX", digits: 10, pattern: /^[0-9]\d{9}$/ },
   { country: "Cameroun", abbr: "CM", code: "+237", format: "X XX XX XX XX", digits: 9, pattern: /^[2-9]\d{8}$/ },

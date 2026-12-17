@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { chromium } from "playwright"
-import { startBrowserServer } from "./server.mjs"
+import { startBrowserServer, setFrenchLocale } from "./server.mjs"
 import trainingDefaults from "../../data/training-defaults.js"
 import { DEFAULT_TRAINING_SITES } from "../../lib/training-eligibility.js"
 
@@ -14,6 +14,7 @@ let server
 
 async function fixture(options = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options })
+  await setFrenchLocale(context, baseUrl)
   await context.addInitScript(() => {
     window.__reveals = []
     const animate = Element.prototype.animate

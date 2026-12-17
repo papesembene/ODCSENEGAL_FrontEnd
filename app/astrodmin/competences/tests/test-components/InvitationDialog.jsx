@@ -1,3 +1,6 @@
+"use client"
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import TrainingName from "@/components/trainings/training-name"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -35,6 +38,8 @@ export function InvitationDialog({
   sendingInvitations,
   handleConfirmAndSendInvitations,
 }) {
+  const adminText = useAdminText()
+
   const [testLinkBase, setTestLinkBase] = useState("")
   const [minTestDate, setMinTestDate] = useState("")
 
@@ -49,24 +54,23 @@ export function InvitationDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[95vw] sm:max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
         <DialogHeader>
-          <DialogTitle>Envoyer les invitations</DialogTitle>
+          <DialogTitle>{adminText("Envoyer les invitations")}</DialogTitle>
           <DialogDescription>
-            Configurez les détails du test avant d'envoyer les invitations à{" "}
-            {selectedGroupForInvitation?.candidate_count} candidat(s)
-          </DialogDescription>
+            {adminText("Configurez les détails du test avant d'envoyer les invitations à")}{adminText(" ")}
+            {selectedGroupForInvitation?.candidate_count} {adminText("candidat(s)")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 overflow-y-auto flex-1 pr-2 -mr-2">
-          {selectedGroupForInvitation?.id ? <InvitationDeliveryStatus groupId={selectedGroupForInvitation.id} refreshToken={sendingInvitations} /> : null}
+          {(selectedGroupForInvitation?.id ? <InvitationDeliveryStatus groupId={selectedGroupForInvitation.id} refreshToken={sendingInvitations} /> : null)}
           <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-md">
-            <h4 className="font-medium mb-2">Groupe : {selectedGroupForInvitation?.name}</h4>
+            <h4 className="font-medium mb-2">{adminText("Groupe :")}{" "}{selectedGroupForInvitation?.name}</h4>
             <div className="grid grid-cols-2 gap-2 text-sm">
               <div>
-                <span className="text-muted-foreground">Formation :</span>
+                <span className="text-muted-foreground">{adminText("Formation :")}</span>
                 <span className="ml-2 font-medium"><TrainingName value={selectedGroupForInvitation?.formation} /></span>
               </div>
               <div>
-                <span className="text-muted-foreground">Candidats :</span>
+                <span className="text-muted-foreground">{adminText("Candidats :")}</span>
                 <span className="ml-2 font-medium">{selectedGroupForInvitation?.candidate_count}</span>
               </div>
             </div>
@@ -74,23 +78,21 @@ export function InvitationDialog({
 
           <div>
             <Label htmlFor="invitation-test">
-              Test à passer <span className="text-red-500">*</span>
+              {adminText("Test à passer")}{" "}<span className="text-red-500">*</span>
             </Label>
             <Select value={invitationDetails.test_id} onValueChange={handleTestSelection}>
               <SelectTrigger id="invitation-test">
-                <SelectValue placeholder="Sélectionnez un test" />
+                <SelectValue placeholder={adminText("Sélectionnez un test")} />
               </SelectTrigger>
               <SelectContent>
                 {testsData.length === 0 ? (
                   <SelectItem value="none" disabled>
-                    Aucun test disponible
-                  </SelectItem>
+                    {adminText("Aucun test disponible")}</SelectItem>
                 ) : (
                   testsData.map((test) => (
                     <SelectItem key={test.id} value={test.id}>
-                      {test.title} (<TrainingName value={test.referentiel} />) - {test.scheduledDate ? `📅 ${test.scheduledDate}` : ""}{" "}
-                      {test.scheduledTime ? `🕐 ${test.scheduledTime}` : ""} - {test.duration} min
-                    </SelectItem>
+                      {adminText(test.title)} (<TrainingName value={test.referentiel} />) - {(test.scheduledDate ? `📅 ${test.scheduledDate}` : adminText(""))}{adminText(" ")}
+                      {(test.scheduledTime ? `🕐 ${test.scheduledTime}` : adminText(""))} - {test.duration} {adminText("min")}</SelectItem>
                   ))
                 )}
               </SelectContent>
@@ -99,7 +101,7 @@ export function InvitationDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="invitation-date">Date du test *</Label>
+              <Label htmlFor="invitation-date">{adminText("Date du test *")}</Label>
               <Input
                 id="invitation-date"
                 type="date"
@@ -111,7 +113,7 @@ export function InvitationDialog({
               />
             </div>
             <div>
-              <Label htmlFor="invitation-time">Heure de début *</Label>
+              <Label htmlFor="invitation-time">{adminText("Heure de début *")}</Label>
               <Input
                 id="invitation-time"
                 type="time"
@@ -124,7 +126,7 @@ export function InvitationDialog({
           </div>
 
           <div>
-            <Label htmlFor="invitation-duration">Durée (minutes)</Label>
+            <Label htmlFor="invitation-duration">{adminText("Durée (minutes)")}</Label>
             <Input
               id="invitation-duration"
               type="number"
@@ -139,7 +141,7 @@ export function InvitationDialog({
 
           {invitationDetails.test_id && (
             <div>
-              <Label htmlFor="test-link">Lien du test</Label>
+              <Label htmlFor="test-link">{adminText("Lien du test")}</Label>
               <div className="flex gap-2">
                 <Input
                   id="test-link"
@@ -151,7 +153,7 @@ export function InvitationDialog({
                 <Button
                   variant="outline"
                   onClick={() => {
-                    navigator.clipboard.writeText(testLink).then(() => toast.success("Lien copié !"))
+                    navigator.clipboard.writeText(testLink).then(() => toast.success(adminText("Lien copié !")))
                   }}
                   disabled={!testLink}
                 >
@@ -162,22 +164,22 @@ export function InvitationDialog({
           )}
 
           <div>
-            <Label htmlFor="invitation-location">Lieu du test</Label>
+            <Label htmlFor="invitation-location">{adminText("Lieu du test")}</Label>
             <Input
               id="invitation-location"
               value={invitationDetails.location}
               onChange={(e) => setInvitationDetails({ ...invitationDetails, location: e.target.value })}
-              placeholder="Ex: En ligne, Salle A..."
+              placeholder={adminText("Ex: En ligne, Salle A...")}
             />
           </div>
 
           <div>
-            <Label htmlFor="invitation-instructions">Instructions particulières</Label>
+            <Label htmlFor="invitation-instructions">{adminText("Instructions particulières")}</Label>
             <Textarea
               id="invitation-instructions"
               value={invitationDetails.instructions}
               onChange={(e) => setInvitationDetails({ ...invitationDetails, instructions: e.target.value })}
-              placeholder="Instructions à communiquer aux candidats..."
+              placeholder={adminText("Instructions à communiquer aux candidats...")}
               rows={3}
             />
           </div>
@@ -185,8 +187,7 @@ export function InvitationDialog({
 
         <DialogFooter className="mt-4 pt-4 border-t">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={sendingInvitations}>
-            Fermer
-          </Button>
+            {adminText("Fermer")}</Button>
           <Button
             onClick={handleConfirmAndSendInvitations}
             disabled={sendingInvitations || !invitationDetails.test_id || !invitationDetails.test_date || !invitationDetails.test_time}
@@ -194,13 +195,11 @@ export function InvitationDialog({
             {sendingInvitations ? (
               <>
                 <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                Envoi en cours...
-              </>
+                {adminText("Envoi en cours...")}</>
             ) : (
               <>
                 <Mail className="mr-2 h-4 w-4" />
-                Confirmer et envoyer
-              </>
+                {adminText("Confirmer et envoyer")}</>
             )}
           </Button>
         </DialogFooter>

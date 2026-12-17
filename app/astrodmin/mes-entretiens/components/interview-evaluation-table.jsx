@@ -1,5 +1,7 @@
 "use client"
 
+
+import useAdminText from "@/components/i18n/use-admin-text"
 import { Fragment } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -24,6 +26,8 @@ export default function InterviewEvaluationTable({
   submitting,
   now,
 }) {
+  const adminText = useAdminText()
+
   const sections = scorecardConfig?.sections || {}
   const sectionKeys = Object.keys(sections)
   const visibleSectionKeys = Array.from(new Set(evaluations.flatMap((evaluation) => {
@@ -43,13 +47,12 @@ export default function InterviewEvaluationTable({
         <TableHeader className="sticky top-0 z-20 bg-background">
           <TableRow>
             <TableHead rowSpan={2} className="sticky left-0 top-0 z-30 min-w-[180px] bg-background">
-              Candidat
-            </TableHead>
-            <TableHead rowSpan={2} className="sticky top-0 z-20 min-w-[150px] bg-background">Rôle</TableHead>
-            <TableHead rowSpan={2} className="sticky top-0 z-20 min-w-[150px] bg-background">Traitement</TableHead>
-            {showTestScore ? <TableHead rowSpan={2} className="sticky top-0 z-20 min-w-[110px] bg-background">Score test</TableHead> : null}
+              {adminText("Candidat")}</TableHead>
+            <TableHead rowSpan={2} className="sticky top-0 z-20 min-w-[150px] bg-background">{adminText("Rôle")}</TableHead>
+            <TableHead rowSpan={2} className="sticky top-0 z-20 min-w-[150px] bg-background">{adminText("Traitement")}</TableHead>
+            {showTestScore ? <TableHead rowSpan={2} className="sticky top-0 z-20 min-w-[110px] bg-background">{adminText("Score test")}</TableHead> : null}
             {visibleSectionKeys.length === 0 ? (
-              <TableHead rowSpan={2} className="sticky top-0 z-20 bg-background">Critères</TableHead>
+              <TableHead rowSpan={2} className="sticky top-0 z-20 bg-background">{adminText("Critères")}</TableHead>
             ) : (
               visibleSectionKeys.map((sectionKey) => (
                 <TableHead
@@ -62,14 +65,13 @@ export default function InterviewEvaluationTable({
               ))
             )}
             <TableHead rowSpan={2} className="top-0 z-30 min-w-[180px] bg-background text-right lg:sticky lg:right-0">
-              Action
-            </TableHead>
+              {adminText("Action")}</TableHead>
           </TableRow>
           <TableRow>
             {visibleSectionKeys.flatMap((sectionKey) =>
               getVisibleCriteria(sections[sectionKey]).map((criterion) => (
                 <TableHead key={`${sectionKey}-${criterion.key}`} className="sticky top-10 z-20 border-l bg-background text-center">
-                  {criterion.label}
+                  {adminText(criterion.label)}
                 </TableHead>
               )),
             )}
@@ -107,7 +109,7 @@ export default function InterviewEvaluationTable({
                   }}
                 >
                   <TableCell className={`sticky left-0 z-10 font-medium ${stickyCellTone}`}>
-                    {[evaluation.candidate_snapshot?.first_name, evaluation.candidate_snapshot?.last_name].filter(Boolean).join(" ") || evaluation.candidate_snapshot?.email || "Candidat"}
+                    {[evaluation.candidate_snapshot?.first_name, evaluation.candidate_snapshot?.last_name].filter(Boolean).join(" ") || evaluation.candidate_snapshot?.email || adminText("Candidat")}
                     <p className="text-xs font-normal text-muted-foreground">
                       {evaluation.candidate_snapshot?.email || "-"}
                     </p>
@@ -122,18 +124,17 @@ export default function InterviewEvaluationTable({
                   <TableCell>
                     <div className="flex flex-col gap-1">
                       <Badge variant={treatmentInfo.status === "done" ? "secondary" : "outline"} className="w-fit">
-                        {treatmentInfo.label}
+                        {adminText(treatmentInfo.label)}
                       </Badge>
                       {hasCoachRecommendation ? (
                         <Badge className="w-fit bg-emerald-600 hover:bg-emerald-600">
-                          Avis coach
-                        </Badge>
+                          {adminText("Avis coach")}</Badge>
                       ) : null}
                     </div>
                   </TableCell>
-                  {showTestScore ? <TableCell>{evaluation.test_score == null ? "-" : `${evaluation.test_score} pts`}</TableCell> : null}
+                  {showTestScore ? <TableCell>{(evaluation.test_score == null ? adminText("-") : adminText("{value0} pts", { value0: evaluation.test_score }))}</TableCell> : null}
                   {visibleSectionKeys.length === 0 ? (
-                    <TableCell className="text-sm text-muted-foreground">Aucun critère visible.</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{adminText("Aucun critère visible.")}</TableCell>
                   ) : (
                     visibleSectionKeys.flatMap((sectionKey) =>
                       getVisibleCriteria(sections[sectionKey]).map((criterion) => (
@@ -163,8 +164,7 @@ export default function InterviewEvaluationTable({
                             onOpenCoachOpinion(evaluation)
                           }}
                         >
-                          Avis coach
-                        </Button>
+                          {adminText("Avis coach")}</Button>
                       ) : null}
                       <Button
                         size="sm"
@@ -174,7 +174,7 @@ export default function InterviewEvaluationTable({
                         }}
                         disabled={submitting || savingEvaluationId === evaluation.id || editableSectionKeys.length === 0}
                       >
-                        {editableSectionKeys.length ? "Enregistrer" : "Lecture seule"}
+                        {(editableSectionKeys.length ? adminText("Enregistrer") : adminText("Lecture seule"))}
                       </Button>
                     </div>
                   </TableCell>
@@ -185,8 +185,7 @@ export default function InterviewEvaluationTable({
           {evaluations.length === 0 ? (
             <TableRow>
               <TableCell colSpan={colSpan} className="text-center text-muted-foreground">
-                Aucun candidat.
-              </TableCell>
+                {adminText("Aucun candidat.")}</TableCell>
             </TableRow>
           ) : null}
         </TableBody>
