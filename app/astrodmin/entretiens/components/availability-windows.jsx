@@ -14,13 +14,14 @@ import { formatPlanningDate, PlanningDatePicker, PlanningTimeInput } from "./pla
 const PAGE_SIZE = 7
 const needsAttention = (window) => Boolean((window.can_confirm && !window.ready_at) || (window.unavailable && window.booked))
 
-function AvailabilityWindows({ windows, period, onChange, admin = false }) {
+function AvailabilityWindows({ windows, period, revision, onChange, admin = false }) {
   const t = useAdminText()
   const id = useId()
   const [date, setDate] = useState("")
   const [start, setStart] = useState("09:00")
   const [end, setEnd] = useState("12:00")
   const [customOpen, setCustomOpen] = useState(false)
+  const [replacement, setReplacement] = useState(null)
   const [repeats, setRepeats] = useState(false)
   const [page, setPage] = useState(1)
   const [busy, setBusy] = useState(false)
@@ -41,9 +42,11 @@ function AvailabilityWindows({ windows, period, onChange, admin = false }) {
       const result = await onChange(payload)
       if (result?.added != null) {
         setPage(1)
-        setNotice(result.added
-          ? t("{value0} nouvelle(s) plage(s) confirmée(s).", { value0: result.added })
-          : t("Les plages de cette période sont déjà enregistrées."))
+        setNotice(payload.operation === "replace_period"
+          ? t("Disponibilités remplacées. {value0} plage(s) retirée(s), {value1} ajoutée(s).", { value0: result.removed, value1: result.added })
+          : result.added
+            ? t("{value0} nouvelle(s) plage(s) confirmée(s).", { value0: result.added })
+            : t("Les plages de cette période sont déjà enregistrées."))
       }
       return result
     }
@@ -68,6 +71,12 @@ function AvailabilityWindows({ windows, period, onChange, admin = false }) {
     }
   }
 
+  async function replacePeriod(value) {
+    if (await act({ operation: "replace_period", period: value, revision: replacement.revision })) {
+      setReplacement(null)
+    }
+  }
+
   return (
     <div className="space-y-4">
       {period ? (
@@ -77,9 +86,30 @@ function AvailabilityWindows({ windows, period, onChange, admin = false }) {
             <Button type="button" disabled={busy} onClick={() => act({ operation: "use_period" })}>
               {t("Disponible sur toute la période")}
             </Button>
+            {windows.some((window) => window.booked === 0 && !window.unavailable) ? (
+              <Button type="button" variant="outline" disabled={busy} aria-expanded={Boolean(replacement)}
+                onClick={() => {
+                  setReplacement(replacement ? null : { period, revision })
+                  setCustomOpen(false)
+                  setError("")
+                }}>
+                {t(admin ? "Modifier les disponibilités" : "Modifier mes disponibilités")}
+              </Button>
+            ) : null}
             <Button type="button" variant="outline" aria-expanded={customOpen} aria-controls={id + "-custom"}
-              onClick={() => setCustomOpen((open) => !open)}>{t("Ajouter des disponibilités personnalisées")}</Button>
+              disabled={busy} onClick={() => {
+                setReplacement(null)
+                setCustomOpen(!customOpen)
+                setError("")
+              }}>{t("Ajouter des disponibilités personnalisées")}</Button>
           </div>
+        </div>
+      ) : null}
+      {replacement ? (
+        <div className="space-y-3 rounded-lg border border-amber-500/40 bg-muted/20 p-3">
+          <p className="text-sm text-muted-foreground">{t("Choisissez les nouvelles plages. Les plages avec des entretiens affectés restent réservées.")}</p>
+          <AvailabilityPeriodForm initialPeriod={replacement.period} busy={busy} error={error} submitLabel="Remplacer les plages libres"
+            onSubmit={replacePeriod} onCancel={() => { setReplacement(null); setError("") }} />
         </div>
       ) : null}
       {(!period || customOpen) ? (
@@ -108,7 +138,7 @@ function AvailabilityWindows({ windows, period, onChange, admin = false }) {
           )}
         </div>
       ) : null}
-      {error && !absence ? <p role="alert" className="text-sm text-destructive">{t(error)}</p> : null}
+      {error && !absence && !replacement ? <p role="alert" className="text-sm text-destructive">{t(error)}</p> : null}
       {notice ? <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{notice}</p> : null}
       {windows.length
         ? <h4 className="text-sm font-semibold">{t("Plages confirmées")}</h4>
@@ -254,7 +284,8 @@ export function AdminAvailability({ formation, campaignId, validators, revision,
             {validators.map((validator) => <option key={validator.id} value={validator.id}>{validator.name}</option>)}
           </select>
         </div>
-        <AvailabilityWindows key={activeId} admin period={state.period} windows={state.validators[activeId] || []} onChange={change} />
+        <AvailabilityWindows key={activeId} admin period={state.period} revision={state.revision}
+          windows={state.validators[activeId] || []} onChange={change} />
       </> : null}
     </section>
   )
@@ -305,7 +336,8 @@ export function MyAvailability() {
           value={workspace.id} onChange={(event) => setSelected(event.target.value)}>
           {workspaces.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
-        <AvailabilityWindows key={workspace.id} period={workspace.period} windows={Object.values(workspace.validators)[0] || []} onChange={change} />
+      <AvailabilityWindows key={workspace.id} period={workspace.period} revision={workspace.revision}
+        windows={Object.values(workspace.validators)[0] || []} onChange={change} />
       </> : null}
     </section>
   )
