@@ -4,49 +4,27 @@
 import { useLocale } from "next-intl"
 import useAdminText from "@/components/i18n/use-admin-text"
 import { useEffect, useState } from "react"
-import { AlertTriangle, CalendarClock, Eye, Plus, Shuffle, X } from "lucide-react"
+import { AlertTriangle, Eye, Plus, Shuffle, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { formatPlanningAppointment, PlanningDatePicker, PlanningTimeInput } from "../../components/planning-fields"
 
 const number = (locale = "fr") => new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR")
 const MAX_PER_VALIDATOR = 5000
-const dateTime = (locale = "fr") => new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
-const formatAt = (value, locale = "fr") => (value ? dateTime(locale).format(new Date(`${value}Z`)) : "—")
-const toMinutes = (value) => {
-  const [hours, minutes] = String(value || "").split(":").map(Number)
-  return Number.isFinite(hours) && Number.isFinite(minutes) ? hours * 60 + minutes : null
-}
-
-function tomorrow() {
-  const date = new Date(Date.now() + 24 * 3600 * 1000)
-  return date.toISOString().slice(0, 10)
-}
+const FULL_DAY = { day_start: "00:00", day_end: "23:59", breaks: [], skip_sunday: false }
 
 function initialSchedule(data) {
   if (data?.schedule) {
     const { skip_weekends: skipWeekends, ...schedule } = data.schedule
-    return { ...schedule, skip_sunday: schedule.skip_sunday ?? skipWeekends ?? true }
+    return { ...schedule, start_date: "", skip_sunday: schedule.skip_sunday ?? skipWeekends ?? true }
   }
   return {
-    start_date: tomorrow(), day_start: "09:00", day_end: "17:00", duration: 15,
+    start_date: "", day_start: "09:00", day_end: "17:00", duration: 15,
     breaks: [{ start: "13:00", end: "14:00" }], skip_sunday: true,
   }
-}
-
-function perDay(schedule) {
-  const start = toMinutes(schedule.day_start)
-  const end = toMinutes(schedule.day_end)
-  const duration = Number(schedule.duration)
-  if (start == null || end == null || !duration || end <= start) return 0
-  const breaks = schedule.breaks.reduce((sum, item) => {
-    const from = toMinutes(item.start)
-    const to = toMinutes(item.end)
-    return from != null && to != null && to > from ? sum + (to - from) : sum
-  }, 0)
-  return Math.max(0, Math.floor((end - start - breaks) / duration))
 }
 
 export default function DispatchPlanner({ data, validators, disabled, onRun, eligibleRemaining }) {
@@ -55,6 +33,7 @@ export default function DispatchPlanner({ data, validators, disabled, onRun, eli
   const adminText = useAdminText()
 
   const [schedule, setSchedule] = useState(() => initialSchedule(data))
+  const [restrictHours, setRestrictHours] = useState(false)
   const [capacity, setCapacity] = useState(() => data?.per_validator || "")
   const [validatorId, setValidatorId] = useState("")
   const [preview, setPreview] = useState(null)
@@ -67,6 +46,7 @@ export default function DispatchPlanner({ data, validators, disabled, onRun, eli
 
   useEffect(() => {
     setSchedule(initialSchedule(data))
+    setRestrictHours(false)
     setCapacity(teamCapacity)
     setValidatorId("")
     setPreview(null)
@@ -78,11 +58,10 @@ export default function DispatchPlanner({ data, validators, disabled, onRun, eli
   const updateBreak = (index, field, value) => setSchedule((current) => ({
     ...current, breaks: current.breaks.map((item, key) => (key === index ? { ...item, [field]: value } : item)),
   }))
-  const daily = perDay(schedule)
-
   function changeValidator(nextId) {
     const validator = validators.find((item) => item.id === nextId)
     setValidatorId(nextId)
+    update("start_date", "")
     setCapacity(validator ? Math.min(MAX_PER_VALIDATOR, validator.assigned + eligibleRemaining) || "" : teamCapacity)
   }
 
@@ -93,7 +72,11 @@ export default function DispatchPlanner({ data, validators, disabled, onRun, eli
       require_availability: true,
       per_validator: Number(capacity),
       ...(validatorId ? { validator_id: validatorId } : {}),
-      schedule: { ...schedule, duration: Number(schedule.duration), breaks: schedule.breaks.filter((item) => item.start && item.end) },
+      schedule: {
+        ...schedule,
+        ...(!restrictHours ? FULL_DAY : { breaks: schedule.breaks.filter((item) => item.start && item.end) }),
+        duration: Number(schedule.duration),
+      },
     }
     setRunning(true)
     const result = await onRun({ ...request, preview: true })
@@ -120,18 +103,22 @@ export default function DispatchPlanner({ data, validators, disabled, onRun, eli
             {validators.map((validator) => <option key={validator.id} value={validator.id}>{validator.name}</option>)}
           </select>
         </div>
-        <fieldset disabled={planningDisabled} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <fieldset disabled={planningDisabled} className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-2">
-            <Label htmlFor="dispatch-start-date">{adminText("Premier jour")}</Label>
-            <Input id="dispatch-start-date" type="date" required value={schedule.start_date} onChange={(event) => update("start_date", event.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="dispatch-day-start">{adminText("Début de journée")}</Label>
-            <Input id="dispatch-day-start" type="time" step={300} required value={schedule.day_start} onChange={(event) => update("day_start", event.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="dispatch-day-end">{adminText("Fin de journée")}</Label>
-            <Input id="dispatch-day-end" type="time" step={300} required value={schedule.day_end} onChange={(event) => update("day_end", event.target.value)} />
+            <Label htmlFor="dispatch-start-date">{adminText("Date de départ (facultative)")}</Label>
+            <div className="flex gap-2">
+              <PlanningDatePicker id="dispatch-start-date" value={schedule.start_date}
+                aria-describedby="dispatch-start-date-help" onChange={(value) => update("start_date", value)} />
+              {schedule.start_date ? (
+                <Button type="button" variant="outline" size="icon" className="shrink-0"
+                  aria-label={adminText("Effacer la date")} onClick={() => update("start_date", "")}>
+                  <X aria-hidden="true" />
+                </Button>
+              ) : null}
+            </div>
+            <p id="dispatch-start-date-help" className="text-xs text-muted-foreground">
+              {adminText("Laissez vide pour utiliser les premières plages confirmées.")}
+            </p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="dispatch-duration">{adminText("Durée d’un entretien (min)")}</Label>
@@ -141,34 +128,48 @@ export default function DispatchPlanner({ data, validators, disabled, onRun, eli
             <Label htmlFor="per-validator">{adminText("Maximum par validateur")}</Label>
             <Input id="per-validator" type="number" min={1} max={MAX_PER_VALIDATOR} required value={capacity} onChange={(event) => setCapacity(event.target.value)} />
           </div>
-          <div className="space-y-2 sm:col-span-2 lg:col-span-3">
-            <span className="text-sm font-medium">{adminText("Pauses")}</span>
-            <div className="flex flex-wrap items-center gap-2">
-              {schedule.breaks.map((item, index) => (
-                <div key={index} className="flex items-center gap-1 rounded-lg border bg-muted/30 p-1">
-                  <Input aria-label={adminText("Début de la pause {value0}", {value0: index + 1})} type="time" step={300} required className="h-8 w-28" value={item.start} onChange={(event) => updateBreak(index, "start", event.target.value)} />
-                  <span className="text-muted-foreground">–</span>
-                  <Input aria-label={adminText("Fin de la pause {value0}", {value0: index + 1})} type="time" step={300} required className="h-8 w-28" value={item.end} onChange={(event) => updateBreak(index, "end", event.target.value)} />
-                  <Button type="button" variant="ghost" size="icon" className="size-8" aria-label={adminText("Retirer la pause {value0}", {value0: index + 1})}
-                    onClick={() => update("breaks", schedule.breaks.filter((_, key) => key !== index))}><X className="size-4" /></Button>
-                </div>
-              ))}
-              {schedule.breaks.length < 5 ? (
-                <Button type="button" variant="outline" size="sm" onClick={() => update("breaks", [...schedule.breaks, { start: "", end: "" }])}>
-                  <Plus aria-hidden="true" />{adminText("Ajouter une pause")}</Button>
-              ) : null}
-            </div>
-          </div>
         </fieldset>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Label htmlFor="dispatch-sunday" className="flex items-center gap-2 font-normal">
-            <Checkbox id="dispatch-sunday" checked={schedule.skip_sunday} disabled={planningDisabled}
-              onCheckedChange={(checked) => update("skip_sunday", checked === true)} />
-            {adminText("Pas d’entretien le dimanche")}</Label>
-          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <CalendarClock className="size-4" aria-hidden="true" />
-            ≈ {number(locale).format(daily)} {adminText("entretien(s) par jour et par validateur")}</p>
-          <Button type="submit" className="ml-auto" disabled={planningDisabled || !daily}>
+        <div className="flex items-center gap-2">
+          <Checkbox id="dispatch-restrict-hours" checked={restrictHours} disabled={planningDisabled}
+            onCheckedChange={(checked) => setRestrictHours(checked === true)} />
+          <Label htmlFor="dispatch-restrict-hours">{adminText("Limiter les horaires (facultatif)")}</Label>
+        </div>
+        {restrictHours ? (
+          <fieldset disabled={planningDisabled} className="grid gap-3 rounded-lg border bg-muted/20 p-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="dispatch-day-start">{adminText("Début de journée")}</Label>
+              <PlanningTimeInput id="dispatch-day-start" required value={schedule.day_start} onChange={(event) => update("day_start", event.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="dispatch-day-end">{adminText("Fin de journée")}</Label>
+              <PlanningTimeInput id="dispatch-day-end" required value={schedule.day_end} onChange={(event) => update("day_end", event.target.value)} />
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <span className="text-sm font-medium">{adminText("Pauses")}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                {schedule.breaks.map((item, index) => (
+                  <div key={index} className="flex items-center gap-1 rounded-lg border bg-muted/30 p-1">
+                    <PlanningTimeInput aria-label={adminText("Début de la pause {value0}", {value0: index + 1})} required className="h-8 w-28" value={item.start} onChange={(event) => updateBreak(index, "start", event.target.value)} />
+                    <span className="text-muted-foreground">–</span>
+                    <PlanningTimeInput aria-label={adminText("Fin de la pause {value0}", {value0: index + 1})} required className="h-8 w-28" value={item.end} onChange={(event) => updateBreak(index, "end", event.target.value)} />
+                    <Button type="button" variant="ghost" size="icon" className="size-8" aria-label={adminText("Retirer la pause {value0}", {value0: index + 1})}
+                      onClick={() => update("breaks", schedule.breaks.filter((_, key) => key !== index))}><X className="size-4" /></Button>
+                  </div>
+                ))}
+                {schedule.breaks.length < 5 ? (
+                  <Button type="button" variant="outline" size="sm" onClick={() => update("breaks", [...schedule.breaks, { start: "", end: "" }])}>
+                    <Plus aria-hidden="true" />{adminText("Ajouter une pause")}</Button>
+                ) : null}
+              </div>
+            </div>
+            <Label htmlFor="dispatch-sunday" className="flex items-center gap-2 font-normal">
+              <Checkbox id="dispatch-sunday" checked={schedule.skip_sunday} disabled={planningDisabled}
+                onCheckedChange={(checked) => update("skip_sunday", checked === true)} />
+              {adminText("Pas d’entretien le dimanche")}</Label>
+          </fieldset>
+        ) : null}
+        <div className="flex">
+          <Button type="submit" className="ml-auto" disabled={planningDisabled}>
             <Eye aria-hidden="true" />{(running && !preview ? adminText("Calcul…") : adminText("Prévisualiser la répartition"))}
           </Button>
         </div>
@@ -203,14 +204,14 @@ export default function DispatchPlanner({ data, validators, disabled, onRun, eli
                       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                         <span className="min-w-0 flex-1 font-medium">{validator.name}</span>
                         <span className="text-sm tabular-nums"><strong>+{validator.new}</strong> <span className="text-muted-foreground">({validator.existing} {adminText("déjà affecté(s))")}</span></span>
-                        <span className="text-sm text-muted-foreground">{(validator.new ? `${formatAt(validator.first, locale)} → ${formatAt(validator.last, locale)}` : adminText("Aucun nouveau créneau"))}</span>
+                        <span className="text-sm text-muted-foreground">{(validator.new ? `${formatPlanningAppointment(validator.first)} → ${formatPlanningAppointment(validator.last)}` : adminText("Aucun nouveau créneau"))}</span>
                       </summary>
                       {(validator.candidates?.length ? (
                         <ol className="max-h-56 divide-y overflow-y-auto border-t text-sm">
                           {validator.candidates.map((row, index) => (
                             <li key={index} className="flex justify-between gap-3 px-4 py-1.5">
                               <span className="truncate capitalize">{row.name || adminText("Candidat")}</span>
-                              <span className="shrink-0 tabular-nums text-muted-foreground">{formatAt(row.at, locale)}</span>
+                              <span className="shrink-0 tabular-nums text-muted-foreground">{formatPlanningAppointment(row.at)}</span>
                             </li>
                           ))}
                         </ol>

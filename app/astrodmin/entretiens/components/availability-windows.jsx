@@ -4,24 +4,49 @@ import { useCallback, useEffect, useId, useState } from "react"
 import { useAdminApi } from "@/app/hooks/useAdminApi"
 import useAdminText from "@/components/i18n/use-admin-text"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
+import { PaginationControls } from "@/components/ui/pagination-controls"
+import { AvailabilityPeriodForm, PeriodSummary } from "./availability-period-form"
+import { formatPlanningDate, PlanningDatePicker, PlanningTimeInput } from "./planning-fields"
 
-function AvailabilityWindows({ windows, onChange, admin = false }) {
+const PAGE_SIZE = 7
+const needsAttention = (window) => Boolean((window.can_confirm && !window.ready_at) || (window.unavailable && window.booked))
+
+function AvailabilityWindows({ windows, period, onChange, admin = false }) {
   const t = useAdminText()
   const id = useId()
   const [date, setDate] = useState("")
   const [start, setStart] = useState("09:00")
   const [end, setEnd] = useState("12:00")
+  const [customOpen, setCustomOpen] = useState(false)
+  const [repeats, setRepeats] = useState(false)
+  const [page, setPage] = useState(1)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  const [notice, setNotice] = useState("")
   const [absence, setAbsence] = useState(null)
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(windows.length / PAGE_SIZE)))
+  const firstWindow = (currentPage - 1) * PAGE_SIZE
+  const visibleWindows = [...windows]
+    .sort((left, right) => Number(needsAttention(right)) - Number(needsAttention(left)))
+    .slice(firstWindow, firstWindow + PAGE_SIZE)
 
   async function act(payload) {
     setBusy(true)
     setError("")
-    try { return await onChange(payload) }
+    setNotice("")
+    try {
+      const result = await onChange(payload)
+      if (result?.added != null) {
+        setPage(1)
+        setNotice(result.added
+          ? t("{value0} nouvelle(s) plage(s) confirmée(s).", { value0: result.added })
+          : t("Les plages de cette période sont déjà enregistrées."))
+      }
+      return result
+    }
     catch (failure) { setError(failure.message); return null }
     finally { setBusy(false) }
   }
@@ -36,26 +61,63 @@ function AvailabilityWindows({ windows, onChange, admin = false }) {
     if (result) setAbsence(null)
   }
 
+  async function confirmCustomPeriod(value) {
+    if (await act({ operation: "add_period", period: value })) {
+      setRepeats(false)
+      setCustomOpen(false)
+    }
+  }
+
   return (
     <div className="space-y-4">
-      <form className="flex flex-wrap items-end gap-3" onSubmit={async (event) => {
-        event.preventDefault()
-        await act({ operation: "add", start: `${date}T${start}`, end: `${date}T${end}` })
-      }}>
-        <div className="space-y-1"><Label htmlFor={id + "-date"}>{t("Jour")}</Label>
-          <Input id={id + "-date"} required type="date" value={date} onChange={(event) => setDate(event.target.value)} /></div>
-        <div className="space-y-1"><Label htmlFor={id + "-start"}>{t("Début")}</Label>
-          <Input id={id + "-start"} required type="time" value={start} onChange={(event) => setStart(event.target.value)} /></div>
-        <div className="space-y-1"><Label htmlFor={id + "-end"}>{t("Fin")}</Label>
-          <Input id={id + "-end"} required type="time" value={end} onChange={(event) => setEnd(event.target.value)} /></div>
-        <Button type="submit" variant="outline" disabled={busy}>{t("Confirmer la plage")}</Button>
-      </form>
+      {period ? (
+        <div className="space-y-3">
+          {!admin ? <PeriodSummary period={period} /> : null}
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" disabled={busy} onClick={() => act({ operation: "use_period" })}>
+              {t("Disponible sur toute la période")}
+            </Button>
+            <Button type="button" variant="outline" aria-expanded={customOpen} aria-controls={id + "-custom"}
+              onClick={() => setCustomOpen((open) => !open)}>{t("Ajouter des disponibilités personnalisées")}</Button>
+          </div>
+        </div>
+      ) : null}
+      {(!period || customOpen) ? (
+        <div id={id + "-custom"} className="space-y-3 rounded-lg border bg-muted/20 p-3">
+          <div className="flex items-center gap-2">
+            <Checkbox id={id + "-repeat"} checked={repeats} disabled={busy} onCheckedChange={(checked) => setRepeats(checked === true)} />
+            <Label htmlFor={id + "-repeat"}>{t("Répéter sur plusieurs jours")}</Label>
+          </div>
+          {repeats ? (
+            <AvailabilityPeriodForm initialPeriod={period} busy={busy} submitLabel="Confirmer les plages"
+              onSubmit={confirmCustomPeriod} />
+          ) : (
+            <form className="flex flex-wrap items-end gap-3" onSubmit={async (event) => {
+              event.preventDefault()
+              if (!date) return
+              await act({ operation: "add", start: `${date}T${start}`, end: `${date}T${end}` })
+            }}>
+              <div className="w-40 space-y-1"><Label htmlFor={id + "-date"}>{t("Jour")}</Label>
+                <PlanningDatePicker id={id + "-date"} value={date} onChange={setDate} /></div>
+              <div className="w-24 space-y-1"><Label htmlFor={id + "-start"}>{t("Début")}</Label>
+                <PlanningTimeInput id={id + "-start"} required value={start} onChange={(event) => setStart(event.target.value)} /></div>
+              <div className="w-24 space-y-1"><Label htmlFor={id + "-end"}>{t("Fin")}</Label>
+                <PlanningTimeInput id={id + "-end"} required value={end} onChange={(event) => setEnd(event.target.value)} /></div>
+              <Button type="submit" variant="outline" disabled={busy || !date}>{t("Confirmer la plage")}</Button>
+            </form>
+          )}
+        </div>
+      ) : null}
       {error && !absence ? <p role="alert" className="text-sm text-destructive">{t(error)}</p> : null}
+      {notice ? <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{notice}</p> : null}
+      {windows.length
+        ? <h4 className="text-sm font-semibold">{t("Plages confirmées")}</h4>
+        : <p className="text-sm text-muted-foreground">{t("Aucune disponibilité confirmée.")}</p>}
       <ul className="divide-y">
-        {windows.map((window) => (
+        {visibleWindows.map((window) => (
           <li key={window.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
             <div className="min-w-0 grow">
-              <p className="font-medium tabular-nums">{window.start.slice(0, 10)} · {window.start.slice(11)} – {window.end.slice(11)}</p>
+              <p className="font-medium tabular-nums">{formatPlanningDate(window.start)} · {window.start.slice(11, 16)} – {window.end.slice(11, 16)}</p>
               <p className={window.overdue ? "font-medium text-red-700 dark:text-red-300" : "text-muted-foreground"}>
                 {window.booked} {t("entretien(s)")} · {t(window.unavailable ? "Indisponible" : window.ready_at ? "Présence confirmée" : window.overdue ? "Présence à confirmer" : "Disponibilité confirmée")}
               </p>
@@ -76,6 +138,9 @@ function AvailabilityWindows({ windows, onChange, admin = false }) {
           </li>
         ))}
       </ul>
+      {windows.length > PAGE_SIZE ? (
+        <PaginationControls page={currentPage} pageSize={PAGE_SIZE} totalItems={windows.length} itemLabel={t("plages")} onPageChange={setPage} />
+      ) : null}
 
       <AlertDialog open={Boolean(absence)} onOpenChange={(open) => { if (!open && !busy) { setAbsence(null); setError("") } }}>
         <AlertDialogContent>
@@ -105,6 +170,9 @@ export function AdminAvailability({ formation, campaignId, validators, revision,
   const [state, setState] = useState(null)
   const [selected, setSelected] = useState("")
   const [error, setError] = useState("")
+  const [periodEditor, setPeriodEditor] = useState(null)
+  const [periodError, setPeriodError] = useState("")
+  const [savingPeriod, setSavingPeriod] = useState(false)
   const activeId = validators.some((validator) => validator.id === selected) ? selected : validators[0]?.id
 
   useEffect(() => {
@@ -136,6 +204,19 @@ export function AdminAvailability({ formation, campaignId, validators, revision,
     return data
   }
 
+  async function savePeriod(period) {
+    setSavingPeriod(true)
+    setPeriodError("")
+    try {
+      await change({ operation: "set_period", period, revision: periodEditor.revision })
+      setPeriodEditor(null)
+    } catch (failure) {
+      setPeriodError(failure.message)
+    } finally {
+      setSavingPeriod(false)
+    }
+  }
+
   if (!activeId) return null
   return (
     <section className="space-y-3 rounded-xl border bg-card p-4" aria-labelledby="availability-heading">
@@ -144,14 +225,37 @@ export function AdminAvailability({ formation, campaignId, validators, revision,
       {overdue.length ? <p role="alert" className="text-sm text-red-700 dark:text-red-300">{t("Présence à confirmer")} · {overdue.map((validator) => validator.name).join(", ")}</p> : null}
       {uncovered.length ? <p role="alert" className="text-sm text-red-700 dark:text-red-300">{t("Remplacement à terminer")} · {uncovered.map((validator) => validator.name).join(", ")}</p> : null}
       {error ? <p role="alert" className="text-sm text-destructive">{t(error)}</p> : null}
-      <div className="max-w-sm space-y-1">
-        <Label htmlFor="availability-validator">{t("Validateur")}</Label>
-        <select id="availability-validator" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-          value={activeId} onChange={(event) => setSelected(event.target.value)}>
-          {validators.map((validator) => <option key={validator.id} value={validator.id}>{validator.name}</option>)}
-        </select>
-      </div>
-      {state?.validators ? <AvailabilityWindows key={activeId} admin windows={state.validators[activeId] || []} onChange={change} /> : null}
+      {state?.validators ? <>
+        <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="space-y-1">
+              <h4 className="text-sm font-semibold">{t("Période commune des entretiens")}</h4>
+              {periodEditor ? <p className="text-sm text-muted-foreground">{t("Ce calendrier sert de base aux confirmations des validateurs.")}</p> : null}
+              {state.period ? <PeriodSummary period={state.period} /> : null}
+            </div>
+            {!periodEditor ? (
+              <Button type="button" variant="outline" size="sm" onClick={() => {
+                setPeriodError("")
+                setPeriodEditor({ period: state.period, revision: state.revision })
+              }}>
+                {t(state.period ? "Modifier la période" : "Définir la période")}
+              </Button>
+            ) : null}
+          </div>
+          {periodEditor ? (
+            <AvailabilityPeriodForm initialPeriod={periodEditor.period} busy={savingPeriod} error={periodError} submitLabel="Enregistrer la période"
+              onSubmit={savePeriod} onCancel={() => setPeriodEditor(null)} />
+          ) : null}
+        </div>
+        <div className="max-w-sm space-y-1">
+          <Label htmlFor="availability-validator">{t("Disponibilités de")}</Label>
+          <select id="availability-validator" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+            value={activeId} onChange={(event) => setSelected(event.target.value)}>
+            {validators.map((validator) => <option key={validator.id} value={validator.id}>{validator.name}</option>)}
+          </select>
+        </div>
+        <AvailabilityWindows key={activeId} admin period={state.period} windows={state.validators[activeId] || []} onChange={change} />
+      </> : null}
     </section>
   )
 }
@@ -201,7 +305,7 @@ export function MyAvailability() {
           value={workspace.id} onChange={(event) => setSelected(event.target.value)}>
           {workspaces.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
-        <AvailabilityWindows key={workspace.id} windows={Object.values(workspace.validators)[0] || []} onChange={change} />
+        <AvailabilityWindows key={workspace.id} period={workspace.period} windows={Object.values(workspace.validators)[0] || []} onChange={change} />
       </> : null}
     </section>
   )
