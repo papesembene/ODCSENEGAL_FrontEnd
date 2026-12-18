@@ -30,9 +30,10 @@ function AvailabilityWindows({ windows, period, revision, onChange, admin = fals
   const [absence, setAbsence] = useState(null)
   const currentPage = Math.min(page, Math.max(1, Math.ceil(windows.length / PAGE_SIZE)))
   const firstWindow = (currentPage - 1) * PAGE_SIZE
-  const visibleWindows = [...windows]
-    .sort((left, right) => Number(needsAttention(right)) - Number(needsAttention(left)))
-    .slice(firstWindow, firstWindow + PAGE_SIZE)
+  const orderedWindows = admin
+    ? [...windows].sort((left, right) => Number(needsAttention(right)) - Number(needsAttention(left)))
+    : windows
+  const visibleWindows = orderedWindows.slice(firstWindow, firstWindow + PAGE_SIZE)
 
   async function act(payload) {
     setBusy(true)
@@ -148,13 +149,10 @@ function AvailabilityWindows({ windows, period, revision, onChange, admin = fals
           <li key={window.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
             <div className="min-w-0 grow">
               <p className="font-medium tabular-nums">{formatPlanningDate(window.start)} · {window.start.slice(11, 16)} – {window.end.slice(11, 16)}</p>
-              <p className={window.overdue ? "font-medium text-red-700 dark:text-red-300" : "text-muted-foreground"}>
-                {window.booked} {t("entretien(s)")} · {t(window.unavailable ? "Indisponible" : window.ready_at ? "Présence confirmée" : window.overdue ? "Présence à confirmer" : "Disponibilité confirmée")}
+              <p className={admin && window.overdue ? "font-medium text-red-700 dark:text-red-300" : "text-muted-foreground"}>
+                {window.booked} {t("entretien(s)")} · {t(window.unavailable ? "Indisponible" : admin && window.ready_at ? "Présence confirmée" : admin && window.overdue ? "Présence à confirmer" : "Disponibilité confirmée")}
               </p>
             </div>
-            {!admin && window.can_confirm && !window.ready_at ? (
-              <Button type="button" size="sm" disabled={busy} onClick={() => act({ operation: "ready", window_id: window.id })}>{t("Je suis prêt")}</Button>
-            ) : null}
             {admin && window.booked > 0 ? (
               <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => preview(window.id)}>
                 {t(window.unavailable ? "Terminer le remplacement" : "Signaler une absence")}
@@ -291,21 +289,27 @@ export function AdminAvailability({ formation, campaignId, validators, revision,
   )
 }
 
-export function MyAvailability() {
+function useMyAvailability() {
   const { interviews } = useAdminApi()
-  const t = useAdminText()
   const [workspaces, setWorkspaces] = useState([])
-  const [selected, setSelected] = useState("")
   const [error, setError] = useState("")
-  const workspace = workspaces.find((item) => item.id === selected) || workspaces[0]
+  const [loading, setLoading] = useState(true)
 
   const refresh = useCallback(async (signal) => {
     try {
       const { data } = await interviews.getMyAvailability({ signal })
-      setWorkspaces(data)
+      setWorkspaces((current) => {
+        const currentById = new Map(current.map((item) => [item.id, item]))
+        return data.map((item) => {
+          const previous = currentById.get(item.id)
+          return previous && previous.revision > item.revision ? previous : item
+        })
+      })
       setError("")
     } catch (failure) {
       if (!signal?.aborted) setError(failure.message)
+    } finally {
+      if (!signal?.aborted) setLoading(false)
     }
   }, [interviews])
 
@@ -316,20 +320,31 @@ export function MyAvailability() {
     return () => { clearInterval(timer); controller.abort() }
   }, [refresh])
 
-  async function change(payload) {
+  async function change(workspace, payload) {
     const { data } = await interviews.updateMyAvailability({
       formation: workspace.formation, campaign_id: workspace.campaign_id, revision: workspace.revision, ...payload,
     })
-    setWorkspaces((current) => current.map((item) => item.id === workspace.id ? { ...item, ...data } : item))
+    setWorkspaces((current) => current.map((item) =>
+      item.id === workspace.id && data.revision >= item.revision ? { ...item, ...data } : item))
     return data
   }
 
-  if (!workspace && !error) return null
+  return { workspaces, error, loading, change }
+}
+
+export function MyAvailability() {
+  const t = useAdminText()
+  const { workspaces, error, loading, change } = useMyAvailability()
+  const [selected, setSelected] = useState("")
+  const workspace = workspaces.find((item) => item.id === selected) || workspaces[0]
+
   return (
     <section className="space-y-3 rounded-xl border bg-card p-4" aria-labelledby="my-availability-heading">
-      <h2 id="my-availability-heading" className="font-semibold">{t("Mes disponibilités")}</h2>
+      <h2 id="my-availability-heading" className="font-semibold">{t("Disponibilités par référentiel")}</h2>
       <p className="text-sm text-muted-foreground">{t("Les plages sont en heure de Dakar.")}</p>
       {error ? <p role="alert" className="text-sm text-destructive">{t(error)}</p> : null}
+      {loading ? <p role="status" className="text-sm text-muted-foreground">{t("Chargement des disponibilités…")}</p> : null}
+      {!loading && !workspace && !error ? <p className="text-sm text-muted-foreground">{t("Aucun référentiel ne vous est encore attribué.")}</p> : null}
       {workspace ? <>
         <Label htmlFor="my-availability-referential">{t("Référentiel")}</Label>
         <select id="my-availability-referential" className="ml-2 max-w-full rounded-md border border-input bg-background p-2 text-sm"
@@ -337,8 +352,46 @@ export function MyAvailability() {
           {workspaces.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
       <AvailabilityWindows key={workspace.id} period={workspace.period} revision={workspace.revision}
-        windows={Object.values(workspace.validators)[0] || []} onChange={change} />
+        windows={Object.values(workspace.validators)[0] || []} onChange={(payload) => change(workspace, payload)} />
       </> : null}
     </section>
+  )
+}
+
+export function MyInterviewPresence({ campaignId }) {
+  const t = useAdminText()
+  const { workspaces, error, change } = useMyAvailability()
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState("")
+  const workspace = workspaces.find((item) => item.id === campaignId)
+  const windows = Object.values(workspace?.validators || {})[0] || []
+  const active = windows.filter((window) => window.booked > 0 && !window.unavailable && (window.can_confirm || window.ready_at))
+
+  async function confirm(windowId) {
+    setBusy(true)
+    setFailure("")
+    try {
+      await change(workspace, { operation: "ready", window_id: windowId })
+    } catch (reason) {
+      setFailure(reason.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!active.length && !error && !failure) return null
+  return (
+    <div className="w-full space-y-2 border-t border-orange-200 pt-3 dark:border-orange-900">
+      {error || failure ? <p role="alert" className="text-sm text-destructive">{t(failure || error)}</p> : null}
+      {active.map((window) => (
+        <div key={window.id} className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-sm">
+            <p className="font-medium tabular-nums">{formatPlanningDate(window.start)} · {window.start.slice(11, 16)} – {window.end.slice(11, 16)}</p>
+            <p className="text-muted-foreground">{t(window.ready_at ? "Présence confirmée" : "Présence à confirmer")}</p>
+          </div>
+          {!window.ready_at ? <Button type="button" size="sm" disabled={busy} onClick={() => confirm(window.id)}>{t("Je suis prêt")}</Button> : null}
+        </div>
+      ))}
+    </div>
   )
 }

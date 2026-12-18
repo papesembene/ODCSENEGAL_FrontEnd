@@ -14,7 +14,7 @@ import useMyInterviews from "./hooks/use-my-interviews"
 import InterviewEvaluationTable from "./components/interview-evaluation-table"
 import InterviewQuestionsSidebar from "./components/interview-questions-sidebar"
 import CoachOpinionDialog from "./components/coach-opinion-dialog"
-import { MyAvailability } from "../entretiens/components/availability-windows"
+import { MyInterviewPresence } from "../entretiens/components/availability-windows"
 import InterviewQuestionnaire from "../competences/components/interviews/interview-questionnaire"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useState } from "react"
@@ -91,8 +91,6 @@ export default function MyInterviewsPage() {
           {adminText(interviews.bootstrapError)}{adminText(". Utilisez Actualiser pour réessayer.")}</div>
       ) : null}
 
-      <MyAvailability />
-
       <section className="min-w-0 overflow-hidden rounded-xl border bg-card">
         <div className="grid gap-3 border-b p-4 md:grid-cols-[1fr_1fr_minmax(200px,1fr)]">
           <InterviewSelect id="jury-campaign" label={adminText("Référentiel")}
@@ -148,6 +146,7 @@ export default function MyInterviewsPage() {
               {selectedSlot.teams_url ? <Button asChild>
                 <a href={selectedSlot.teams_url} target="_blank" rel="noopener noreferrer"><Video aria-hidden="true" />{adminText("Rejoindre ma réunion")}</a>
               </Button> : null}
+              {canEvaluate && directCampaign && !archived ? <MyInterviewPresence key={selectedSlot.campaign_id} campaignId={selectedSlot.campaign_id} /> : null}
             </div>
 
             {(interviews.evaluationsError ? (

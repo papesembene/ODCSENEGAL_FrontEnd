@@ -15,6 +15,7 @@ import {
   Users, 
   GraduationCap,
   Calendar, 
+  CalendarClock,
   Settings,
   Briefcase,
   Menu,
@@ -66,6 +67,7 @@ export default function AdminLayout({ children }) {
       // Every member (coaches included) has "Mes entretiens"; coaches also have "Mes bootcamps".
       const memberPaths = [
         "/astrodmin/mes-entretiens",
+        ...(roles.includes("validator") ? ["/astrodmin/mes-disponibilites"] : []),
         ...(roles.includes("coach") ? ["/astrodmin/mes-bootcamps"] : []),
       ]
       const memberHome = roles.length && roles.every((role) => role === "coach") ? "/astrodmin/mes-bootcamps" : "/astrodmin/mes-entretiens"
@@ -106,6 +108,8 @@ export default function AdminLayout({ children }) {
       ) {
         router.replace("/astrodmin/entretiens")
       } else if (authenticated && scope !== "interview_member" && pathname.startsWith("/astrodmin/mes-entretiens")) {
+        router.replace("/astrodmin/entretiens")
+      } else if (authenticated && scope !== "interview_member" && pathname.startsWith("/astrodmin/mes-disponibilites")) {
         router.replace("/astrodmin/entretiens")
       } else if (authenticated && scope !== "interview_member" && pathname.startsWith("/astrodmin/mes-bootcamps")) {
         router.replace("/astrodmin/bootcamps")
@@ -195,6 +199,13 @@ export default function AdminLayout({ children }) {
       href: "/astrodmin/mes-entretiens",
       color: "text-teal-500",
       show: isInterviewer,
+    },
+    {
+      label: "Mes disponibilités",
+      icon: CalendarClock,
+      href: "/astrodmin/mes-disponibilites",
+      color: "text-teal-500",
+      show: isInterviewMember && interviewRoles.includes("validator"),
     },
     {
       label: "Mes bootcamps",
