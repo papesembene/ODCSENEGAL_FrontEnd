@@ -35,8 +35,6 @@ const statusKey = (evaluation) => {
 const formatTime = (value, locale) => (value ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", {
   weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC",
 }).format(new Date(/(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : `${value}Z`)) : null)
-const timeValue = (value) => value ? Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : `${value}Z`) : NaN
-
 export default function MyInterviewsPage() {
   const adminText = useAdminText()
   const locale = useLocale()
@@ -188,9 +186,6 @@ export default function MyInterviewsPage() {
                   const status = CANDIDATE_STATUS[key]
                   const name = getCandidateName(evaluation)
                   const score = evaluation.questionnaire_scores?.global
-                  const startAt = evaluation.scheduled_at || evaluation.slot_start_at || selectedSlot.start_at
-                  const isStartAction = key === "planned" || key === "convened" || key === "draft"
-                  const waitingForStart = isStartAction && (!Number.isFinite(timeValue(startAt)) || now < timeValue(startAt))
                   return <li key={evaluation.id} className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3 shadow-sm transition hover:border-orange-200 sm:flex-nowrap sm:p-4 dark:hover:border-orange-900">
                     <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-orange-100 text-sm font-semibold text-orange-800 dark:bg-orange-400/15 dark:text-orange-300">
                       {name.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0] || "").join("").toUpperCase()}
@@ -209,9 +204,8 @@ export default function MyInterviewsPage() {
                       <span className="font-semibold tabular-nums">{score}/100</span>
                     </span> : null}
                     <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium", status.tone)}>{adminText(status.label)}</span>
-                    {canEvaluate ? <Button size="sm" variant={archived || key === "validated" || key === "absent" ? "outline" : "default"} className="shrink-0" disabled={!archived && waitingForStart} onClick={() => setQuestionnaireCandidateId(evaluation.id)}>
-                      {archived || key === "validated" || key === "absent" ? adminText("Consulter") : waitingForStart
-                        ? startAt && Number.isFinite(timeValue(startAt)) ? adminText("Démarrer à {value0}", { value0: formatTime(startAt, locale) }) : adminText("Heure du rendez-vous à définir")
+                    {canEvaluate ? <Button size="sm" variant={archived || key === "validated" || key === "absent" ? "outline" : "default"} className="shrink-0" onClick={() => setQuestionnaireCandidateId(evaluation.id)}>
+                      {archived || key === "validated" || key === "absent" ? adminText("Consulter")
                         : key === "draft" ? <><Play aria-hidden="true" />{adminText("Reprendre")}</> : <><Play aria-hidden="true" />{adminText("Démarrer")}</>}
                     </Button> : null}
                   </li>

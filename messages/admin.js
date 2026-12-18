@@ -245,8 +245,6 @@ export const adminTextPairs = [
   ["Aucun référentiel ne vous est encore attribué.", "You have not been assigned to a programme yet."],
   ["La banque ne contient pas assez de questions actives pour générer le questionnaire.", "The bank does not contain enough active questions to generate the questionnaire."],
   ["L’import peut être enregistré, mais la génération du questionnaire attendra les questions manquantes.", "The import can be saved, but questionnaire generation will wait until the missing questions are added."],
-  ["Démarrer à {value0}", "Start at {value0}"],
-  ["Heure du rendez-vous à définir", "Interview time must be set"],
   ["Planifier les entretiens", "Schedule interviews"],
   ["{value0} nouvelle(s) plage(s) confirmée(s).", "{value0} new time slot(s) confirmed."],
   ["Les plages de cette période sont déjà enregistrées.", "The time slots for this period are already recorded."],
