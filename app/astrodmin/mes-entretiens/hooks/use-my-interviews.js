@@ -30,14 +30,17 @@ export default function useMyInterviews() {
       setNow(current)
       const boundaries = interviews.slots.flatMap((slot) => [
         Date.parse(slot.access?.filter_opens_at), Date.parse(slot.access?.filter_closes_at),
-      ]).filter((time) => time > current)
+      ]).concat(interviews.evaluations.map((evaluation) => {
+        const value = evaluation.scheduled_at || evaluation.slot_start_at
+        return value ? Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ? value : `${value}Z`) : NaN
+      })).filter((time) => time > current)
       if (boundaries.length) {
         timer = setTimeout(tick, Math.min(Math.min(...boundaries) - current + 25, 2147483647))
       }
     }
     tick()
     return () => clearTimeout(timer)
-  }, [interviews.serverClock, interviews.slots])
+  }, [interviews.serverClock, interviews.slots, interviews.evaluations])
 
   const refresh = useCallback(() => {
     void interviews.fetchBootstrap()
