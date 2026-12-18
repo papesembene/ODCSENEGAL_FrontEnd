@@ -270,13 +270,16 @@ export default function InterviewQuestionBank({ campaignId, scope = "de la campa
         ) : null}
         {(notice ? <p role="status" className="text-sm text-emerald-700">{notice}</p> : null)}
         {!preview && bank?.coverage_error && <p className="rounded-lg border border-amber-500/40 p-3 text-sm">
-          {adminText("La banque ne couvre pas toutes les thématiques requises pour la génération.")}{" "}{bank.coverage_error}
+          {adminText("La banque ne contient pas assez de questions actives pour générer le questionnaire.")}{" "}{bank.coverage_error}
         </p>}
         {!preview && bank?.questions.length >= MAX_ROWS && <p className="text-sm text-muted-foreground">{adminText("La banque a atteint sa limite de")}{" "}{MAX_ROWS} {adminText("questions.")}</p>}
         {loading ? <p role="status" className="text-sm text-muted-foreground">{adminText("Chargement de la banque…")}</p> : null}
         {preview ? (
           <div className="space-y-3 rounded-lg border p-3">
             <p className="text-sm font-medium">{adminText("Aperçu de")}{" "}{preview.fileName} · {preview.rows.length} {adminText("ligne(s)")}</p>
+            {preview.coverage_error ? <p className="rounded-lg border border-amber-500/40 p-3 text-sm">
+              {adminText("L’import peut être enregistré, mais la génération du questionnaire attendra les questions manquantes.")}{" "}{preview.coverage_error}
+            </p> : null}
             {preview.errors.length ? <ul className="list-disc space-y-1 pl-5 text-sm text-destructive">
               {preview.errors.map(({ index, message }, key) => (
                 <li key={key}>{(index == null ? message : adminText("Ligne {value0} — {value1}", { value0: preview.rows[index].line, value1: message }))}</li>
