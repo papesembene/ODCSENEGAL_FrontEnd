@@ -30,7 +30,7 @@ export default function useMyInterviews() {
       setNow(current)
       const boundaries = interviews.slots.flatMap((slot) => [
         Date.parse(slot.access?.filter_opens_at), Date.parse(slot.access?.filter_closes_at),
-      })).filter((time) => time > current)
+      ]).filter((time) => time > current)
       if (boundaries.length) {
         timer = setTimeout(tick, Math.min(Math.min(...boundaries) - current + 25, 2147483647))
       }
