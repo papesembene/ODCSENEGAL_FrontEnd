@@ -190,7 +190,11 @@ export default function InterviewQuestionBank({ campaignId, scope = "de la campa
       const { data } = await interviews.saveQuestionBank(campaignId, preview.questions, bank.revision, importMode)
       setBank(data)
       setPreview(null)
-      setNotice(`${data.questions.length} questions enregistrées.`)
+      setNotice(importMode === "replace"
+        ? adminText("{value0} questions enregistrées. {value1} questionnaires réinitialisés.", {
+          value0: data.questions.length, value1: data.questionnaires_reset || 0,
+        })
+        : adminText("{value0} questions enregistrées.", { value0: data.questions.length }))
     } catch (failure) {
       setError(failure.message)
     } finally {
@@ -286,7 +290,9 @@ export default function InterviewQuestionBank({ campaignId, scope = "de la campa
               ))}
             </ul> : <p className="text-sm text-muted-foreground">
               {(importMode === "append" ? adminText("Cet import ajoutera les questions à la banque.") : adminText("Cet import remplacera la banque {value0}.", { value0: scope }))}
-              {adminText(" ")}{adminText("Les questionnaires déjà générés gardent leurs questions.")}</p>}
+              {adminText(" ")}{adminText(importMode === "replace"
+                ? "Les questionnaires générés seront réinitialisés pour utiliser cette banque. Le remplacement est refusé si une réponse a déjà été enregistrée."
+                : "Les questionnaires déjà générés gardent leurs questions.")}</p>}
             <div className="flex flex-wrap gap-2">
               <Button type="button" onClick={saveImport} disabled={busy || Boolean(preview.errors.length)}>{adminText("Confirmer l’import")}</Button>
               <Button type="button" variant="outline" onClick={() => setPreview(null)} disabled={busy}>{adminText("Annuler")}</Button>
