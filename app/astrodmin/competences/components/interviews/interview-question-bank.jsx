@@ -47,7 +47,7 @@ function QuestionnaireComposition({ config, questions, disabled, onSave }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="font-semibold">{adminText("Composition du questionnaire")}</h3>
-          <p className="text-sm text-muted-foreground">{adminText("Nombre de questions tirées au sort par partie et poids de chaque partie dans la note sur 100. Les questionnaires déjà générés gardent leur composition.")}</p>
+          <p className="text-sm text-muted-foreground">{adminText("Nombre de questions tirées au sort par partie et poids de chaque partie dans la note sur 100. Les questionnaires déjà générés gardent leur composition; remplacez la banque pour les recréer avec ces réglages.")}</p>
         </div>
         <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${total === 100 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300" : "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300"}`}>
           {adminText("Total des pondérations :")}{" "}{total} / 100
@@ -291,7 +291,7 @@ export default function InterviewQuestionBank({ campaignId, scope = "de la campa
             </ul> : <p className="text-sm text-muted-foreground">
               {(importMode === "append" ? adminText("Cet import ajoutera les questions à la banque.") : adminText("Cet import remplacera la banque {value0}.", { value0: scope }))}
               {adminText(" ")}{adminText(importMode === "replace"
-                ? "Les questionnaires générés seront réinitialisés pour utiliser cette banque. Le remplacement est refusé si une réponse a déjà été enregistrée."
+                ? "Ce remplacement réinitialise tous les questionnaires de la campagne, y compris les réponses, notes et évaluations enregistrées. Ils seront recréés avec la banque et la composition actuelles."
                 : "Les questionnaires déjà générés gardent leurs questions.")}</p>}
             <div className="flex flex-wrap gap-2">
               <Button type="button" onClick={saveImport} disabled={busy || Boolean(preview.errors.length)}>{adminText("Confirmer l’import")}</Button>
