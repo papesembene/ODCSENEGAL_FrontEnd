@@ -29,6 +29,7 @@ const CANDIDATE_STATUS = {
 }
 const STATUS_FILTERS = [["all", "Tous"], ["planned", "À planifier"], ["convened", "Convoqués"], ["draft", "En cours"], ["validated", "Évalués"], ["absent", "Absents"]]
 const statusKey = (evaluation) => {
+  if (evaluation.questionnaire_status === "planned" && evaluation.invitation_sent) return "convened"
   if (CANDIDATE_STATUS[evaluation.questionnaire_status]) return evaluation.questionnaire_status
   return evaluation.invitation_sent ? "convened" : "planned"
 }
