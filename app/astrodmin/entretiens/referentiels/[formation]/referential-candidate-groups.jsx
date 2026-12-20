@@ -12,13 +12,14 @@ import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 export const STATUS = {
-  unassigned: "Non affecté", assigned: "Planifié", convened: "Convoqué", draft: "En cours", validated: "Évalué", absent: "Absent",
+  unassigned: "Non affecté", assigned: "Planifié", planned: "À planifier", convened: "Convoqué", draft: "En cours", validated: "Évalué", absent: "Absent",
   postponed: "À reprogrammer",
 }
 const STATUS_TONE = {
   unassigned: "bg-muted text-muted-foreground",
   postponed: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-300",
   assigned: "bg-sky-100 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300",
+  planned: "bg-sky-100 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300",
   convened: "bg-violet-100 text-violet-800 dark:bg-violet-400/15 dark:text-violet-300",
   draft: "bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300",
   validated: "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300",

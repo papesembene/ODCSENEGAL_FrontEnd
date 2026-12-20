@@ -29,11 +29,21 @@ const SCORE_MAXIMUM = { technique: 50, motivation: 30, social: 20 }
 const sectionMaximum = (questionnaire, section) => questionnaire?.config?.[section]?.weight ?? SCORE_MAXIMUM[section]
 const DRAFT_DELAY_MS = 450
 const pendingDrafts = new Map()
-const QUESTIONNAIRE_STATUS = { draft: "En cours", validated: "Évalué", absent: "Absent" }
+const QUESTIONNAIRE_STATUS = { planned: "À planifier", draft: "En cours", validated: "Évalué", absent: "Absent" }
 const STATUS_TONE = {
+  planned: "bg-sky-100 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300",
   draft: "bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300",
   validated: "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300",
   absent: "bg-red-100 text-red-800 dark:bg-red-400/15 dark:text-red-300",
+}
+
+const displayQuestionnaireStatus = (questionnaire) => {
+  const pristineDraft = questionnaire?.status === "draft"
+    && !questionnaire?.last_saved_at
+    && !Object.keys(questionnaire?.answers || {}).length
+    && !Object.keys(questionnaire?.scores || {}).length
+    && !questionnaire?.comment
+  return pristineDraft ? "planned" : questionnaire?.status
 }
 const REVIEW_STATUS = {
   correct: "Réponse correcte", incorrect: "Réponse incorrecte", no_answer: "Ne sait pas / aucune réponse",
@@ -456,7 +466,7 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
   } : score ? { earned: score.technique, possible: sectionMaximum(questionnaire, "technique") } : null
   const followUp = readOnly || adminMode ? {
     fields: [
-      ["Statut", QUESTIONNAIRE_STATUS[questionnaire?.status] || evaluation.interview_status],
+      ["Statut", QUESTIONNAIRE_STATUS[displayQuestionnaireStatus(questionnaire)] || evaluation.interview_status],
       ["Validateur", review?.reviewer || evaluation.validator],
       ["Convocation", evaluation.invitation_status],
       ["Dernière saisie", formatDakarDateTime(review?.saved_at, locale)],
@@ -570,7 +580,7 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
         </div>
         <div className="min-w-0 lg:overflow-y-auto">
           <CandidateCard candidate={evaluation.candidate_snapshot || {}} score={score} technicalScore={technicalScore} followUp={followUp}
-            status={questionnaire?.status} startsAt={evaluation.scheduled_at || evaluation.slot_start_at} minutes={evaluation.scheduled_minutes} appreciation={questions.length ? <div className="space-y-2 border-t pt-4">
+            status={displayQuestionnaireStatus(questionnaire)} startsAt={evaluation.scheduled_at || evaluation.slot_start_at} minutes={evaluation.scheduled_minutes} appreciation={questions.length ? <div className="space-y-2 border-t pt-4">
               {closed || readOnly ? <>
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{adminText("Appréciation générale")}</h3>
                 <p className="whitespace-pre-wrap break-words text-sm">{comment || <span className="text-muted-foreground">{adminText("Aucune appréciation enregistrée.")}</span>}</p>

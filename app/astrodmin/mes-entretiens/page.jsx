@@ -21,13 +21,13 @@ import { useState } from "react"
 import { getCandidateName } from "../competences/components/interviews/interview-presentation"
 
 const CANDIDATE_STATUS = {
-  planned: { label: "Planifié", tone: "bg-sky-100 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300" },
+  planned: { label: "À planifier", tone: "bg-sky-100 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300" },
   convened: { label: "Convoqué", tone: "bg-violet-100 text-violet-800 dark:bg-violet-400/15 dark:text-violet-300" },
   draft: { label: "En cours", tone: "bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300" },
   validated: { label: "Évalué", tone: "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300" },
   absent: { label: "Absent", tone: "bg-red-100 text-red-800 dark:bg-red-400/15 dark:text-red-300" },
 }
-const STATUS_FILTERS = [["all", "Tous"], ["planned", "Planifiés"], ["convened", "Convoqués"], ["draft", "En cours"], ["validated", "Évalués"], ["absent", "Absents"]]
+const STATUS_FILTERS = [["all", "Tous"], ["planned", "À planifier"], ["convened", "Convoqués"], ["draft", "En cours"], ["validated", "Évalués"], ["absent", "Absents"]]
 const statusKey = (evaluation) => {
   if (CANDIDATE_STATUS[evaluation.questionnaire_status]) return evaluation.questionnaire_status
   return evaluation.invitation_sent ? "convened" : "planned"
