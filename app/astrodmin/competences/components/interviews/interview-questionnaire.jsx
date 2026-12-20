@@ -278,6 +278,7 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
   const [busy, setBusy] = useState(false)
+  const [questionnaireRevealed, setQuestionnaireRevealed] = useState(false)
   const [confirmation, setConfirmation] = useState("")
   const [sectionKey, setSectionKey] = useState("technique")
   const [focusQuestion, setFocusQuestion] = useState("")
@@ -290,7 +291,7 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
   const [reload, setReload] = useState(0)
   const evaluationId = evaluation.id
 
-  function load(data) {
+  function load(data, reveal = false) {
     const initialAnswers = data.answers || {}
     const initialComment = data.comment || ""
     draftRef.current = !readOnly && !data.read_only && data.status === "draft" ? {
@@ -299,6 +300,7 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
     } : null
     setDraftStatus(draftRef.current && (Object.keys(initialAnswers).length || initialComment) ? "Brouillon enregistré." : "")
     setQuestionnaire(data)
+    setQuestionnaireRevealed(reveal)
     setAnswers(initialAnswers)
     setComment(initialComment)
     // Admins receive the server review instead of feedback: show it next to the answers already saved.
@@ -425,7 +427,7 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
       if ((action === "validate" || action === "absent") && !(await flushDraft())) return
       const { data } = action === "generate" ? await interviews.generateQuestionnaire(evaluationId, profile || questionnaire?.declared_profile)
         : await interviews.updateQuestionnaire(evaluationId, { revision: draftRef.current?.revision ?? questionnaire.revision ?? 0, action, answers, comment })
-      load(data)
+      load(data, action === "generate" || questionnaireRevealed)
       setNotice({ validate: "Entretien validé.", absent: "Candidat marqué absent.", reopen: "Évaluation rouverte." }[action] || "")
       if (action !== "generate") onSaved?.()
     } catch (failure) {
@@ -438,6 +440,13 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
   const questions = questionnaire?.questions || []
   const locked = Boolean(questionnaire?.read_only)
   const closed = ["validated", "absent"].includes(questionnaire?.status) || locked
+  const untouchedGeneratedQuestionnaire = questionnaire?.status === "draft"
+    && questions.length > 0
+    && !questionnaire?.last_saved_at
+    && !Object.keys(questionnaire?.answers || {}).length
+    && !Object.keys(questionnaire?.scores || {}).length
+    && !questionnaire?.comment
+  const showQuestionnaire = questions.length > 0 && (!untouchedGeneratedQuestionnaire || questionnaireRevealed)
   const isAnswered = (question) => {
     const answer = answers[question.id]
     if (question.options.length) return Array.isArray(answer) ? answer.length > 0 : Boolean(answer)
@@ -526,15 +535,18 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
                 </div>
               </fieldset>
               )}
-              {!readOnly && !questions.length && !closed ? (
+              {!readOnly && !closed && (!questions.length || (untouchedGeneratedQuestionnaire && !questionnaireRevealed)) ? (
+                <>
+                {untouchedGeneratedQuestionnaire ? <p className="mt-4 text-xs text-muted-foreground">{adminText("Le questionnaire est déjà préparé. Ce bouton réaffichera les mêmes questions sans les modifier.")}</p> : null}
                 <Button type="button" className="mt-4 w-full" onClick={() => submit("generate")} disabled={!(profile || questionnaire.declared_profile) || busy}>
                   <Shuffle aria-hidden="true" />{adminText("Générer le questionnaire")}</Button>
+                </>
               ) : null}
             </section>
           ) : null}
           {questionnaire && readOnly && !questions.length && !closed ? <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">{adminText("Le questionnaire n’a pas encore été généré.")}</p> : null}
 
-          {questions.length ? (
+          {showQuestionnaire ? (
             <Tabs value={sectionKey} onValueChange={setSectionKey} className="space-y-4">
               <div className="sticky top-0 z-10 space-y-3 rounded-xl border bg-card p-3 shadow-sm">
                 <div className="flex items-center gap-3 text-sm">
