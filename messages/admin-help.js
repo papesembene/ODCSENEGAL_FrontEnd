@@ -217,6 +217,7 @@ export const adminHelpTextPairs = [
   ["Message court affiché sous le slider de la page d'accueil.", "Short message displayed below the homepage slider."],
   ["Messages courts affichés juste sous le grand slider.", "Short messages displayed immediately below the large slider."],
   ["min", "min"], ["minutes", "minutes"], ["Modifiable tant qu’aucune convocation de ce validateur n’est partie.", "Editable until an invitation from this assessor has been sent."],
+  ["Le remplacement ne change ni les affectations ni les horaires. Avec les rendez-vous personnalisés, les candidats verront le nouveau lien sur leur page sans recevoir une nouvelle convocation. Envoyez ensuite le planning actualisé au validateur.", "Changing this link does not change assignments or appointment times. With personal appointment pages, candidates will see the new link there without receiving another invitation. Then send the updated schedule to the assessor."],
   ["Modifiez les zones visibles du portail sans toucher au code.", "Edit visible website sections without changing the code."], ["Motivation", "Motivation"],
   ["N°", "No."], ["Networking", "Networking"],
   ["ne sera plus proposé aux nouveaux candidats. Les anciens dossiers, tests et entretiens seront conservés. Vous pourrez le republier depuis « Modifier ».", "will no longer be offered to new candidates. Existing applications, tests and interviews will be retained. You can publish it again through Edit."],

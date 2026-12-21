@@ -177,7 +177,7 @@ export function MeetingLinkDialog({ validator, onClose, onSave }) {
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>{adminText("Lien de réunion ·")}{" "}{validator?.name}</DialogTitle>
-            <DialogDescription>{adminText("Modifiable tant qu’aucune convocation de ce validateur n’est partie.")}</DialogDescription>
+            <DialogDescription>{adminText("Le remplacement ne change ni les affectations ni les horaires. Avec les rendez-vous personnalisés, les candidats verront le nouveau lien sur leur page sans recevoir une nouvelle convocation. Envoyez ensuite le planning actualisé au validateur.")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="validator-meeting-url">{adminText("Lien Teams ou Google Meet")}</Label>
