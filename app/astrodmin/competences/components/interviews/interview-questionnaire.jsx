@@ -303,10 +303,11 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
     setQuestionnaireRevealed(reveal)
     setAnswers(initialAnswers)
     setComment(initialComment)
-    // Admins receive the server review instead of feedback: show it next to the answers already saved.
-    setFeedback(data.feedback || Object.fromEntries(Object.entries(data.review?.questions || {})
+    // Keep answer correctness out of the validator's editable interview screen.
+    // Admin and read-only review screens can still inspect the saved feedback.
+    setFeedback(readOnly || adminMode ? (data.feedback || Object.fromEntries(Object.entries(data.review?.questions || {})
       .filter(([key, mark]) => mark.expected_option && initialAnswers[key])
-      .map(([key, mark]) => [key, { ...mark, answer: initialAnswers[key] }])))
+      .map(([key, mark]) => [key, { ...mark, answer: initialAnswers[key] }]))) : {})
     checks.current = {}
   }
 
@@ -577,15 +578,15 @@ export default function InterviewQuestionnaire({ evaluation, readOnly = false, a
                   // Multiple-answer questions store a list: compare by value, not by reference.
                   const current = readOnly || JSON.stringify(mark?.answer) === JSON.stringify(answer) ? mark : null
                   return <Question key={question.id} question={question} answer={answer} review={current?.outcome ? current : null}
-                    checking={current?.checking} checkFailed={current?.failed && !closed} onRetry={() => checkAnswer(question, answer)} disabled={closed || readOnly || busy}
-                    onCheck={() => checkAnswer(question, answer)}
+                    checking={current?.checking} checkFailed={current?.failed && !closed} onRetry={adminMode ? () => checkAnswer(question, answer) : undefined} disabled={closed || readOnly || busy}
+                    onCheck={adminMode ? () => checkAnswer(question, answer) : undefined}
                     onChange={(value) => {
                       const updated = { ...(draftRef.current?.answers || answers), [question.id]: value }
                       if (value === undefined) delete updated[question.id]
                       setAnswers(updated)
                       stageDraft({ answers: updated })
-                      // Single answers are corrected at once; multiple answers when the validator asks (or "ne sait pas").
-                      if (question.options.length && value !== undefined && (!question.multiple || value === "aucune")) checkAnswer(question, value)
+                      // Only admin review mode may explicitly reveal correctness while editing.
+                      if (adminMode && question.options.length && value !== undefined && (!question.multiple || value === "aucune")) checkAnswer(question, value)
                     }} />
                 })}
               </TabsContent>)}
